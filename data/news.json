@@ -4134,5 +4134,32 @@
         "time": "12:30 PM"
       }
     ]
+  },
+  {
+    "key": "social-2026-11-28-107",
+    "date": "2026-11-28",
+    "kind": "social",
+    "source": "Hon’ble Prime Minister Shri Narendra Modi",
+    "gov": true,
+    "title": "The Hon’ble Prime Minister on the commencement of Kashi Tamil Sangamam 5.0 and the Thirukkural in 50 languages",
+    "quote": "The theme of this year’s Sangamam, ‘Thirukkural Payilvom’ (Let us learn the Thirukkural), is particularly special. The wisdom of the great Thiruvalluvar offers invaluable guidance on numerous aspects of human life. It is wonderful that the translation of Thirukkural has been released in 50 languages, including 10 foreign languages.",
+    "quote_lang": "en",
+    "links": [
+      {
+        "site": "X",
+        "account": "narendramodi",
+        "date": "2026-11-28",
+        "kind": "post",
+        "url": "https://x.com/narendramodi/status/2126645730068906275"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "The Hon’ble Prime Minister on the commencement of Kashi Tamil Sangamam 5.0 and the Thirukkural in 50 languages",
+        "url": "https://x.com/narendramodi/status/2126645730068906275",
+        "time": "5:23 PM"
+      }
+    ]
   }
 ]

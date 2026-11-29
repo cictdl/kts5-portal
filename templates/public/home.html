@@ -105,6 +105,21 @@
   </div>
 </section>
 {% endif %}
+{# The post of the Hon'ble Prime Minister on X on the commencement of KTS 5.0 (1.2.240; CICT, 29 November 2026:
+   "https://x.com/narendramodi/status/2126645730068906275?s=08 add the tweet at the Home page. very small"): data/home_post.json, one
+   small line under the photographs - who (as the portal names him in the language of the page), the day, the sentence on the 50
+   languages in his own words (his Tamil on the Tamil page, his English elsewhere) and a link that opens the post on X; nothing of X
+   on the portal; while the Console shows it (home.pm_post). Who: the text of the catalogue, not the Console's field of the card
+   with the photograph further down (which may be reworded or emptied there). The sentence and the link stand in one left-to-right
+   run, so that on a right-to-left page (Urdu, Kashmiri) the link follows the end of the sentence and is not set into it (the
+   review of 1.2.240). #}
+{% if pm_post %}{% with p = pm_post %}
+<aside class="home-post" aria-label="X · @{{ p.account }}" style="padding:4px 0 6px">
+  <div class="wrap">
+    <p style="margin:0 auto;max-width:1100px;text-align:center;font-size:.9rem;line-height:1.5;color:var(--dim)"><span class="home-post-by">{{ t('set.pm_quote_by') }}</span> · <bdi>{{ p.date|date }}</bdi>: <span dir="ltr"><span class="home-post-quote" lang="{{ p.shown.lang|langtag }}" dir="auto" style="color:var(--ink)">“{{ p.shown.quote }}”</span> <a class="home-post-link" href="{{ p.url }}" target="_blank" rel="noopener" lang="en" dir="ltr" style="white-space:nowrap;font-weight:600">{{ p.site }} · @{{ p.account }} <span aria-hidden="true">↗</span></a></span></p>
+  </div>
+</aside>
+{% endwith %}{% endif %}
 {# Quick links (1.2.152, CICT: "Make the Registration, Programme Guidelines, Study Materials (particularly the 108 Tirukkural
    couplets), and Login pages easily accessible through prominent links on the website homepage") #}
 <nav class="quick-links" aria-label="{{ t('site.quick_links') }}">

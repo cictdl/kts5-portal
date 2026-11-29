@@ -51,7 +51,7 @@ def test_the_home_page_counts_down_then_says_under_way(monkeypatch):
     for unit in ('<b data-u="d">', '<b data-u="h">', '<b data-u="m">', '<b data-u="s">', "<span>days</span>", "<span>seconds</span>"):
         assert unit in page
     # in the hero, under the dates of the Sangamam
-    assert page.index("28 Nov 2026") < page.index("kts-countdown") < page.index("<h1>")
+    assert page.index('<span class="kicker"><bdi>28 Nov 2026') < page.index("kts-countdown") < page.index("<h1>")
     tamil = _home(app, monkeypatch, _at(10, 10), "ta")
     assert "காசி தமிழ்ச் சங்கமம் 5.0 தொடங்க இன்னும்" in tamil and "<span>நாள்கள்</span>" in tamil
     urdu = _home(app, monkeypatch, _at(10, 10), "ur")

@@ -93,7 +93,7 @@ def test_the_news_page():
     ids = {s["id"] for s in SHORTS}
     cards = [x for x in NEWS if any(l.get("url", "").rsplit("/", 1)[-1] in ids for l in x.get("links", []))]
     new = [x for x in cards if x["key"] not in MERGED]
-    assert len(NEWS) == 168 and len(new) == 63 and len({x["key"] for x in NEWS}) == 168        # 168, 63 since 1.2.239;        # 159: the press release of 1.2.232; 160: DD National, 1.2.234
+    assert len(NEWS) == 169 and len(new) == 63 and len({x["key"] for x in NEWS}) == 169        # 168, 63 since 1.2.239;        # 159: the press release of 1.2.232; 160: DD National, 1.2.234
     assert [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)
     import datetime as dt
     for day in {x["date"] for x in new}:                                                   # each day in the order of its hours

@@ -415,11 +415,14 @@ def home():
     # the photographs of the release of the Thirukkural in 50 languages at the inauguration, with CICT's caption, under the bands (1.2.238),
     # while the Console shows it (home.photo)
     photo = home_photo() if settings.get("home.photo") == "1" else None
+    # the post of the Hon'ble Prime Minister on X on the commencement of KTS 5.0, one small line under them (1.2.240), while the
+    # Console shows it (home.pm_post)
+    pm_post = home_post(lang) if settings.get("home.pm_post") == "1" else None
     # the live stream of the inauguration on YouTube, above it (1.2.233), up to LIVE_UNTIL while the Console shows it (home.live)
     live = ({"url": LIVE_URL, "streams": LIVE_STREAMS}
             if settings.get("home.live") == "1" and now_ist().strftime("%Y-%m-%dT%H:%M") <= LIVE_UNTIL else None)
     return render_template("public/home.html", settings=settings, dates=_key_dates(settings), uz=home_uzbek(), acad_langs=acad_langs, quiz=quiz,
-                           press=press, live=live, listed_band=listed_band, photo=photo,
+                           press=press, live=live, listed_band=listed_band, photo=photo, pm_post=pm_post,
                            circular=circular, circular_head=circular_head, circ_new=circ_new,
                            # "Find your next step" (1.2.140), while shown (home.hub, hidden since 1.2.146)
                            hub=FINDER.hub(settings, lang) if settings.get("home.hub") == "1" else None,
@@ -653,6 +656,20 @@ def home_photo():
     data = json.loads(path.read_text(encoding="utf-8"))
     photos = [p for p in data["photos"] if (Path(current_app.static_folder) / p["file"]).is_file()]
     return dict(data, photos=photos) if photos else None
+
+
+def home_post(lang):
+    """
+    The post of the Hon'ble Prime Minister on X on the home page (data/home_post.json, 1.2.240; CICT, 29 November 2026: "add the tweet
+    at the Home page. very small"): its address, account and day, and the sentence shown - the Prime Minister's own words in the
+    language of the page where the post has them (Tamil), in English otherwise; None without the file.
+    """
+    path = current_app.config["DATA_DIR"] / "home_post.json"
+    if not path.exists():
+        return None
+    post = json.loads(path.read_text(encoding="utf-8"))
+    code = lang if lang in post["quote"] else "en"
+    return dict(post, shown={"lang": code, "quote": post["quote"][code]})
 
 
 # the video guide to the portal (1.2.128): four videos on CICT's YouTube channel, data/guide_videos.json
