@@ -694,6 +694,16 @@ def listed_until(settings=None):
     return value
 
 
+def listed_until_words(settings=None):
+    """ "1 December 2026, 5:00 PM": nominate.listed_until as a mail gives it (1.2.242); '' when none is set."""
+    from datetime import datetime
+    value = listed_until(settings)
+    if not value:
+        return ""
+    until = datetime.strptime(value, "%Y-%m-%dT%H:%M")
+    return f"{until.day} {until:%B %Y}, " + until.strftime("%I:%M %p").lstrip("0")
+
+
 def listed_open(inst, settings=None):
     """
     The institution is on the list of the Nodal Officer of its State/UT - accepted and on that list (on_list), as the section

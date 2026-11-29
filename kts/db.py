@@ -803,6 +803,10 @@ DEFAULT_SETTINGS = {
     "mail.daily_limit": "1800",
     "mail.per_minute": "30",
     "mail.paused": "0",
+    # while sending is paused, the mails of the nomination that still hold and the mail that tells a student that the application
+    # is verified go all the same, within the limits (kts/mailq.py passing, 1.2.242; CICT, 29 November 2026: "make the release for
+    # nomination mails and other required mails"); '0': they wait with the others
+    "mail.pause_pass": "1",
     # the sign-in codes mailed to the participating institutions (kts/campus.py). Off since 1.2.216 (CICT, 26 November 2026: "i want
     # sign-in codes stopped"; "only sign in code for the nodal officers should go"): an institution signs in with the e-mail address
     # and the coordinator's mobile number of its registration, and no mail is sent; "1" brings the mailed code back

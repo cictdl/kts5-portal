@@ -19,7 +19,8 @@ priority 0 and go before the mails of a list (priority 1, send_later), so a list
 A mail that fails for a passing reason (no connection, the server busy, 4xx) is tried again after
 2, 4, 8, 16 minutes, MAX_ATTEMPTS times in all; one that the server refuses for good (5xx, an address
 that does not exist) is marked failed at once. When Google says that the daily quota is used up, the
-sender waits QUOTA_PAUSE_MINUTES and sends nothing in between. mail.paused stops the sender.
+sender waits QUOTA_PAUSE_MINUTES and sends nothing in between. mail.paused stops the sender - but for the sign-in codes
+(1.2.207) and, while mail.pause_pass is on, the mails of the nomination and of the verification that still hold (passing, 1.2.242).
 
 A mail is claimed (status 'sending') before it is sent, so that two senders never send it twice; a
 claim older than CLAIM_MINUTES (the portal stopped in the middle) is given back to the queue.
@@ -41,6 +42,115 @@ CLAIM_MINUTES = 10
 # what the outbox says of a sign-in code of an institution that waited when the codes were stopped (1.2.216)
 CODES_OFF = "not sent: the sign-in codes of the institutions are not mailed (Settings, Mail)"
 DEFAULTS = {"mail.daily_limit": 1800, "mail.per_minute": 30}
+
+
+# The mails that go while sending is paused (mail.pause_pass, 1.2.242; CICT, 29 November 2026: "make the release for nomination mails
+# and other required mails" - asked which others: "Verified mail to student"; of those that wait since 26 November: "Send those
+# still valid"): by their subjects, as kts/campus.py, kts/public.py and kts/admin.py write them.
+SELECTED = "KTS 5.0: you are selected by "                    # to the student: selected by <institution>
+SUBMIT = "KTS 5.0: submit the nomination of "                 # to the coordinator: ... <student> (<reference>)
+RECEIVED = "KTS 5.0 application received: "                   # to the student: ... <application number>
+SUBMITTED = ("KTS 5.0: the nomination of ", " is submitted (")      # to the coordinator: ... <student> is submitted (<application number>)
+VERIFIED = ("KTS 5.0: application ", " verified")             # to the student: ... <application number> verified
+PASS_LIKE = (SELECTED + "%", SUBMIT + "% (%)", RECEIVED + "%", SUBMITTED[0] + "%" + SUBMITTED[1] + "%)", VERIFIED[0] + "%" + VERIFIED[1])
+
+
+def _day_of_the_lists(body, settings, inst):
+    """
+    A mail of the selection written up to the last day of the nomination ("... on or before 27 November 2026, 5:00 PM") that goes
+    for an institution of a list after that day: with the day of the lists (nominate.listed_until) in place of the day that has
+    passed. Any other mail as it is.
+    """
+    from .campus import _reg_end_text
+    from .heis import listed_open, listed_until_words
+    from .utils import now_ist, reg_over
+    words = listed_until_words(settings)
+    if words and reg_over(settings, now_ist()) and listed_open(inst, settings):
+        return body.replace(f" on or before {_reg_end_text()}", f" on or before {words}")
+    return body
+
+
+def _holds(conn, row, settings):
+    """
+    (True, the text to send) while what a mail of the nomination or of the verification says still holds - (False, its text)
+    otherwise, and for any other mail.
+    """
+    from .heis import flow_mail
+    subject, to, body = row["subject"] or "", (row["to_addr"] or "").strip().lower(), row["body"]
+
+    def application(app_no):
+        return conn.execute("SELECT id, status, email FROM applications WHERE app_no = ?", (app_no.strip(),)).fetchone()
+
+    def stands(a):
+        return a is not None and (a["status"] or "") not in ("withdrawn", "rejected")
+
+    if subject.startswith(RECEIVED):
+        a = application(subject[len(RECEIVED):])
+        return stands(a) and (a["email"] or "").strip().lower() == to, body
+    if subject.startswith(VERIFIED[0]) and subject.endswith(VERIFIED[1]):
+        a = application(subject[len(VERIFIED[0]):-len(VERIFIED[1])])
+        return a is not None and a["status"] == "verified" and (a["email"] or "").strip().lower() == to, body
+    if subject.startswith(SUBMITTED[0]) and SUBMITTED[1] in subject and subject.endswith(")"):
+        a = application(subject.rsplit("(", 1)[1][:-1])
+        inst = conn.execute("SELECT coord_email FROM institutions WHERE application_id = ?", (a["id"],)).fetchone() if stands(a) else None
+        # to the coordinator that the institution has today: a mail to an address corrected since does not hold
+        return inst is not None and (inst["coord_email"] or "").strip().lower() == to, body
+    if subject.startswith(SUBMIT) and subject.endswith(")"):
+        name, _sep, ref = subject[len(SUBMIT):-1].rpartition(" (")
+        inst = conn.execute("SELECT i.*, s.name AS winner_name FROM institutions i JOIN campus_students s ON s.id = i.winner_id "
+                            "WHERE i.ref = ? AND i.status = 'accepted' AND i.application_id IS NULL", (ref.strip(),)).fetchone()
+        if (inst is not None and inst["winner_name"] == name and (inst["coord_email"] or "").strip().lower() == to
+                and flow_mail(settings, inst)):
+            return True, _day_of_the_lists(body, settings, inst)
+        return False, body
+    if subject.startswith(SELECTED):
+        for inst in conn.execute("SELECT i.* FROM institutions i JOIN campus_students s ON s.id = i.winner_id WHERE i.name = ? "
+                                 "AND i.status = 'accepted' AND i.application_id IS NULL AND lower(trim(s.email)) = ?",
+                                 (subject[len(SELECTED):], to)).fetchall():
+            if flow_mail(settings, inst):
+                return True, _day_of_the_lists(body, settings, inst)
+    return False, body
+
+
+def passing(conn, now=None, refresh=False):
+    """
+    The mails of the queue that go while sending is paused (mail.pause_pass, 1.2.242): the mails of the nomination - to the student
+    that they are selected and their application number, to the coordinator to submit the nomination and that it is submitted - and
+    the mail that tells a student that the application is verified, each only while what it says still holds (_holds); of mails
+    that are alike (the same address and subject) the newest; a mail to a coordinator only to the coordinator that the institution
+    has today. In the order of the queue. With refresh, a mail of the selection whose last day has passed is rewritten in the queue
+    with the day of the lists (_day_of_the_lists).
+
+    A mail that does not hold any more stays in the queue, like every mail of another kind: it waits for "Resume sending".
+    """
+    from .db import all_settings
+    now = now or _now()
+    settings = all_settings()
+    # mails to one person (priority 0): a mail of a list - a reminder, the morning mail - never passes, whatever its subject
+    rows = conn.execute("SELECT id, to_addr, subject, body, attempts FROM outbox WHERE status = 'queued' AND priority = 0 "
+                        "AND (next_try IS NULL OR next_try <= ?) AND (" + " OR ".join("subject LIKE ?" for _ in PASS_LIKE) + ") ORDER BY id",
+                        (_iso(now), *PASS_LIKE)).fetchall()
+    if not rows:
+        return []
+    # Of mails that are alike (the same address and subject) the newest, decided over the whole queue and not over what is due in
+    # this round: an older twin does not go while a newer one has gone, is being sent, or waits - also for another try after a
+    # failure for a passing reason. One pass over the table for all of them.
+    newest = {(r["address"], r["subject"]): r["top"] for r in conn.execute(
+        "SELECT lower(trim(to_addr)) AS address, subject, MAX(id) AS top FROM outbox WHERE priority = 0 AND status IN ('queued', 'sending', 'sent') "
+        "AND (" + " OR ".join("subject LIKE ?" for _ in PASS_LIKE) + ") GROUP BY lower(trim(to_addr)), subject", PASS_LIKE).fetchall()}
+    out = []
+    for r in rows:
+        if newest.get(((r["to_addr"] or "").strip().lower(), r["subject"])) != r["id"]:
+            continue
+        holds, body = _holds(conn, r, settings)
+        if not holds:
+            continue
+        if refresh and body != r["body"]:
+            conn.execute("UPDATE outbox SET body = ? WHERE id = ?", (body, r["id"]))
+        out.append({"id": r["id"], "to_addr": r["to_addr"], "subject": r["subject"], "body": body, "attempts": r["attempts"]})
+    if refresh:
+        conn.commit()
+    return out
 
 
 def _iso(moment):
@@ -70,6 +180,7 @@ def figures(now=None):
     paused_until = get_setting("mail.quota_pause_until") or ""
     return {"sent_day": day, "sent_minute": minute, "daily_limit": _number("mail.daily_limit"),
             "per_minute": _number("mail.per_minute"), "paused": get_setting("mail.paused") == "1",
+            "pause_pass": get_setting("mail.pause_pass") == "1",      # the mails of the nomination go while paused (1.2.242)
             "quota_pause": paused_until if paused_until > _iso(now) else "",
             # the sign-in codes (priority -1, 1.2.207) are mails to one person too
             "waiting_one": sum(n for p, n in waiting.items() if p <= 0), "waiting_list": sum(n for p, n in waiting.items() if p > 0)}
@@ -118,7 +229,10 @@ def run_once(app, now=None):
         urgent = query("SELECT COUNT(*) AS n FROM outbox WHERE status = 'queued' AND priority < 0 AND (next_try IS NULL OR next_try <= ?)",
                        (_iso(now),), one=True)["n"]
         paused = get_setting("mail.paused") == "1"
-        if paused and not urgent:
+        # while sending is paused, the mails of the nomination and of the verification that still hold go all the same, within the
+        # limits of the day and of the minute (mail.pause_pass, 1.2.242)
+        passed = passing(conn, now, refresh=True) if paused and get_setting("mail.pause_pass") == "1" else []
+        if paused and not urgent and not passed:
             result["waiting"] = "paused"
             return result
         pause = get_setting("mail.quota_pause_until") or ""
@@ -126,13 +240,23 @@ def run_once(app, now=None):
             result["waiting"] = "daily quota of the mail account used up"
             return result
         f = figures(now)
-        room = 0 if paused else min(f["daily_limit"] - f["sent_day"], f["per_minute"] - f["sent_minute"])
-        if room <= 0 and not urgent:
-            result["waiting"] = "daily limit" if f["sent_day"] >= f["daily_limit"] else "limit per minute"
-            return result
-        rows = query("SELECT id, to_addr, subject, body, attempts FROM outbox WHERE status = 'queued' "
-                     "AND (next_try IS NULL OR next_try <= ?) AND (priority < 0 OR ? > 0) ORDER BY priority, id LIMIT ?",
-                     (_iso(now), room, max(room, 0) + urgent))
+        room = min(f["daily_limit"] - f["sent_day"], f["per_minute"] - f["sent_minute"])
+        if paused:
+            passed = passed[:max(room, 0)]
+            if not urgent and not passed:
+                result["waiting"] = "daily limit" if f["sent_day"] >= f["daily_limit"] else "limit per minute"
+                return result
+            # the codes that wait, past the limits as before; then the mails that pass the pause
+            rows = [dict(r) for r in query("SELECT id, to_addr, subject, body, attempts FROM outbox WHERE status = 'queued' "
+                                           "AND (next_try IS NULL OR next_try <= ?) AND priority < 0 ORDER BY priority, id LIMIT ?",
+                                           (_iso(now), urgent))] + passed
+        else:
+            if room <= 0 and not urgent:
+                result["waiting"] = "daily limit" if f["sent_day"] >= f["daily_limit"] else "limit per minute"
+                return result
+            rows = query("SELECT id, to_addr, subject, body, attempts FROM outbox WHERE status = 'queued' "
+                         "AND (next_try IS NULL OR next_try <= ?) AND (priority < 0 OR ? > 0) ORDER BY priority, id LIMIT ?",
+                         (_iso(now), room, max(room, 0) + urgent))
         claimed = []
         for r in rows:
             cur = conn.execute("UPDATE outbox SET status = 'sending', next_try = ? WHERE id = ? AND status = 'queued'",

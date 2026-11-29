@@ -561,14 +561,14 @@ def registration_mail(inst, student):
         send_mail(student["email"], f"KTS 5.0: you are selected by {inst['name']}",
                   f"Dear {student['name']},\n\n{inst['name']} has selected you, on the basis of its assessment, as its student for "
                   f"Kashi Tamil Sangamam 5.0 – Thirukkural Payilvom.\n\nYour Institutional Coordinator, {inst['coord_name']}, submits "
-                  f"your nomination on the KTS 5.0 portal{_on_or_before()}. Give the coordinator a photograph, an ID "
+                  f"your nomination on the KTS 5.0 portal{_on_or_before(inst)}. Give the coordinator a photograph, an ID "
                   f"proof and your details (date of birth, address, course and year of study, language); the nomination form is "
                   f"signed and sealed by the Head of the Institution, with your Faculty Supervisor/Guide.\n\nOnce the nomination is "
                   f"submitted, you receive your application number by e-mail, to follow your application at {base}/status and to "
                   f"sign in to the candidate portal.\n\nCentral Institute of Classical Tamil, Chennai")
     send_mail(inst["coord_email"], f"KTS 5.0: submit the nomination of {student['name']} ({inst['ref']})",
               f"Dear {inst['coord_name']},\n\n{inst['name']} has selected {student['name']} on merit. Submit the nomination on the "
-              f"KTS 5.0 portal{_on_or_before()}: sign in to the institution's page, {base}/institution, and press "
+              f"KTS 5.0 portal{_on_or_before(inst)}: sign in to the institution's page, {base}/institution, and press "
               f"\u201cSubmit the nomination\u201d. The form asks for the student's details, a photograph, an ID proof, the nomination "
               f"form signed and sealed by the Head of the Institution ({base}/static/KTS5-nomination-form.pdf) and the details of the "
               f"Faculty Supervisor/Guide.\n\nThe student has been informed by e-mail"
@@ -582,12 +582,22 @@ def _told(inst):
     return " and informed by e-mail" if flow_mail(inst=inst) else "; no e-mail is sent now: tell the student yourself"
 
 
-def _on_or_before():
+def _on_or_before(inst=None):
     """
     " on or before 27 November 2026", the last day of the nomination as a mail gives it; nothing while the last days are kept off
-    the mails (1.2.209, dates.public).
+    the mails (1.2.209, dates.public). For an institution on the list of the Nodal Officer of its State/UT after that day, the day
+    of the lists (nominate.listed_until: " on or before 1 December 2026, 5:00 PM", 1.2.242; until then its mails gave the day that
+    had passed).
     """
-    return f" on or before {_reg_end_text()}" if dates_public() else ""
+    if not dates_public():
+        return ""
+    if inst is not None:
+        from .heis import listed_open, listed_until_words
+        from .utils import reg_over
+        settings = all_settings()
+        if reg_over(settings, now_ist()) and listed_open(inst, settings):
+            return f" on or before {listed_until_words(settings)}"
+    return f" on or before {_reg_end_text()}"
 
 
 def _reg_end_text():

@@ -2155,6 +2155,7 @@ SETTING_GROUPS = [
     ("Mail", [("mail.daily_limit", "Mails sent in 24 hours at most (a Google Workspace account sends about 2,000 a day)", "number"),
               ("mail.per_minute", "Mails sent in one minute at most", "number"),
               ("mail.paused", "Sending paused (new mails wait in the queue; the mail of the account of a Nodal Officer and, while they are mailed, the sign-in codes of the institutions go at once all the same)", "bool"),
+              ("mail.pause_pass", "While sending is paused, these mails still go while they are still valid, within the limits above: the mails of the nomination (to the student: selected, and the application number; to the coordinator: to submit the nomination, and that it is submitted) and the mail that tells a student that the application is verified; the mails of the other kinds wait", "bool"),
               ("inst.code_mail", "Sign-in codes mailed to the participating institutions (off: an institution signs in with the e-mail address and the coordinator's mobile number of its registration, and no mail is sent)", "bool")]),
     ("Contact", [("contact.email", "Helpdesk email", "text"), ("contact.phone", "Helpdesk phone", "text"), ("contact.address", "Postal address", "text"),
                  ("contact.notify", "Every message of the contact form is also e-mailed to this address (empty: none)", "text")]),
@@ -2331,8 +2332,11 @@ def outbox():
             return redirect(url_for("admin.outbox"))
     rows = query("SELECT * FROM outbox ORDER BY id DESC LIMIT 200")
     counts = {r["status"]: r["n"] for r in query("SELECT status, COUNT(*) AS n FROM outbox GROUP BY status")}
-    from .mailq import figures
+    from .db import get_db
+    from .mailq import figures, passing
     queue = figures()
+    # how many mails of the nomination and of the verification wait to go although sending is paused (1.2.242)
+    queue["passing"] = len(passing(get_db())) if queue["paused"] and queue["pause_pass"] else 0
     smtp = {"host": cfg.get("SMTP_HOST") or "", "port": cfg.get("SMTP_PORT"), "user": cfg.get("SMTP_USER") or "",
             "sender": cfg.get("SMTP_FROM") or "", "tls": bool(cfg.get("SMTP_TLS")), "password": bool(cfg.get("SMTP_PASSWORD"))}
     return render_template("console/outbox.html", rows=rows, smtp=smtp, counts=counts, me=user["email"],
