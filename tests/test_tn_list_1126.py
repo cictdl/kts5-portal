@@ -123,14 +123,23 @@ def test_the_others_are_declined_and_their_nominations_withdrawn():
     # the page: Tamil Nadu and the Union Territory are now among the lists of the Nodal Officers, with those that take part; the one
     # declined that was on the public list on 26 November (JAMAL MOHAMED COLLEGE: registered after the 31 lists) is shown still under
     # the institutions registered, and one of no list is not
+    # Since 1.2.241 under the lists of the Nodal Officers stand only the institutions of the lists of 28 November 2026, by their
+    # reference: of this test the first of Tamil Nadu and the college of the Union Territory, which take their references of that
+    # list here. The others that take part - the reserve list of 26 November (Alagappa University), the one registered after the
+    # list, the second registration that holds a nomination - are among the institutions registered only.
+    with app.app_context():
+        execute("UPDATE institutions SET ref = 'KTS5-HEI-00045' WHERE id = ?", (ids[OLAKKUR],))
+        execute("UPDATE institutions SET ref = 'KTS5-HEI-01103' WHERE id = ?", (island,))
     page = app.test_client().get("/institutions?lang=en").get_data(as_text=True)
     registered = page[page.index('<h2 id="hei-registered"'):page.index('<h2 id="hei-selected"')]
     selected = page[page.index('<h2 id="hei-selected"'):]
     assert re.findall(r'<h3 id="(sel-[a-z-]+)"', selected) == ["sel-tamil-nadu", "sel-andaman-and-nicobar-islands"]
     tamil_nadu = selected[selected.index('id="sel-tamil-nadu"'):selected.index('id="sel-andaman-and-nicobar-islands"')]
-    assert '<span class="small muted">(61)</span>' in tamil_nadu and "Late College" in tamil_nadu and "Alagappa University" in tamil_nadu
-    assert "Kongunadu Arts and Science College" in tamil_nadu          # the second registration that holds the nomination: for CICT to see
+    assert '<span class="small muted">(1)</span>' in tamil_nadu and OLAKKUR in tamil_nadu
+    assert "Jawaharlal Nehru Rajkeeya Mahavidyala" in selected[selected.index('id="sel-andaman-and-nicobar-islands"'):]
+    assert "Late College" not in selected and "Alagappa University" not in selected and "Kongunadu Arts and Science College" not in selected
     assert "JAMAL MOHAMED COLLEGE" not in selected and "Nominated College" not in selected and "Port Blair College" not in selected
-    assert "JAMAL MOHAMED COLLEGE" in registered and "Alagappa University" in registered
+    assert "JAMAL MOHAMED COLLEGE" in registered and "Alagappa University" in registered and "Late College" in registered
+    assert "Kongunadu Arts and Science College" in registered      # the second registration that holds the nomination: for CICT to see
     assert "Nominated College" not in page and "Port Blair College" not in page
     assert registered.count(">" + TWICE + "<") == 1                                                # the declined copy stands as the other: once

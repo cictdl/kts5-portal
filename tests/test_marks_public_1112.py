@@ -197,9 +197,10 @@ def test_the_marks_may_come_later():
             "Selected College": "accepted", "Zeta College": "reserve", "Alpha College": "reserve", "Marked College": "reserve"}
     # the website: all four in the list of Puducherry, by name, with or without marks (1.2.177)
     public = app.test_client().get("/institutions?lang=en").get_data(as_text=True)
-    # under the institutions registered and, Puducherry's list having been given, under the list of its Nodal Officer too (1.2.229)
+    # under the institutions registered (1.2.229); under the list of the Nodal Officer stand, since 1.2.241, only the institutions
+    # of the lists of 28 November 2026 by their reference (tests/test_selected_lists_1129.py) - none of these four
     parts = public.split('<section class="hei-sec"')[1:]
-    assert len(parts) == 2
+    assert len(parts) == 1
     for part in parts:
         assert re.findall(r'<td class="num">([^<]+)</td><td lang="en" dir="ltr">([^<]+)</td>', part) == [
             ("1", "Alpha College"), ("2", "Marked College"), ("3", "Selected College"), ("4", "Zeta College")]

@@ -16,17 +16,24 @@ from test_quiz_band_1125 import _contrast
 from test_timeline import _sql
 
 LISTED = "Tamil Nadu"     # a State/UT whose Nodal Officer has given the list of the selected institutions
+# since 1.2.241 an institution is on the list of the Nodal Officer of its State/UT by its reference (the lists of 28 November 2026,
+# data/selected_lists.json): one of the list of Tamil Nadu, and a reference of no list
+ON_LIST = "KTS5-HEI-00045"
+OFF_LIST = "KTS5-HEI-90001"
 TITLE = "Nomination open again until 1 December 2026, 5:00 PM for the institutions on the lists of the Nodal Officers"
 FLOW = ("KTS 5.0: you are selected by", "KTS 5.0: submit the nomination of", "KTS 5.0 application received:",
         "KTS 5.0: the nomination of", "KTS 5.0: the student of")
 
 
-def _live(app, state=LISTED, **settings):
+def _live(app, state=LISTED, ref=None, **settings):
     """The days of the live portal (the assessments by 27 November, the nomination up to 27 November 2026, 5:00 PM) and an accepted
-    institution of `state`, its coordinator signed in."""
-    from kts.db import set_setting
+    institution of `state`, its coordinator signed in: on the list of the Nodal Officer of Tamil Nadu if it is of that State, of no
+    list otherwise - or with the reference given (1.2.241)."""
+    from kts.db import query, set_setting
     inst = _accepted(app)
-    _sql(app, "UPDATE institutions SET state = ? WHERE id = ?", (state, inst["id"]))
+    _sql(app, "UPDATE institutions SET state = ?, ref = ? WHERE id = ?", (state, ref or (ON_LIST if state == LISTED else OFF_LIST), inst["id"]))
+    with app.app_context():
+        inst = query("SELECT * FROM institutions WHERE id = ?", (inst["id"],), one=True)
     coord, token = _coordinator(app, inst)
     with app.app_context():
         for key, value in {"reg.end": "2026-11-27", "reg.end_time": "17:00", "camp.to": "2026-11-27", **settings}.items():
@@ -43,21 +50,23 @@ def test_who_and_up_to_when(monkeypatch):
     from kts.db import all_settings, query, set_setting
     app = _portal()
     inst, _coord, _token = _live(app)
-    assert LISTED in HEI.listed_states() and "Kerala" not in HEI.listed_states() and len(HEI.listed_states()) == 21
     with app.app_context():
+        # 21 States/UTs up to 1.2.240; every State/UT since the lists of 28 November 2026 (1.2.241)
+        assert LISTED in HEI.listed_states() and "Kerala" in HEI.listed_states() and len(HEI.listed_states()) == 36
         row = query("SELECT * FROM institutions WHERE id = ?", (inst["id"],), one=True)
-        assert row["status"] == "accepted" and HEI.listed_until(all_settings()) == "2026-12-01T17:00"
+        assert row["status"] == "accepted" and row["ref"] == ON_LIST and HEI.listed_until(all_settings()) == "2026-12-01T17:00"
         for moment, shown in (("2026-11-28T12:00:00", True), ("2026-12-01T17:00:00", True), ("2026-12-01T17:01:00", False),
                               ("2026-12-05T09:00:00", False)):
             _at(monkeypatch, moment)
             assert HEI.listed_open(row, all_settings()) is shown, moment
         _at(monkeypatch, "2026-11-29T10:00:00")
-        # not of a State/UT without a list, not declined, not without a row
-        assert not HEI.listed_open(dict(row, state="Kerala"), all_settings())
+        # not of the list of another State/UT, not of no list (1.2.241), not declined, not without a row
+        assert not HEI.listed_open(dict(row, state="Kerala"), all_settings()) and not HEI.listed_open(dict(row, ref=OFF_LIST), all_settings())
         assert not HEI.listed_open(dict(row, status="declined"), all_settings()) and not HEI.listed_open(None, all_settings())
         # the mails of the selection and the nomination: after the last day of the nomination for a listed institution only
         assert HEI.flow_mail(all_settings()) is False and HEI.flow_mail(all_settings(), row) is True
         assert HEI.flow_mail(all_settings(), dict(row, state="Kerala")) is False
+        assert HEI.flow_mail(all_settings(), dict(row, ref=OFF_LIST)) is False
         _at(monkeypatch, "2026-12-01T17:01:00")
         assert HEI.flow_mail(all_settings(), row) is False
         _at(monkeypatch, "2026-11-27T16:59:00")
@@ -132,24 +141,43 @@ def test_any_other_institution_stays_closed(monkeypatch):
     inst, coord, token = _live(app, state="Kerala")
     _at(monkeypatch, "2026-11-29T10:00:00")
     home = coord.get("/institution").get_data(as_text=True)
-    assert 'id="listed-open"' not in home and "01 December 2026" not in home
+    assert 'id="listed-open"' not in home and "on or before <b>01 December 2026" not in home
+    # its page says why (1.2.241)
+    assert 'id="listed-off"' in home and "<b>Your institution is not on the list of the Nodal Officer of Kerala</b>" in home
     # its assessment cannot go past 27 November
     page = coord.post("/institution/assessment", data={"_csrf": token, "action": "on", "test_from": "2026-11-29", "test_to": "2026-12-01"},
                       follow_redirects=True).get_data(as_text=True)
     assert "The assessment must fall between" in page
     with app.app_context():
         assert query("SELECT test_on FROM institutions WHERE id = ?", (inst["id"],), one=True)["test_on"] == 0
-    # its selection sends no mail either, and its nomination is closed
+    # it selects no student now (1.2.241; up to 1.2.240 the selection was taken, without mail, and its link led to the closed page)
+    assert 'id="selection-closed"' in home and 'value="enter"' not in home and 'value="select"' not in home
+    refused = coord.post("/institution/winner", data={"_csrf": token, "action": "enter", "name": "Arun Student", "email": "arun@student.example",
+                                                       "mobile": "9123456781", "roll_no": "21ENG003", "course": "B.Sc Physics", "lang": "en"},
+                         follow_redirects=True).get_data(as_text=True)
+    assert "The nomination is closed for your institution: a student cannot be selected now." in refused
+    with app.app_context():
+        assert query("SELECT winner_id FROM institutions WHERE id = ?", (inst["id"],), one=True)["winner_id"] is None
+        assert query("SELECT COUNT(*) AS n FROM campus_students", one=True)["n"] == 0
+    assert _flow_mails(app) == []
+    # a student selected before the last day (26 November 2026): the nomination cannot be submitted now
+    _at(monkeypatch, "2026-11-26T10:00:00")
     page = coord.post("/institution/winner", data={"_csrf": token, "action": "enter", "name": "Arun Student", "email": "arun@student.example",
                                                     "mobile": "9123456781", "roll_no": "21ENG003", "course": "B.Sc Physics", "lang": "en"},
                       follow_redirects=True).get_data(as_text=True)
     link = re.search(r'href="(https?://[^"]+/register\?token=[A-Za-z0-9_-]+)"', page).group(1)
+    selection = len(_flow_mails(app))      # the two mails of the selection, made while the nomination was open
+    _at(monkeypatch, "2026-11-29T10:00:00")
+    home = coord.get("/institution").get_data(as_text=True)
+    assert 'id="nomination-closed"' in home and ">Submit the nomination</a>" not in home and "Withdraw the selection" in home
+    # (the moment of the selection is that of the run of the test: the page finds its mail to the coordinator in the outbox)
+    assert ", and informed by e-mail" in home
     _page, data = _form(coord, link)
     r = coord.post("/register", data=data, content_type="multipart/form-data")
     assert r.status_code == 403
     with app.app_context():
         assert query("SELECT COUNT(*) AS n FROM applications", one=True)["n"] == 0
-    assert _flow_mails(app) == []
+    assert selection == 2 and len(_flow_mails(app)) == 2
 
 
 def test_the_notice_and_the_band(monkeypatch):

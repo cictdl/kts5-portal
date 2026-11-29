@@ -397,6 +397,13 @@ def assessment_state(inst, settings=None):
         return "not_yet"
     if end and today > end:
         return "over"
+    # the days after the last day of the assessments (camp.to) up to nominate.listed_until are for the institutions on the lists of
+    # the Nodal Officers (1.2.236): an institution that chose such days while every institution of its State/UT could (up to
+    # 1.2.240) and is not on the list of 28 November 2026 does not assess in them (1.2.241)
+    from .heis import listed_until, on_list
+    last, until = _day(settings.get("camp.to")), _day(listed_until(settings))
+    if last and until and end and last < end <= until and today > last and not on_list(inst):
+        return "over"
     return "open"
 
 
@@ -437,24 +444,38 @@ def home():
     start, end = assessment_period(settings, inst)
     base = current_app.config["BASE_URL"]
     # the nomination open again for an institution on the list of the Nodal Officer of its State/UT (1.2.236): up to when; its mails
-    from .heis import flow_mail, listed_open, listed_states, listed_until
+    from .heis import flow_mail, listed_open, listed_until, on_list
     listed = listed_open(inst, settings)
-    # the selected student was told by e-mail when the selection was made up to the last day of the nomination, or by a listed
-    # institution up to nominate.listed_until
+    # the nomination is closed for this institution - after its last day (reg.end), but for an institution of a list up to
+    # nominate.listed_until: no student is selected and no nomination submitted (1.2.241)
+    closed = not flow_mail(settings, inst)
+    # an institution that takes part and is not on the list of the Nodal Officer of its State/UT (the lists of 28 November 2026,
+    # 1.2.241): its page says so while the nomination is open for the institutions of the lists and closed for it
+    off_list = (closed and inst["status"] == "accepted" and not on_list(inst) and bool(listed_until(settings))
+                and now_ist().strftime("%Y-%m-%dT%H:%M") <= listed_until(settings))
+    # the selected student was told by e-mail when the selection was made up to the last day of the nomination; after it, where the
+    # mails of the selection went: the one that asks the coordinator to submit the nomination is in the outbox since the selection.
+    # What was done then, not who is on a list today - after the last day they went for every institution that took part in one of
+    # 21 States/UTs up to 1.2.240, and go for the institutions of the lists of 28 November 2026 since 1.2.241. Asked only where the
+    # page says it: while no nomination is submitted; the newest mail first
     told = True
-    if winner is not None and inst["winner_at"]:
+    if winner is not None and inst["winner_at"] and application is None:
         from .utils import reg_over
         at = parse_iso(inst["winner_at"])
         at = at.astimezone(now_ist().tzinfo) if at is not None else None
-        until = listed_until(settings)
-        told = at is not None and (not reg_over(settings, at) or (inst["status"] == "accepted" and inst["state"] in listed_states()
-                                                                  and bool(until) and at.strftime("%Y-%m-%dT%H:%M") <= until))
-    listed_text = ""
-    if listed:
+        told = at is not None and (not reg_over(settings, at) or query(
+            "SELECT 1 FROM outbox WHERE subject = ? AND created_at >= ? ORDER BY id DESC LIMIT 1",
+            (f"KTS 5.0: submit the nomination of {winner['name']} ({inst['ref']})", inst["winner_at"]), one=True) is not None)
+    # up to when the nomination is open for the institutions of the lists (window_text): the last day in the steps of the page of
+    # an institution of a list (listed_text), and in the line of one that is not on the list
+    listed_text = window_text = ""
+    if listed or off_list:
         until = datetime.strptime(listed_until(settings), "%Y-%m-%dT%H:%M")
-        listed_text = f"{until:%d %B %Y}, " + until.strftime("%I:%M %p").lstrip("0")
+        window_text = f"{until:%d %B %Y}, " + until.strftime("%I:%M %p").lstrip("0")
+        listed_text = window_text if listed else ""
     return render_template("campus/home.html", inst=inst, others=others, settings=settings, students=students_of(inst),
-                           listed=listed, listed_text=listed_text, quiet=not flow_mail(settings, inst), told=told,
+                           listed=listed, off_list=off_list, listed_text=listed_text, window_text=window_text, closed=closed,
+                           quiet=closed, told=told,
                            winner=winner, application=application, state=assessment_state(inst, settings),
                            period=(start, end), reg_end=_day(settings.get("reg.end")),
                            test_url=f"{base}/assessment/{inst['test_slug']}" if inst["test_slug"] else "",
@@ -596,6 +617,14 @@ def winner():
     if inst["application_id"] and action != "none":
         flash("The nomination of the selected student is submitted already; write to CICT to change the selection.", "error")
         return redirect(url_for("campus.home"))
+    # the nomination is closed for the institution - after its last day, but for an institution on the list of the Nodal Officer of
+    # its State/UT up to nominate.listed_until: no student is selected, since the nomination could not be submitted (1.2.241; up
+    # to 1.2.240 the selection was taken, without mail, and its link led to the page "Registration is closed")
+    if action in ("select", "enter"):
+        from .heis import flow_mail
+        if not flow_mail(inst=inst):
+            flash("The nomination is closed for your institution: a student cannot be selected now.", "error")
+            return redirect(url_for("campus.home"))
     if action == "select":
         sid = request.form.get("student_id")
         student = query("SELECT s.*, t.status AS t_status FROM campus_students s LEFT JOIN campus_attempts t ON t.student_id = s.id "

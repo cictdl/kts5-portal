@@ -109,15 +109,24 @@ def test_the_five_take_the_details_and_the_others_are_declined_once():
         execute("UPDATE institutions SET status = 'accepted' WHERE id = ?", (ids[OTHERS[0]],))
     init_db(app)
     assert _row(app, ids[OTHERS[0]])["status"] == "accepted"
-    # the public list: Puducherry shows the five
+    # the public list: Puducherry shows the five - since 1.2.241 the institutions of the list of 28 November 2026 by their reference
+    # (the five take the references of that list of Puducherry here); the one accepted again in the Console takes part and is not
+    # on the list: among the institutions registered only
+    from conftest import ROOT
+    listed = next(one["refs"] for one in json.loads((ROOT / "data" / "selected_lists.json").read_text(encoding="utf-8"))["lists"]
+                  if one["states"] == ["Puducherry"])
+    assert len(listed) == len(NAMES) == 5
+    with app.app_context():
+        for name, ref in zip(NAMES, listed):
+            execute("UPDATE institutions SET ref = ? WHERE id = ?", (ref, ids[name]))
     page = app.test_client().get("/institutions?lang=en").get_data(as_text=True)
     section = page[page.index('id="sel-puducherry"'):]      # the list of the selected institutions (1.2.229)
     section = section[:section.index("</table>")]
     import re
     heading = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", section[:section.index("Nodal Institution")]))
-    assert "Puducherry (6)" in heading and all(n in section for n in NAMES) and "School of Physiotherapy" not in section
-    assert OTHERS[0] in section          # the one accepted again
-    # under the institutions registered: the same six and, shown still, the declined ones that are of the 31 lists of CICT (1.2.229)
+    assert "Puducherry (5)" in heading and all(n in section for n in NAMES) and "School of Physiotherapy" not in section
+    assert OTHERS[0] not in section          # the one accepted again
+    # under the institutions registered: the six that take part and, shown still, the declined ones that are of the 31 lists of CICT (1.2.229)
     registered = page[page.index('id="st-puducherry"'):page.index('<h2 id="hei-selected"')]
     registered = registered[:registered.index("</table>")]
     assert all(n in registered for n in NAMES) and OTHERS[0] in registered and "School of Physiotherapy" in registered

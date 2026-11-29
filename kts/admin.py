@@ -1245,6 +1245,7 @@ def institutions():
     remove_unit = HEI.nodal_state_of(f["state"]) if f["state"] in _states() and has_perm(user, "hei.remove") else ""
     removable, invited_stay = HEI.invited_counts(remove_unit) if remove_unit else (0, 0)
     return render_template("console/institutions.html", rows=rows[:INST_ROWS_SHOWN], more=len(rows) > INST_ROWS_SHOWN, f=f,
+                           on_list=HEI.on_list,      # the lists of the Nodal Officers of 28 November 2026 (1.2.241)
                            remove_unit=remove_unit, remove_label=HEI.label_of(remove_unit, "en") if remove_unit else "",
                            removable=removable, invited_stay=invited_stay,
                            states=states, units=units, labels={u: HEI.label_of(u, "en") for u in units},
@@ -1822,7 +1823,9 @@ def institutions_export():
     headers = ["State/UT", "Name of Nodal HEI"] + ANNEXURE_II + ["Status", "Reference", "Head of the Institution", "Designation",
                "Head: e-mail", "Head: phone", "Coordinator: designation", "Faculty Supervisor/Guide", "Guide: designation",
                "Guide: e-mail", "Guide: mobile", "Online assessment", "Students assessed", "Selected student", "Registered (application)",
-               "Application status", "Remark", "Applied on", "Decided on", "Source"]
+               "Application status", "Remark", "Applied on", "Decided on", "Source",
+               # the lists of the selected institutions given by the Nodal Officers, 28 November 2026 (1.2.241)
+               "On the list of the Nodal Officer (28 Nov 2026)"]
     data = []
     for n, r in enumerate(rows, start=1):
         test = "off" if not r["test_on"] else f"{r['test_from']} to {r['test_to']}"
@@ -1831,7 +1834,7 @@ def institutions_export():
                      r["head_phone"], r["coord_designation"], r["guide_name"], r["guide_designation"], r["guide_email"], r["guide_mobile"],
                      test, r["assessed"], r["winner_name"] or "", r["app_no"] or "", r["app_status"] or "",
                      r["decision_note"], (r["created_at"] or "")[:10], (r["decided_at"] or "")[:10],
-                     "State/UT page" if r["source"] == "join" else ""))
+                     "State/UT page" if r["source"] == "join" else "", "Yes" if HEI.on_list(r) else "No"))
     audit("institutions_exported", "institution", None, detail={"rows": len(data)}, user=_user(), ip=client_ip())
     return Response(xlsx_bytes(headers, data, "Institutions", text_cols=(6, 8, 15, 20)),
                     mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

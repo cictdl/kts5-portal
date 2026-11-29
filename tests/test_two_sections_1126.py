@@ -11,6 +11,11 @@ that are declined now - and then the lists of the selected institutions given by
 has come (19 in 1.2.229; 21 since 1.2.230, with Tamil Nadu and the Andaman and Nicobar Islands). The number of the Participating Institutions registered follows wherever it is public. Nothing is written: a declined
 institution stays declined at the sign-in, in the Console and for the nominations; no mail.
 
+Since 1.2.241 the second section holds the institutions of the lists of 28 November 2026 (data/selected_lists.json: 31 lists, 990
+institutions, each by its reference on the portal), every State/UT - CICT, 29 November 2026: "This is the institutions selected by
+the Nodal Officers. The applications has to be from the list only." An institution that takes part and is not on the list of its
+State/UT is among the institutions registered only (tests/test_selected_lists_1129.py).
+
     python -m pytest tests/test_two_sections_1126.py -q
 """
 import json
@@ -106,11 +111,11 @@ def test_the_states_whose_list_has_been_given():
     app = make_app(ADMIN_PASSWORD=None)
     with app.app_context():
         given = HEI.listed_states()
-        assert given == frozenset(LISTED) and len(given) == 21 and given <= set(every)
+        # the 21 of 26 November 2026 (LISTED) up to 1.2.240; every State/UT since the lists of 28 November 2026 (1.2.241)
+        assert frozenset(LISTED) <= given == frozenset(every) and len(given) == 36 and len(LISTED) == 21
         assert {nodal_list["state"] for nodal_list in NODAL_LISTS_1126} <= given
         # a Union Territory that Annexure-I pairs with a State is with it: Ladakh, Dadra and Nagar Haveli and Daman and Diu
         assert all(set(HEI.group_of(state)) <= given for state in given)
-        assert not any(set(HEI.group_of(state)) & given for state in every if state not in given)
 
 
 def test_the_institutions_registered():
@@ -175,14 +180,16 @@ def test_a_name_as_many_times_as_its_list_has_it():
 def _both_kinds():
     app = make_app(ADMIN_PASSWORD=None)
     ids = {
-        "pu": _insert(app, "Pondicherry University", "Puducherry", "Pondicherry", "accepted",
+        # since 1.2.241 the four of the second section are on the list of the Nodal Officer of their State/UT by their reference
+        # (Puducherry, Goa, Jammu and Kashmir and Ladakh); the two of Kerala and Karnataka take part and are on no list
+        "pu": _insert(app, "Pondicherry University", "Puducherry", "Pondicherry", "accepted", ref="KTS5-HEI-00137",
                       coord_email="coord@pu.example", coord_mobile="9876500002", reg_token="tok-pu"),
-        "late": _insert(app, "Late College", "Puducherry", "Mahe", "accepted", created="2026-11-27T06:00:00+00:00"),
+        "late": _insert(app, "Late College", "Puducherry", "Mahe", "accepted", created="2026-11-27T06:00:00+00:00", ref="KTS5-HEI-06851"),
         "tagore": _insert(app, "Tagore Government Arts and science College", "Puducherry", "Pondicherry", "declined",
                           coord_email="coord@tagore.example", coord_mobile="9876500001", reg_token="tok-tagore"),
         "never": _insert(app, "Never Listed College", "Puducherry", "Mahe", "declined"),
-        "goa": _insert(app, "Panaji College", "Goa", "North Goa", "accepted"),
-        "leh": _insert(app, "Leh College", "Ladakh", "Leh", "accepted"),
+        "goa": _insert(app, "Panaji College", "Goa", "North Goa", "accepted", ref="KTS5-HEI-06859"),
+        "leh": _insert(app, "Leh College", "Ladakh", "Leh", "accepted", ref="KTS5-HEI-08691"),
         "kochi": _insert(app, "Kochi College", "Kerala", "Ernakulam", "accepted"),
         "psmo": _insert(app, "PSMO COLLEGE", "Kerala", "Malappuram", "declined"),
         "kadmat": _insert(app, "Government College of Arts and Science, Kadmat", "Lakshadweep", "Lakshadweep", "declined"),
@@ -311,7 +318,7 @@ def test_nothing_is_written_and_a_declined_institution_stays_declined():
 
 
 def test_one_section_alone():
-    # no State/UT with a list has an institution that takes part: the institutions registered alone, no index of the two
+    # no institution of a list takes part: the institutions registered alone, no index of the two
     app = make_app(ADMIN_PASSWORD=None)
     _insert(app, "Kochi College", "Kerala", "Ernakulam", "accepted")
     _insert(app, "Tagore Government Arts and science College", "Puducherry", "Pondicherry", "declined")
@@ -330,7 +337,7 @@ def test_the_two_headings_in_23_languages():
     assert en["hei.sec_selected"] == SELECTED and en["hei.sec_registered"] == REGISTERED and len(en) == 1561
     assert sorted(CATALOG) == sorted(LANGS) and len(LANGS) == 23
     app = make_app(ADMIN_PASSWORD=None)
-    _insert(app, "Panaji College", "Goa", "North Goa", "accepted")
+    _insert(app, "Panaji College", "Goa", "North Goa", "accepted", ref="KTS5-HEI-06859")      # of the list of Goa (1.2.241)
     _insert(app, "Kochi College", "Kerala", "Ernakulam", "accepted")
     seen = set()
     for code in LANGS:

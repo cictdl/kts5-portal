@@ -159,7 +159,8 @@ def test_the_form_the_source_and_the_done_page(monkeypatch):
     from kts.utils import xlsx_rows
     admin = _staff(app, "admin@tests.example", "superadmin")
     rows = xlsx_rows(admin.get("/console/institutions/export.xlsx").data)
-    assert rows[0][-1] == "Source" and ["State/UT page"] == [r[-1] for r in rows[1:] if r[3] == "Ravenshaw College"]
+    # (the last column but one since 1.2.241: after it, "On the list of the Nodal Officer (28 Nov 2026)")
+    assert rows[0][-2] == "Source" and ["State/UT page"] == [r[-2] for r in rows[1:] if r[3] == "Ravenshaw College"]
 
 
 def test_languages_links_and_the_switch(monkeypatch):

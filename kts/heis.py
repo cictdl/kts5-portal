@@ -636,12 +636,48 @@ def accepted_by_state(states, reserve=False):
 NODAL_LISTS_SAME_1126 = ("Arunachal Pradesh", "Assam", "Goa", "Gujarat", "Dadra and Nagar Haveli and Daman and Diu", "Odisha")
 
 
+@lru_cache(maxsize=4)
+def _selected_lists(path):
+    """{State/UT: the references of the institutions of its list} of data/selected_lists.json; {} without the file."""
+    out = {}
+    if not path.is_file():
+        return out
+    for one in json.loads(path.read_text(encoding="utf-8"))["lists"]:
+        refs = frozenset(one["refs"])
+        for state in one["states"]:
+            out[state] = refs
+    return out
+
+
+def selected_lists():
+    """
+    The lists of the selected institutions given by the Nodal Officers, 28 November 2026 (data/selected_lists.json, 1.2.241; CICT,
+    29 November 2026, with the 31 lists - one for each row of Annexure-I, 990 institutions: "This is the institutions selected by
+    the Nodal Officers. The applications has to be from the list only."): {State/UT: the references of the institutions of its
+    list}; a Union Territory that Annexure-I pairs with a State has the list of the two.
+    """
+    return _selected_lists(current_app.config["DATA_DIR"] / "selected_lists.json")
+
+
+def on_list(inst):
+    """
+    The institution is on the list of the selected institutions given by the Nodal Officer of its State/UT (selected_lists): by its
+    reference on the portal. An institution that takes part and is not on the list stays as it is - it is not declined, and a
+    nomination that it has submitted is kept (CICT, 29 November 2026: "Don't decline, only stop them", "Keep them") - but it is not
+    among the selected institutions of /institutions and it does not assess or nominate.
+    """
+    if inst is None:
+        return False
+    return (inst["ref"] or "").strip() in selected_lists().get(inst["state"], ())
+
+
 def listed_states():
     """
     The States/UTs whose Nodal Officer has given the list of the selected institutions (1.2.229; CICT, 26 November 2026: "I want two
-    section. Participating Institutions registered (verified) and Nodal Officer given list of selected institutions").
+    section. Participating Institutions registered (verified) and Nodal Officer given list of selected institutions"): 21 of them up
+    to 1.2.240, every State/UT with the lists of 28 November 2026 (selected_lists, 1.2.241).
     """
-    return frozenset(("Jammu and Kashmir", "Ladakh") + NODAL_LISTS_SAME_1126 + tuple(nodal_list["state"] for nodal_list in NODAL_LISTS_1126))
+    return frozenset(selected_lists())
 
 
 def listed_until(settings=None):
@@ -660,13 +696,15 @@ def listed_until(settings=None):
 
 def listed_open(inst, settings=None):
     """
-    The institution is on the list of the Nodal Officer of its State/UT - accepted, of a State/UT of listed_states, as the section
+    The institution is on the list of the Nodal Officer of its State/UT - accepted and on that list (on_list), as the section
     "List of selected institutions given by the Nodal Officers" of /institutions shows it - and nominate.listed_until has not passed
     (1.2.236; CICT, 28 November 2026: "the selected from List of selected institutions given by the Nodal Officers can nominate the
-    students for 3 days from now onwards"): it may set its online assessment and submit the nomination up to then.
+    students for 3 days from now onwards"): it may set its online assessment and submit the nomination up to then. Up to 1.2.240
+    every institution that took part in a State/UT whose list had been given; since 1.2.241 the institutions of the lists of
+    28 November 2026 alone (CICT, 29 November 2026: "The applications has to be from the list only").
     """
     until = listed_until(settings)
-    return (bool(until) and inst is not None and inst["status"] == "accepted" and inst["state"] in listed_states()
+    return (bool(until) and inst is not None and inst["status"] == "accepted" and on_list(inst)
             and now_ist().strftime("%Y-%m-%dT%H:%M") <= until)
 
 
@@ -771,13 +809,14 @@ def two_sections(registered, taking):
     """
     The two sections of /institutions (1.2.229): the Participating Institutions registered, every State/UT (`registered`, of
     registered_by_state; their anchors are those of before, st-...), then the lists of the selected institutions given by the Nodal
-    Officers - the States/UTs of listed_states with the institutions that take part there now (`taking`, of accepted_by_state;
-    anchors sel-...). An institution that registers after the list of its State/UT is with it (CICT: "Under Selected"). A section
-    without a State/UT is left out.
+    Officers - of the institutions that take part now (`taking`, of accepted_by_state; anchors sel-...), those on the list of
+    their State/UT (on_list: the lists of 28 November 2026, every State/UT, 1.2.241; up to 1.2.240 every institution that took part
+    in a State/UT whose list had been given, one that registered after the list with it). A State/UT without such an institution
+    and a section without a State/UT are left out.
     """
-    given = listed_states()
+    selected = [(state, [row for row in items if on_list(row)]) for state, items in taking]
     sections = [{"key": "registered", "title": "hei.sec_registered", "anchor": "st-", "groups": list(registered)},
-                {"key": "selected", "title": "hei.sec_selected", "anchor": "sel-", "groups": [group for group in taking if group[0] in given]}]
+                {"key": "selected", "title": "hei.sec_selected", "anchor": "sel-", "groups": [group for group in selected if group[1]]}]
     return [dict(section, total=sum(len(items) for _state, items in section["groups"])) for section in sections if section["groups"]]
 
 

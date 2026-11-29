@@ -100,7 +100,9 @@
 <div class="table-wrap"><table class="table institutions">
   <thead><tr><th>Institution</th><th>Head of the Institution</th><th>Coordinator · Faculty Supervisor/Guide</th><th>{{ 'Status · marks (Annexure-V)' if select_on else 'Status' }}</th><th>Assessment · selected student</th>{% if can_decide %}<th></th>{% endif %}</tr></thead>
   <tbody>{% for r in rows %}
-  <tr><td><b>{{ r.name }}</b><div class="small muted">{{ r.ref }} · {{ r.state }} · {{ r.district }} · {{ r.itype }}{% if r.aishe_code %} · AISHE {{ r.aishe_code }}{% endif %}</div>
+  {# on the list of the selected institutions given by the Nodal Officer of its State/UT (28 November 2026), or not: only those on
+     it are among the selected institutions of /institutions and assess and nominate (1.2.241) #}
+  <tr><td><b>{{ r.name }}</b>{% if r.status in ('accepted', 'pending', 'reserve') %} {% if on_list(r) %}<span class="pill green" title="On the list of selected institutions given by the Nodal Officer, 28 November 2026">on the list</span>{% else %}<span class="pill grey" title="Not on the list of selected institutions given by the Nodal Officer, 28 November 2026: it does not assess or nominate; a nomination already submitted stays">not on the list</span>{% endif %}{% endif %}<div class="small muted">{{ r.ref }} · {{ r.state }} · {{ r.district }} · {{ r.itype }}{% if r.aishe_code %} · AISHE {{ r.aishe_code }}{% endif %}</div>
       <div class="small muted">{{ 'identified' if r.status == 'identified' or (r.invited_by and not r.head_name) else 'applied' }} {{ r.created_at|datetime }}</div></td>
     <td>{% if r.head_name %}{{ r.head_name }}<div class="small muted">{{ r.head_designation }}<br>{{ r.head_email }} · {{ r.head_phone }}</div>{% else %}<span class="muted">–</span>{% endif %}</td>
     <td>{{ r.coord_name }}<div class="small muted">{% if r.coord_designation %}{{ r.coord_designation }}<br>{% endif %}{{ r.coord_email }} · {{ r.coord_mobile }}</div>

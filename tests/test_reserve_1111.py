@@ -323,8 +323,10 @@ def test_an_institution_of_the_reserve_list_does_not_register_again():
                    head_email="head2@twice.example", coord_email="coord2@twice.example")
     assert again.status_code == 400 and "already applied" in again.get_data(as_text=True)
     public = app.test_client().get("/institutions?lang=en").get_data(as_text=True)
-    assert public.count("Twice College") == 2      # once in each of the two sections (1.2.229): Puducherry's list has been given
-    assert all(part.count("Twice College") == 1 for part in public.split('<section class="hei-sec"')[1:]) and public.count('<section class="hei-sec"') == 2
+    # once, among the institutions registered (1.2.229); under the list of the Nodal Officer stand, since 1.2.241, only the
+    # institutions of the lists of 28 November 2026 by their reference - not this one
+    assert public.count("Twice College") == 1
+    assert all(part.count("Twice College") == 1 for part in public.split('<section class="hei-sec"')[1:]) and public.count('<section class="hei-sec"') == 1
     # declined, it may apply again, as before
     _act(officer, twice, "decline")
     assert _apply(app.test_client(), name="Twice College", state="Puducherry", district="Karaikal", aishe_code="",
