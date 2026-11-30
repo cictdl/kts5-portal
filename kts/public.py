@@ -23,7 +23,7 @@ from . import finder as FINDER
 from . import heis as HEI
 from . import kural as K
 from . import letters as LETTERS
-from .db import (DO_NOTICE_FILE, LAUNCH_NOTICE, LISTED_NOTICE_LINK, MYGOV_QUIZ_UNTIL, MYGOV_QUIZ_URL, RETIRED_LAUNCH_NOTICES, all_settings, audit, execute,
+from .db import (DO_NOTICE_FILE, LAUNCH_NOTICE, LISTED_NOTICE_LINK, MYGOV_QUIZ_URL, MYGOV_QUIZZES, RETIRED_LAUNCH_NOTICES, all_settings, audit, execute,
                  get_setting, query, utcnow)
 from . import i18n
 from . import search as S
@@ -398,9 +398,12 @@ def home():
     # the Quiz on Thirukkural of MyGov, for the band that leads to it (1.2.215; CICT, 25 November 2026: "Highlighting link on Home
     # page"): its notice (1.2.213) while that is published and the quiz runs; in the words that the notice has now
     quiz = None
-    if now_ist().strftime("%Y-%m-%dT%H:%M") <= MYGOV_QUIZ_UNTIL:
+    # (1.2.249: the two quizzes of MyGov, each named while it runs, with its last date)
+    running = [dict(q, last=q["until"][:10]) for q in MYGOV_QUIZZES if now_ist().strftime("%Y-%m-%dT%H:%M") <= q["until"]]
+    if running:
         quiz = query("SELECT id, title, link, lang FROM notices WHERE link = ? AND published = 1 AND (publish_at IS NULL OR publish_at <= ?)"
                      + hide + " ORDER BY pinned DESC, created_at DESC, id DESC LIMIT 1", (MYGOV_QUIZ_URL, utcnow(), *hide_args), one=True)
+        quiz = dict(quiz, quizzes=running) if quiz else None
     # the languages of the lectures of the Academic Orientation, Hindi first, for the band that leads to them (1.2.214)
     acad_langs = [{"code": code, "native": (i18n.LANG_INFO.get(code) or {}).get("native", code)} for code, _rows in academic_lectures()]
     # the press release of the Ministry of 27 November 2026 in a band at the top (1.2.232), while the Console shows it (home.pib:

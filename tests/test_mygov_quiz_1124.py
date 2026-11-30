@@ -12,7 +12,7 @@ from conftest import ROOT, make_app
 from test_timeline import _sql, _start
 
 QUIZ = "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0-quiz-on-thirukkural/"
-TITLE = "Kashi Tamil Sangamam 5.0 – Quiz on Thirukkural on MyGov, 24 November – 12 December 2026"
+TITLE = "Kashi Tamil Sangamam 5.0 – Quizzes on Thirukkural, now live on MyGov"      # the words of 30 November 2026 (1.2.249)
 MARK = "seed.notice.mygov_quiz"
 ALBUM = "Ministry of Education – KTS 5.0 Posters"
 
@@ -21,10 +21,12 @@ def test_the_notice():
     from kts.db import MYGOV_QUIZ_NOTICE
     assert MYGOV_QUIZ_NOTICE[0] == TITLE
     body = MYGOV_QUIZ_NOTICE[1]
-    for words in ("from 24 November 2026 to 12 December 2026, 11:45 PM", "Open to all Indian citizens", "10 questions in 300 seconds",
-                  "a participation certificate", "₹1,000", QUIZ, "MyGov"):
+    # since 1.2.249 the two quizzes with their last dates, as the Ministry's post of 30 November 2026 and the pages of MyGov give them
+    for words in ("Thirukkural Quiz – The Wisdom of Life", "last date: 31 December 2026, 11:45 PM", "Kashi Tamil Sangamam 5.0 – Quiz on Thirukkural",
+                  "last date: 14 January 2027, 11:45 PM", "https://quiz.mygov.in/quiz/thirukkural-quiz-the-wisdom-of-life/",
+                  "Open to all Indian citizens", "10 questions in 300 seconds", "a participation certificate", "₹1,000", QUIZ, "MyGov"):
         assert words in body, words
-    assert len(body) < 1200
+    assert len(body) < 1300 and "12 December" not in body
     app = make_app(ADMIN_PASSWORD=None)
     client = app.test_client()
     rows = _sql(app, "SELECT title, category, lang, pinned, published, attachment, link FROM notices WHERE title = ?", (TITLE,))

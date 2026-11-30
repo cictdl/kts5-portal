@@ -355,7 +355,12 @@ def test_switched_off_the_pages_say_it_without_the_day(monkeypatch):
     _at(monkeypatch, "2026-11-25T10:00:00")
     client = app.test_client()
     home = _get(client, "/?lang=en")
-    assert "Last date: " not in home and 'class="kd-blink"' not in home and "Last date for the registration of institutions" not in home
+    # (the last dates of the two quizzes of MyGov, in their band since 1.2.249, are not the portal's own dates, which the switch hides)
+    start = home.index('<span class="quiz-list"')
+    rest = home[:start] + home[home.index("</bdi></span></span>", start):]
+    assert rest.count('class="quiz-item"') == 0 and home.count('class="quiz-item"') == 2
+    assert "Last date: " not in rest and 'class="banner-date"' not in home
+    assert 'class="kd-blink"' not in home and "Last date for the registration of institutions" not in home
     guide = _get(client, "/how-to-take-part?lang=en")
     assert "Register your institution</b>" in guide and "Last date for institutions to register" not in guide
     assert "Nomination of one student by each Participating Institution on the portal" not in guide

@@ -1691,10 +1691,19 @@ NODAL_LISTS_1126 = (
          ("Government College of Education, Muthambal sathiram", "", "", ""),
          ("Dhanalakshmi Srinivasan agricultural College", "", "", ""),
          ("Alagappa University", "", "", ""))})
-# the last minute of the quiz, IST (the quiz page of MyGov: "End Date : 12 Dec 2026, 11:45 pm"): the band of the home page that
-# leads to it is shown up to then (1.2.215)
-MYGOV_QUIZ_UNTIL = "2026-12-12T23:45"
-MYGOV_QUIZ_NOTICE = (
+# the two quizzes of MyGov on the Thirukkural (1.2.249; the post of the Ministry of Education that CICT sent on 30 November 2026 for
+# the home page: "The Kashi Tamil Sangamam 5.0 Quiz on Thirukkural is now live on MyGov.in! Participate in two engaging quizzes"):
+# the name of each, its page on quiz.mygov.in and its last minute, IST, as that page gives them ("End Date : 31 Dec 2026, 11:45 pm";
+# "End Date : 14 Jan 2027, 11:45 pm" - the second ran to 12 December 2026 before). The band of the home page names each while it runs.
+MYGOV_QUIZZES = (
+    {"title": "Thirukkural Quiz – The Wisdom of Life", "url": "https://quiz.mygov.in/quiz/thirukkural-quiz-the-wisdom-of-life/",
+     "until": "2026-12-31T23:45"},
+    {"title": "Kashi Tamil Sangamam 5.0 – Quiz on Thirukkural", "url": MYGOV_QUIZ_URL, "until": "2027-01-14T23:45"},
+)
+# the last minute of the last of them: the band of the home page is shown up to then (1.2.215)
+MYGOV_QUIZ_UNTIL = max(q["until"] for q in MYGOV_QUIZZES)
+# the notice of 1.2.213 as it came on 24 November 2026: where it still stands so, it takes the words of 30 November once (1.2.249)
+MYGOV_QUIZ_NOTICE_1124 = (
     "Kashi Tamil Sangamam 5.0 – Quiz on Thirukkural on MyGov, 24 November – 12 December 2026",
     "\n".join([
         "The Ministry of Education invites everyone to take the Kashi Tamil Sangamam 5.0 Quiz on Thirukkural on the quiz portal of "
@@ -1706,6 +1715,24 @@ MYGOV_QUIZ_NOTICE = (
         "the questions correctly within the time (MyGov's terms and conditions apply).",
         "",
         "Play the quiz: " + MYGOV_QUIZ_URL,
+        "",
+        "To prepare, read the Thirukkural in your language on this portal.",
+    ]),
+)
+MYGOV_QUIZ_NOTICE = (
+    "Kashi Tamil Sangamam 5.0 – Quizzes on Thirukkural, now live on MyGov",
+    "\n".join([
+        "The Ministry of Education has announced that the Kashi Tamil Sangamam 5.0 Quiz on Thirukkural is live on MyGov.in: two "
+        "quizzes on the quiz portal of MyGov, to explore the teachings and values of the celebrated Tamil literary classic.",
+        "",
+        "• Thirukkural Quiz – The Wisdom of Life – available in 11 languages; last date: 31 December 2026, 11:45 PM. Play: "
+        + MYGOV_QUIZZES[0]["url"],
+        "• Kashi Tamil Sangamam 5.0 – Quiz on Thirukkural – last date: 14 January 2027, 11:45 PM. Play: " + MYGOV_QUIZ_URL,
+        "",
+        "• Open to all Indian citizens; 10 questions in 300 seconds in each quiz; sign in with a MyGov account to play.",
+        "• Rewards: a participation certificate in both; in the Kashi Tamil Sangamam 5.0 quiz, ₹1,000 to each of the first 10 "
+        "winners, chosen by MyGov from those who answer all the questions correctly within the time (MyGov's terms and conditions "
+        "apply).",
         "",
         "To prepare, read the Thirukkural in your language on this portal.",
     ]),
@@ -2927,6 +2954,13 @@ def init_db(app):
         if not conn.execute("SELECT 1 FROM notices WHERE title = ?", (MYGOV_QUIZ_NOTICE[0],)).fetchone():
             conn.execute("INSERT INTO notices(title, body, category, lang, pinned, published, attachment, link, created_at, updated_at) "
                          "VALUES(?,?,'general','en',1,1,'',?,?,?)", (MYGOV_QUIZ_NOTICE[0], MYGOV_QUIZ_NOTICE[1], MYGOV_QUIZ_URL, now, now))
+        conn.execute("INSERT OR IGNORE INTO settings(key, value, updated_at) VALUES(?,?,?)", (mark, "1", now))
+    # the two quizzes and their last dates (1.2.249; CICT, 30 November 2026: "On home page:"): the notice of 24 November takes the
+    # words of today once, where it still stands as it came; a notice that CICT has reworded in the Console keeps its words
+    mark = "migrate.mygov_quizzes_1130"
+    if not conn.execute("SELECT 1 FROM settings WHERE key = ?", (mark,)).fetchone():
+        conn.execute("UPDATE notices SET title = ?, body = ?, updated_at = ? WHERE link = ? AND title = ? AND body = ?",
+                     (MYGOV_QUIZ_NOTICE[0], MYGOV_QUIZ_NOTICE[1], now, MYGOV_QUIZ_URL, MYGOV_QUIZ_NOTICE_1124[0], MYGOV_QUIZ_NOTICE_1124[1]))
         conn.execute("INSERT OR IGNORE INTO settings(key, value, updated_at) VALUES(?,?,?)", (mark, "1", now))
 
     # The nomination open again for the institutions on the lists of the Nodal Officers (1.2.236): its notice, pinned, leading to the
