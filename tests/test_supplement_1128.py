@@ -54,7 +54,7 @@ def test_on_the_gallery_and_the_news_page():
     news = client.get("/in-the-news?lang=en").get_data(as_text=True)
     at = [news.index(f"/files/gallery/{s['file']}") for s in _seeds()]
     assert at == sorted(at) and at[-1] < news.index("kts5-news-2026-11-04-hindu-tamil.jpg")
-    day = news[news.index('<h2 id="day-1"'):news.index('<h2 id="day-2"')]
+    day = news[news.index('<h2 id="day-3"'):news.index('<h2 id="day-4"')]      # the first day until 1.2.244
     assert "28 Nov 2026" in day and all(f"/files/gallery/{s['file']}" in day for s in _seeds())
     # put in once: a photograph that the Console deletes does not come back
     from test_timeline import _sql, _start

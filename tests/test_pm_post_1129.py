@@ -109,7 +109,7 @@ def test_the_switch_of_the_console():
 def test_the_card_on_the_news_page():
     """Asked whether the post should be in the news too, CICT: "yes add in news also"."""
     news = json.loads((ROOT / "data" / "news.json").read_text(encoding="utf-8"))
-    card = news[-1]      # 28 November 2026, 5:23 PM: the last of its day
+    card = next(n for n in news if n["key"] == "social-2026-11-28-107")      # 28 November 2026, 5:23 PM (the last of its day until 1.2.244)
     title = "The Hon’ble Prime Minister on the commencement of Kashi Tamil Sangamam 5.0 and the Thirukkural in 50 languages"
     assert card["key"] == "social-2026-11-28-107" and card["date"] == "2026-11-28" and card["kind"] == "social" and card["gov"] is True
     assert card["source"] == "Hon’ble Prime Minister Shri Narendra Modi" and card["title"] == title and card["quote_lang"] == "en"
@@ -118,10 +118,10 @@ def test_the_card_on_the_news_page():
     # three sentences of the post, as posted, the one of the home page the last of them
     assert card["quote"].startswith("The theme of this year’s Sangamam, ‘Thirukkural Payilvom’ (Let us learn the Thirukkural), is particularly special.")
     assert card["quote"].endswith(EN) and "#" not in card["quote"] and "http" not in card["quote"]
-    assert len(news) == len({n["key"] for n in news}) == 169 and sum(1 for n in news if URL in json.dumps(n)) == 1
+    assert len(news) == len({n["key"] for n in news}) == 378 and sum(1 for n in news if URL in json.dumps(n)) == 1
     import datetime as dt
-    times = [dt.datetime.strptime(n["versions"][0]["time"], "%I:%M %p") for n in news if n["date"] == "2026-11-28"]
-    assert times == sorted(times) and len(times) == 3
+    times = [dt.datetime.strptime(n["versions"][0]["time"], "%I:%M %p") for n in news if n["date"] == "2026-11-28" and n["versions"][0].get("time")]
+    assert times == sorted(times) and len(times) > 3      # three until 1.2.244
     page = unescape(make_app(ADMIN_PASSWORD=None).test_client().get("/in-the-news?lang=en").get_data(as_text=True))
     assert title in page and f'href="{URL}"' in page and 'title="@narendramodi"' in page and card["quote"] in page
     assert '<span class="pill saffron">Hon’ble Prime Minister Shri Narendra Modi</span>' in page

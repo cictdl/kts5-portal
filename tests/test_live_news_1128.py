@@ -24,9 +24,11 @@ def test_the_card():
                     "versions": [{"lang": "en", "title": TITLE, "url": URL, "time": "9:40 AM"}]}
     # the first of its day; since 1.2.239 the Ministry's own stream (12:30 PM) after it; since 1.2.240 the post of the Hon'ble Prime
     # Minister on X (5:23 PM), the last
-    assert [n["key"] for n in news if n["date"] == "2026-11-28"] == [card["key"], "social-2026-11-28-106", "social-2026-11-28-107"]
-    assert news[-1]["date"] == "2026-11-28" and [n["date"] for n in news] == sorted(n["date"] for n in news)
-    assert len({n["key"] for n in news}) == len(news) == 169      # 163: three reports of Hindu Tamil Thisai, 1.2.235; 168 since 1.2.239
+    # ... and since 1.2.244 the reports and the posts of the day about them, each in the place of its hour
+    three = (card["key"], "social-2026-11-28-106", "social-2026-11-28-107")
+    assert tuple(n["key"] for n in news if n["key"] in three) == three and all(n["date"] == "2026-11-28" for n in news if n["key"] in three)
+    assert news[-1]["date"] == "2026-11-30" and [n["date"] for n in news] == sorted(n["date"] for n in news)
+    assert len({n["key"] for n in news}) == len(news) == 378      # 378 since 1.2.244; 163: three reports of Hindu Tamil Thisai, 1.2.235; 168 since 1.2.239
 
 
 def test_on_the_page():

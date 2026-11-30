@@ -24,7 +24,7 @@ def test_the_press_release_of_the_launch_in_eleven_languages():
     from kts import kural as K
     press = [n for n in NEWS if n["kind"] == "press" and n["date"] == "2026-10-22"]      # one more on 21 November (1.2.209)
     # and one of 4 November (1.2.211), one of 27 November (1.2.232)
-    assert len(press) == 1 and len([n for n in NEWS if n["kind"] == "press"]) == 4
+    assert len(press) == 1 and len([n for n in NEWS if n["kind"] == "press"]) == 13      # nine of 28 and 29 November (1.2.244)
     versions = press[0]["versions"]
     assert [v["lang"] for v in versions] == ["en", "as", "gu", "hi", "kn", "ml", "mr", "or", "pa", "ta", "ur"]
     assert all(v["lang"] in K.ORIENTATION_LANGS and v["title"] and v["office"].startswith("PIB ") for v in versions)
@@ -87,7 +87,7 @@ def test_the_reports_of_the_web():
     # ETV Bharat and Akashvani News again (1.2.112); Awaz-The Voice, REVOI, The New Indian Express, The Indian Express, DT Next,
     # Education Post, Hindustan Times, Organiser, Jagran Josh and Hindu Tamil Thisai (1.2.127); 23 more of 22-26 October and the
     # Hindi of Akashvani News and DD News as versions in Hindi, on the same sites (1.2.141); the file in the order of the days and the hours
-    reports = [n for n in NEWS if n["kind"] == "article"]
+    reports = [n for n in NEWS if n["kind"] == "article" and n["date"] < "2026-11-28"]      # those of 28-30 November: tests/test_news_1130.py
     assert [n["source"] for n in reports] == ["Dainik Bhaskar", "Akashvani News", "Akashvani News", "Bhaskar Hindi", "ThePrint", "Careers360", "Akashvani News", "DD News", "DD India", "ThePrint Hindi", "Awaz-The Voice", "Punjab Kesari", "REVOI", "EdexLive", "ETV Bharat", "Hindu Tamil Thisai", "Dinamalar", "Dinamalar", "The Hindu", "The New Indian Express", "Public TV", "Dinamalar TV", "Dainik Jagran", "The Indian Express", "Daily Thanthi", "Dinamani", "NDTV Education", "DT Next", "Hindu Tamil Thisai", "Education Post", "Hindustan Times", "News18", "Organiser", "CNBCTV18", "Jagran Josh", "Times Now Tamil", "Dinamalar Kalvimalar", "Eenadu", "Akashvani News", "Akashvani News", "Akashvani News", "Prabhat Khabar", "Amar Ujala", "Hindu Tamil Thisai",
                                           "Hindu Tamil Thisai",   # of 3 November, 1.2.235
                                           "UNI", "News9", "TV9 Bangla", "TV9 Hindi",   # 1.2.166; UNI of 3 November with 1.2.211

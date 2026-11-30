@@ -39,7 +39,7 @@
       <p class="reel-links" style="margin:12px 0 0">{% for l in p.links %}<a class="btn sm secondary" lang="en" dir="ltr" {% if l.account %}title="@{{ l.account }}" {% endif %}href="{{ l.url }}" target="_blank" rel="noopener">{{ l.site }}{% if l.kind in ('video', 'reel') %} ▶{% endif %} <span aria-hidden="true">↗</span></a>{% endfor %}</p>
       {% else %}
       {% if p.kind == 'press' %}<p class="small muted" style="margin:0 0 8px"><span class="pill saffron">{{ t('news.press') }}</span> <bdi>{{ p.shown.office }}</bdi> · <bdi lang="{{ p.shown.lang|langtag }}">{{ p.shown.ministry }}</bdi> · {{ p.shown.time }}</p>
-      {% else %}<p class="small muted" style="margin:0 0 8px"><span class="pill">{{ p.source }}</span> {% if p.shown.byline %}<bdi>{{ p.shown.byline }}</bdi> · {% endif %}{{ p.shown.time }}</p>{% endif %}
+      {% else %}<p class="small muted" style="margin:0 0 8px"><span class="pill">{{ p.source }}</span> {% if p.shown.byline %}<bdi>{{ p.shown.byline }}</bdi>{% if p.shown.time %} · {% endif %}{% endif %}{{ p.shown.time }}</p>{% endif %}
       <h3 style="margin:0;line-height:1.4" lang="{{ p.shown.lang|langtag }}" dir="auto"><a href="{{ p.shown.url }}" target="_blank" rel="noopener">{{ p.shown.title }}</a></h3>
       {% if p.shown.subtitle %}<p class="dim" style="margin:6px 0 0" lang="{{ p.shown.lang|langtag }}" dir="auto">{{ p.shown.subtitle }}</p>{% endif %}
       {% if p.versions|length > 1 %}<p class="small" style="margin:12px 0 0"><b>{{ t('news.read_in') }}:</b> {% for v in p.versions %}<a href="{{ v.url }}" target="_blank" rel="noopener" lang="{{ v.lang|langtag }}">{{ v.lang|langnative }}</a>{% if not loop.last %} · {% endif %}{% endfor %} <span class="muted">· {{ p.shown.url.split('/')[2]|replace('www.', '') }} ↗</span></p>
