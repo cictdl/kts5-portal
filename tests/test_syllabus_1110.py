@@ -14,7 +14,8 @@ from conftest import make_app
 ROOT = Path(__file__).resolve().parents[1]
 BOOKS = json.loads((ROOT / "data" / "syllabus.json").read_text(encoding="utf-8"))
 # Dogri: the edition of 12 November 2026, 77 pages (1.2.181)
-NEW = {"brx": (68, "", "(Bodo)"), "doi": (77, "डॉ. सुषमा रानी राजपूत", "(DOGRI)"), "ks": (62, "ڈاکٹر زرگر عادل احمد", "(Kashmiri)"),
+NEW = {"brx": (68, "संगिता रामसियारि", "(Bodo)"),      # the edition of 12 November 2026 names its translator (1.2.250)
+       "doi": (77, "डॉ. सुषमा रानी राजपूत", "(DOGRI)"), "ks": (62, "ڈاکٹر زرگر عادل احمد", "(Kashmiri)"),
        "pa": (65, "ਸੁਖਦੀਪ ਸੌਂਧੀ", "(Punjabi)")}
 
 
@@ -56,9 +57,9 @@ def test_the_page():
     ks = books[books.index('id="book-ks"'):books.index('id="book-kok"')]
     assert 'lang="ks-Arab"' in ks and "کٲشُر" in ks and "Kashmiri (Nastaliq)" in ks and "कॉशुर" not in ks
     assert "Translator: <bdi>ڈاکٹر زرگر عادل احمد</bdi>" in ks and "62 pages · PDF" in ks
-    # the Bodo book names no translator, and is not called the original
+    # the Bodo book names its translator since 1.2.250 (none before: the first cover named the translator of the Hindi book)
     brx = books[books.index('id="book-brx"'):books.index('id="book-doi"')]
-    assert "बड़ो" in brx and "Translator" not in brx and "The original, in Tamil" not in brx
+    assert "बड़ो" in brx and "Translator: <bdi>संगिता रामसियारि</bdi>" in brx and "The original, in Tamil" not in brx
     assert books.count("The original, in Tamil") == 1
     assert "Translator: <bdi>डॉ. सुषमा रानी राजपूत</bdi>" in books and "Translator: <bdi>ਸੁਖਦੀਪ ਸੌਂਧੀ</bdi>" in books
     # each of the four in its own language: framed, with the link to it; in Kashmiri the link names the book by its script

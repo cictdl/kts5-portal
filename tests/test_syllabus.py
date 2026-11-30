@@ -37,8 +37,9 @@ def test_each_book_has_its_pdf_and_cover():
         assert pdf.read_bytes()[:5] == b"%PDF-" and pdf.stat().st_size < 3_000_000, b["lang"]
         assert thumb.read_bytes()[:3] == b"\xff\xd8\xff" and thumb.stat().st_size < 60_000, b["lang"]
         # the Tamil book is the original; each translation names its translator
-        # (the cover of the Bodo book names the translator of the Hindi book: no name on its card until CICT confirms it, 1.2.169)
-        assert bool(b["translator"]) == (b["lang"] not in ("ta", "brx")), b["lang"]
+        # (the cover of the first Bodo book named the translator of the Hindi book, and its card named none, 1.2.169; the edition
+        # of 12 November 2026, on the portal since 1.2.250, names its own)
+        assert bool(b["translator"]) == (b["lang"] != "ta"), b["lang"]
 
 
 def test_the_page_offers_the_books_in_cicts_order():
@@ -101,7 +102,8 @@ def test_the_books_added_on_28_october():
     assert bengali.metadata["modDate"].startswith("D:20261028") and "(Bengali)" in bengali[0].get_text()
     by_lang = {b["lang"]: b for b in BOOKS}
     assert {k: (by_lang[k]["pages"], by_lang[k]["translator"]) for k in ("bn", "mai", "or")} == {
-        "bn": (84, "Dr. Shibnath Dutta"), "mai": (64, "Dr. Arun Kumar"), "or": (62, "Geetarani Bisoyi")}
+        "bn": (84, "Dr. Shibnath Dutta"), "mai": (65, "Dr. Arjun Kumar"),      # the edition of 30 November 2026 (1.2.250): 64 pages, "Dr. Arun Kumar" before
+        "or": (62, "Geetarani Bisoyi")}
     client = make_app(ADMIN_PASSWORD=None).test_client()
     page = _page(client, "/syllabus?lang=or")
     assert page.index("KTS5-Thirukkural-Payilvom-or.pdf") < page.index("KTS5-Thirukkural-Payilvom-ta.pdf")
