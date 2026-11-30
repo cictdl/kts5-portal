@@ -66,9 +66,11 @@ def _paused(monkeypatch, moment="2026-11-29T18:00:00", **mail):
     return app
 
 
-def _queue(app, to, subject, body="Body", priority=0):
-    return _sql(app, "INSERT INTO outbox(to_addr, subject, body, status, created_at, priority) VALUES(?, ?, ?, 'queued', "
-                     "'2026-11-27T05:00:00+00:00', ?) RETURNING id", (to, subject, body, priority))[0][0]
+def _queue(app, to, subject, body="Body", priority=0, now=False):
+    """A mail in the queue, written on 27 November 2026 - or at this moment (`now`), as one written after a mail alike has gone."""
+    created = datetime.now(timezone.utc).replace(microsecond=0).isoformat() if now else "2026-11-27T05:00:00+00:00"
+    return _sql(app, "INSERT INTO outbox(to_addr, subject, body, status, created_at, priority) VALUES(?, ?, ?, 'queued', ?, ?) "
+                     "RETURNING id", (to, subject, body, created, priority))[0][0]
 
 
 def _status(app, *ids):
@@ -168,7 +170,7 @@ def test_a_mail_of_the_selection_goes_while_the_institution_may_still_nominate(s
     assert [to for to, _text in texts] == ["arun@student.example", "coord@alpha.example"]
     assert all(NEW_DAY in text and OLD_DAY not in text for _to, text in texts)
     # after 1 December 2026, 5:00 PM no mail of a selection goes: the nomination is closed for all
-    e1 = _queue(app, "arun@student.example", "KTS 5.0: you are selected by Alpha College", body)
+    e1 = _queue(app, "arun@student.example", "KTS 5.0: you are selected by Alpha College", body, now=True)
     _at(monkeypatch, "2026-12-01T17:01:00")
     assert _run(app, _later(minutes=5))["waiting"] == "paused" and _status(app, e1) == ["queued"]
 
@@ -198,7 +200,7 @@ def test_within_the_limits_and_the_newest_of_mails_that_are_alike(server, monkey
     from kts.db import set_setting
     with app.app_context():
         set_setting("mail.daily_limit", "2")
-    again = _queue(app, "coord@alpha.example", "KTS 5.0: the nomination of Arun Student is submitted (KTS5-2026-000701)")
+    again = _queue(app, "coord@alpha.example", "KTS 5.0: the nomination of Arun Student is submitted (KTS5-2026-000701)", now=True)
     assert _run(app, _later(minutes=5))["waiting"] == "daily limit" and _status(app, again) == ["queued"]
 
 
@@ -221,7 +223,7 @@ def test_the_switch_of_the_console(server, monkeypatch):  # noqa: F811
     page = admin.get("/console/outbox").get_data(as_text=True)
     line = re.sub(r"<[^>]+>", "", page[page.index('<span id="pause-pass">'):page.index("</dd>", page.index('<span id="pause-pass">'))])
     assert line == ("the mails of the nomination and of the verification that are still valid go all the same, within the limits (Settings, "
-                    "Mail): 1 in the queue now, on its way")
+                    "Mail): 1 still to send")
     assert _status(app, mail, other) == ["queued", "queued"]          # reading the page sends nothing and changes nothing
     # switched off: they wait with the others
     with app.app_context():
@@ -232,7 +234,7 @@ def test_the_switch_of_the_console(server, monkeypatch):  # noqa: F811
     with app.app_context():
         set_setting("mail.pause_pass", "1")
     assert _run(app, _later(minutes=2))["sent"] == 1 and _status(app, mail, other) == ["sent", "queued"]
-    assert "(Settings, Mail): none in the queue now</span>" in admin.get("/console/outbox").get_data(as_text=True)
+    assert "(Settings, Mail): none left to send</span>" in admin.get("/console/outbox").get_data(as_text=True)
     # sending not paused: the line leaves the page
     with app.app_context():
         set_setting("mail.paused", "0")
@@ -299,7 +301,7 @@ def test_a_mail_to_a_coordinator_goes_to_the_coordinator_of_today(server, monkey
     submitted = _queue(app, "old@beta.example", "KTS 5.0: the nomination of Bala Student is submitted (KTS5-2026-000702)")
     stranger = _queue(app, "stranger@elsewhere.example", "KTS 5.0: the nomination of Bala Student is submitted (KTS5-2026-000702)")
     _sql(app, "UPDATE institutions SET coord_email = ' New@Alpha.example ' WHERE id = ?", (one,))
-    _sql(app, "UPDATE institutions SET coord_email = 'new@beta.example' WHERE id = ?", (two,))
+    _sql(app, "UPDATE institutions SET coord_email = ' New@Beta.example ' WHERE id = ?", (two,))
     assert _run(app)["waiting"] == "paused" and set(_status(app, submit, submitted, stranger)) == {"queued"} and server.sent == []
     # written to the address of today (in whatever letters the Console holds it): they go
     now = [_queue(app, "new@alpha.example", f"KTS 5.0: submit the nomination of Arun Student ({ON_LIST})"),
@@ -348,4 +350,61 @@ def test_of_two_mails_alike_one_goes_whatever_the_mail_server_answers(server, mo
     older = _queue(app, "arun@student.example", "KTS 5.0 application received: KTS5-2026-000701")
     newer = _queue(app, "arun@student.example", "KTS 5.0 application received: KTS5-2026-000701")
     _sql(app, "UPDATE outbox SET status = 'failed' WHERE id = ?", (newer,))
+    server.sent.clear()
     assert _run(app, _later(minutes=30))["sent"] == 1 and _status(app, older, newer) == ["sent", "failed"]
+    # "Try them again" of the Console's outbox puts the refused one back in the queue: a mail alike has gone since it was written,
+    # it stays there (1.2.243; until then it was sent as well)
+    admin = _staff(app, "admin@tests.example", "superadmin")
+    with admin.session_transaction() as s:
+        csrf = s["_csrf"]
+    assert admin.post("/console/outbox", data={"_csrf": csrf, "action": "again"}).status_code == 302
+    assert _status(app, older, newer) == ["sent", "queued"]
+    assert _run(app, _later(minutes=35))["waiting"] == "paused" and server.sent == ["arun@student.example"]
+    # a mail written after the last one went - the application received again - goes as before
+    fresh = _queue(app, "arun@student.example", "KTS 5.0 application received: KTS5-2026-000701", now=True)
+    assert _run(app, _later(minutes=40))["sent"] == 1 and _status(app, older, newer, fresh) == ["sent", "queued", "sent"]
+
+
+def test_a_twin_that_is_being_sent_holds_the_older_one(server, monkeypatch):  # noqa: F811
+    """The portal stopped in the middle of a round (an update): the newer twin stays claimed; the older one does not go in its place."""
+    from kts import mailq
+    app = _paused(monkeypatch)
+    one = _institution(app, "Alpha College", ON_LIST)
+    _application(app, one, "KTS5-2026-000701", "arun@student.example")
+    older = _queue(app, "arun@student.example", "KTS 5.0 application received: KTS5-2026-000701")
+    newer = _queue(app, "arun@student.example", "KTS 5.0 application received: KTS5-2026-000701")
+    _sql(app, "UPDATE outbox SET status = 'sending', next_try = ? WHERE id = ?", (mailq._iso(_later()), newer))
+    assert _run(app, _later(minutes=1))["waiting"] == "paused" and server.sent == [] and _status(app, older, newer) == ["queued", "sending"]
+    assert _run(app, _later(minutes=mailq.CLAIM_MINUTES + 1))["sent"] == 1 and _status(app, older, newer) == ["queued", "sent"]
+    assert _run(app, _later(minutes=mailq.CLAIM_MINUTES + 5))["waiting"] == "paused" and server.sent == ["arun@student.example"]
+
+
+def test_the_outbox_counts_the_valid_mails_and_says_what_holds_them(server, monkeypatch):  # noqa: F811
+    from kts import mailq
+    from kts.db import set_setting
+    app = _paused(monkeypatch)
+    one = _institution(app, "Alpha College", ON_LIST, coord="coord@alpha.example")
+    _application(app, one, "KTS5-2026-000701", "arun@student.example")
+    first = _queue(app, "arun@student.example", "KTS 5.0 application received: KTS5-2026-000701")
+    _queue(app, "coord@alpha.example", "KTS 5.0: the nomination of Arun Student is submitted (KTS5-2026-000701)")
+    admin = _staff(app, "admin@tests.example", "superadmin")
+
+    def line():
+        page = admin.get("/console/outbox").get_data(as_text=True)
+        return re.sub(r"<[^>]+>", "", page[page.index('<span id="pause-pass">'):page.index("</dd>", page.index('<span id="pause-pass">'))])
+
+    assert line().endswith("(Settings, Mail): 2 still to send")
+    # one of them waits for another try: it is counted all the same (it was not, up to 1.2.242)
+    _sql(app, "UPDATE outbox SET attempts = 1, next_try = ? WHERE id = ?", (mailq._iso(_later(minutes=10)), first))
+    with app.app_context():
+        assert len(mailq.passing(mailq.get_db())) == 1 and len(mailq.passing(mailq.get_db(), due=False)) == 2
+    assert line().endswith("(Settings, Mail): 2 still to send")
+    # the limit of 24 hours reached, or the daily quota of the mail account used up: said beside the number
+    with app.app_context():
+        set_setting("mail.daily_limit", "0")
+    assert line().endswith("2 still to send; the limit of 24 hours is reached, they go as older mails leave the 24 hours")
+    with app.app_context():
+        set_setting("mail.daily_limit", "1800")
+        set_setting("mail.quota_pause_until", mailq._iso(_later(minutes=40)))
+    assert "2 still to send; the mail account has used its daily quota and tries again at " in line()
+    assert _run(app)["waiting"] == "daily quota of the mail account used up" and server.sent == []

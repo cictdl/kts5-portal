@@ -112,14 +112,15 @@ def _holds(conn, row, settings):
     return False, body
 
 
-def passing(conn, now=None, refresh=False):
+def passing(conn, now=None, refresh=False, due=True):
     """
     The mails of the queue that go while sending is paused (mail.pause_pass, 1.2.242): the mails of the nomination - to the student
     that they are selected and their application number, to the coordinator to submit the nomination and that it is submitted - and
     the mail that tells a student that the application is verified, each only while what it says still holds (_holds); of mails
-    that are alike (the same address and subject) the newest; a mail to a coordinator only to the coordinator that the institution
-    has today. In the order of the queue. With refresh, a mail of the selection whose last day has passed is rewritten in the queue
-    with the day of the lists (_day_of_the_lists).
+    that are alike (the same address and subject) the newest, and none when a mail alike has gone since it was written (1.2.243); a
+    mail to a coordinator only to the coordinator that the institution has today. In the order of the queue. With refresh, a mail
+    of the selection whose last day has passed is rewritten in the queue with the day of the lists (_day_of_the_lists). due=False:
+    also the mails that wait for another try (for the count of the Console's outbox).
 
     A mail that does not hold any more stays in the queue, like every mail of another kind: it waits for "Resume sending".
     """
@@ -127,20 +128,26 @@ def passing(conn, now=None, refresh=False):
     now = now or _now()
     settings = all_settings()
     # mails to one person (priority 0): a mail of a list - a reminder, the morning mail - never passes, whatever its subject
-    rows = conn.execute("SELECT id, to_addr, subject, body, attempts FROM outbox WHERE status = 'queued' AND priority = 0 "
-                        "AND (next_try IS NULL OR next_try <= ?) AND (" + " OR ".join("subject LIKE ?" for _ in PASS_LIKE) + ") ORDER BY id",
-                        (_iso(now), *PASS_LIKE)).fetchall()
+    rows = conn.execute("SELECT id, to_addr, subject, body, attempts, created_at FROM outbox WHERE status = 'queued' AND priority = 0 "
+                        "AND (? = 0 OR next_try IS NULL OR next_try <= ?) AND (" + " OR ".join("subject LIKE ?" for _ in PASS_LIKE)
+                        + ") ORDER BY id", (1 if due else 0, _iso(now), *PASS_LIKE)).fetchall()
     if not rows:
         return []
     # Of mails that are alike (the same address and subject) the newest, decided over the whole queue and not over what is due in
     # this round: an older twin does not go while a newer one has gone, is being sent, or waits - also for another try after a
     # failure for a passing reason. One pass over the table for all of them.
-    newest = {(r["address"], r["subject"]): r["top"] for r in conn.execute(
-        "SELECT lower(trim(to_addr)) AS address, subject, MAX(id) AS top FROM outbox WHERE priority = 0 AND status IN ('queued', 'sending', 'sent') "
+    # Nor does a mail go when a mail alike has gone since it was written (`gone`, 1.2.243): the newest twin refused for good by the
+    # mail server lets the older one go in its place, and "Try them again" of the Console then puts the refused one back in the
+    # queue - it stays there. A mail written after the last one went (the student selected again, the application verified again)
+    # goes as before.
+    newest = {(r["address"], r["subject"]): (r["top"], r["gone"] or "") for r in conn.execute(
+        "SELECT lower(trim(to_addr)) AS address, subject, MAX(id) AS top, MAX(CASE WHEN status = 'sent' THEN sent_at END) AS gone "
+        "FROM outbox WHERE priority = 0 AND status IN ('queued', 'sending', 'sent') "
         "AND (" + " OR ".join("subject LIKE ?" for _ in PASS_LIKE) + ") GROUP BY lower(trim(to_addr)), subject", PASS_LIKE).fetchall()}
     out = []
     for r in rows:
-        if newest.get(((r["to_addr"] or "").strip().lower(), r["subject"])) != r["id"]:
+        top, gone = newest.get(((r["to_addr"] or "").strip().lower(), r["subject"]), (None, ""))
+        if top != r["id"] or gone > (r["created_at"] or ""):
             continue
         holds, body = _holds(conn, r, settings)
         if not holds:

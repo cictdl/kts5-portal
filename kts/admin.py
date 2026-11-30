@@ -2336,7 +2336,8 @@ def outbox():
     from .mailq import figures, passing
     queue = figures()
     # how many mails of the nomination and of the verification wait to go although sending is paused (1.2.242)
-    queue["passing"] = len(passing(get_db())) if queue["paused"] and queue["pause_pass"] else 0
+    # (whether their next try is due or not, 1.2.243)
+    queue["passing"] = len(passing(get_db(), due=False)) if queue["paused"] and queue["pause_pass"] else 0
     smtp = {"host": cfg.get("SMTP_HOST") or "", "port": cfg.get("SMTP_PORT"), "user": cfg.get("SMTP_USER") or "",
             "sender": cfg.get("SMTP_FROM") or "", "tls": bool(cfg.get("SMTP_TLS")), "password": bool(cfg.get("SMTP_PASSWORD"))}
     return render_template("console/outbox.html", rows=rows, smtp=smtp, counts=counts, me=user["email"],
