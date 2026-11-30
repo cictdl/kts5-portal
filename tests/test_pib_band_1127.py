@@ -19,6 +19,15 @@ TITLE = "Vice-President Shri C. P. Radhakrishnan to inaugurate the fifth edition
 SUBTITLE = "KTS 5.0 to be held from November 28 to December 12, 2026 in Varanasi"
 
 
+def _shown():
+    """The portal with the band switched on in the Console (it is off by default since 1.2.248)."""
+    from kts.db import set_setting
+    app = make_app(ADMIN_PASSWORD=None)
+    with app.app_context():
+        set_setting("home.pib", "1")
+    return app
+
+
 def _band(page):
     if '<div class="pib-band"' not in page:
         return None
@@ -32,7 +41,7 @@ def test_the_release():
 
 
 def test_the_band_on_the_home_page():
-    client = make_app(ADMIN_PASSWORD=None).test_client()
+    client = _shown().test_client()
     page = client.get("/?lang=en").get_data(as_text=True)
     band = _band(page)
     assert band is not None
@@ -62,7 +71,7 @@ def test_the_band_on_the_home_page():
 
 def test_in_the_23_languages():
     from kts.i18n import CATALOG
-    client = make_app(ADMIN_PASSWORD=None).test_client()
+    client = _shown().test_client()
     for code in LANGS:
         page = client.get(f"/?lang={code}").get_data(as_text=True)
         band = _band(page)
@@ -102,18 +111,19 @@ def test_the_card_on_the_news_page():
 def test_the_console_takes_it_off():
     from kts.admin import SETTING_GROUPS
     from kts.db import DEFAULT_SETTINGS, set_setting
-    assert DEFAULT_SETTINGS["home.pib"] == "1"
+    assert DEFAULT_SETTINGS["home.pib"] == "0"      # off since 1.2.248: the release is on the page of the news
     site = {k: kind for k, _label, kind in dict(SETTING_GROUPS)["Site"]}
     assert site["home.pib"] == "bool"
     app = make_app(ADMIN_PASSWORD=None)
     client = app.test_client()
-    with app.app_context():
-        set_setting("home.pib", "0")
     page = client.get("/?lang=en").get_data(as_text=True)
     assert _band(page) is None and "PRID=2342468" not in page and '<div class="nodal-attention">' in page
     with app.app_context():
         set_setting("home.pib", "1")
     assert _band(client.get("/?lang=en").get_data(as_text=True)) is not None
+    with app.app_context():
+        set_setting("home.pib", "0")
+    assert _band(client.get("/?lang=en").get_data(as_text=True)) is None
 
 
 def test_without_the_file(tmp_path, monkeypatch):

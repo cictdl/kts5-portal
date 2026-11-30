@@ -844,8 +844,10 @@ DEFAULT_SETTINGS = {
     # 2026: "hide: D.O. letter of the Ministry of Education, 31 October 2026"): hidden; the notice stays under Notices; '1' shows it
     "home.circular": "0",
     # the press release of the Ministry of Education of 27 November 2026 (PIB: the Vice-President to inaugurate KTS 5.0) in a band
-    # at the top of the home page (1.2.232; CICT, 27 November 2026: "Link on the Home page"); '0' takes it off
-    "home.pib": "1",
+    # at the top of the home page (1.2.232; CICT, 27 November 2026: "Link on the Home page"); '0' takes it off. Off since 1.2.248
+    # (CICT, 30 November 2026: "from home to take it news"): the release stays on "KTS 5.0 in the news"; switched off once on a
+    # database of before (migrate.pib_off_1130), '1' in the Console shows the band again
+    "home.pib": "0",
     # the live stream of the inauguration of KTS 5.0 on YouTube in a band at the top of the home page, up to 28 November 2026, 6:00 PM
     # (1.2.233; CICT, 28 November 2026: "give a link on the home page LIVE: Inauguration of Kashi Tamil Sangamam 5.0"); '0' takes it off
     "home.live": "1",
@@ -2493,6 +2495,17 @@ def init_db(app):
     if not conn.execute("SELECT 1 FROM settings WHERE key = 'migrate.marks_off_1116'").fetchone():
         conn.execute("UPDATE settings SET value = '0', updated_at = ? WHERE key = 'dashboard.marks'", (now,))
         conn.execute("INSERT OR IGNORE INTO settings(key, value, updated_at) VALUES(?,?,?)", ("migrate.marks_off_1116", "1", now))
+    # "from home to take it news" (CICT, 30 November 2026, 1.2.248): the band of the press release of 27 November 2026 leaves the home
+    # page, once (the release has its card on "KTS 5.0 in the news"); CICT may show the band again in the Console
+    if not conn.execute("SELECT 1 FROM settings WHERE key = 'migrate.pib_off_1130'").fetchone():
+        conn.execute("UPDATE settings SET value = '0', updated_at = ? WHERE key = 'home.pib'", (now,))
+        conn.execute("INSERT OR IGNORE INTO settings(key, value, updated_at) VALUES(?,?,?)", ("migrate.pib_off_1130", "1", now))
+    # "remove https://kts.cict.in/files/gallery/20261130-14ef975b49f86472.jpg" (CICT, 30 November 2026, 1.2.248): that photograph of
+    # the Gallery, put in through the Console the same day, is no longer published, once - it leaves the public pages and its address
+    # answers "not found"; it is kept in the Console, where CICT may delete it for good or show it again
+    if not conn.execute("SELECT 1 FROM settings WHERE key = 'migrate.gallery_off_1130'").fetchone():
+        conn.execute("UPDATE gallery_photos SET published = 0 WHERE file_path = 'gallery/20261130-14ef975b49f86472.jpg'")
+        conn.execute("INSERT OR IGNORE INTO settings(key, value, updated_at) VALUES(?,?,?)", ("migrate.gallery_off_1130", "1", now))
     # no ceiling on the institutions selected, for all the States/UTs (1.2.199; CICT, 17 November 2026: "i cannot select a new
     # institution. No higher ceiling add for all the states"): the two settings of a ceiling are switched off once more; they are
     # no longer among the Settings of the Console

@@ -54,7 +54,8 @@ def test_on_the_home_page_under_the_bands():
             f'line-height:1.4;text-align:center">{CAPTION}</figcaption>') in block
     assert block.count("<figcaption") == 1 and 'aria-labelledby="home-photo-cap"' in block and "max-width:1100px" in block
     # under the bands at the top (the press release, the circular, the lectures, the quiz), above the quick links and the hero
-    at = [page.index(mark) for mark in ('class="pib-band"', 'class="nodal-attention"', 'class="home-photo"', 'class="quick-links"',
+    # (the band of the press release is off the home page since 1.2.248)
+    at = [page.index(mark) for mark in ('class="nodal-attention"', 'class="home-photo"', 'class="quick-links"',
                                         'class="hero"')]
     assert at == sorted(at)
     for f in FILES:
@@ -80,7 +81,7 @@ def test_the_switch_of_the_console():
     with app.app_context():
         set_setting("home.photo", "0")
     page = client.get("/?lang=en").get_data(as_text=True)
-    assert _block(page) is None and not any(f in page for f in FILES) and '<div class="pib-band"' in page
+    assert _block(page) is None and not any(f in page for f in FILES) and '<div class="nodal-attention">' in page
     with app.app_context():
         set_setting("home.photo", "1")
     assert _block(client.get("/?lang=en").get_data(as_text=True)) is not None

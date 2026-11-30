@@ -403,7 +403,8 @@ def home():
                      + hide + " ORDER BY pinned DESC, created_at DESC, id DESC LIMIT 1", (MYGOV_QUIZ_URL, utcnow(), *hide_args), one=True)
     # the languages of the lectures of the Academic Orientation, Hindi first, for the band that leads to them (1.2.214)
     acad_langs = [{"code": code, "native": (i18n.LANG_INFO.get(code) or {}).get("native", code)} for code, _rows in academic_lectures()]
-    # the press release of the Ministry of 27 November 2026 in a band at the top (1.2.232), while the Console shows it (home.pib)
+    # the press release of the Ministry of 27 November 2026 in a band at the top (1.2.232), while the Console shows it (home.pib:
+    # off since 1.2.248, the release is on "KTS 5.0 in the news")
     press = home_press() if settings.get("home.pib") == "1" else None
     # the nomination open again for the institutions on the lists of the Nodal Officers (1.2.236): its notice, in a band at the top,
     # while the notice is published, up to nominate.listed_until; in the words that the notice has now
