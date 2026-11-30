@@ -93,6 +93,8 @@
   {"id": "yz5cs8R-7Ik", "lang": "Tamil", "native": "தமிழ்", "presenter": "CICT", "topic": "திருக்குறளும் நாலடியாரும்", "topic_en": "The Thirukkural and the Naladiyar"},
   {"id": "Yz54GJ39__I", "lang": "Tamil", "native": "தமிழ்", "presenter": "CICT", "topic": "திருவள்ளுவர் காட்டும் பாதை", "topic_en": "The way shown by Thiruvalluvar"},
   {"id": "wbsMUI4Ht0s", "lang": "Tamil", "native": "தமிழ்", "presenter": "CICT", "topic": "திருக்குறளும் பெரியபுராணப் பாடலும்", "topic_en": "The Thirukkural and a verse of the Periya Puranam"},
+  {"id": "Tm5ut-vzRak", "lang": "Tamil", "native": "தமிழ்", "presenter": "CICT", "topic": "திருக்குறள் மொழிபெயர்ப்பு மதிப்பீட்டுக் கூட்டம்: பத்து இந்திய மொழிகள்", "topic_en": "Evaluation meeting of the Thirukkural translations into ten Indian languages"},
+  {"id": "t2xRQGEFExQ", "lang": "Tamil", "native": "தமிழ்", "presenter": "CICT", "topic": "மாண்புமிகு பிரதமர் ரஷ்ய அதிபருக்கு வழங்கிய ரஷ்ய மொழித் திருக்குறள்", "topic_en": "The Hon'ble Prime Minister presents the Thirukkural in Russian to the President of Russia"},
   {"id": "JHEHNq387oU", "lang": "Tamil", "native": "தமிழ்", "presenter": "CICT", "topic": "திருவள்ளுவர் கூறும் உலகம், கடல், மலை", "topic_en": "The world, the ocean and the mountains as described by Thiruvalluvar"},
   {"id": "bYlR7k8UvrY", "lang": "Tamil", "native": "தமிழ்", "presenter": "CICT", "topic": "திருக்குறள் கூறும் கள்ளுண்ணாமை", "topic_en": "Abstaining from drinking as described in the Thirukkural"},
   {"id": "9gaYo2DnHCs", "lang": "Tamil", "native": "தமிழ்", "presenter": "CICT", "topic": "திருக்குறள் கூறும் உணவும் மருந்தும்", "topic_en": "Food and medicine as described in the Thirukkural"},
@@ -102,5 +104,7 @@
   {"id": "B7KjNFCdv5Q", "lang": "Tamil", "native": "தமிழ்", "presenter": "CICT", "topic": "எவற்றை அடக்கியாள வேண்டும் என்று திருக்குறள் கூறுகிறது?", "topic_en": "What does the Thirukkural say should be controlled?"},
   {"id": "LExTrpZOyhY", "lang": "Tamil", "native": "தமிழ்", "presenter": "CICT", "topic": "திருக்குறளின் கடவுள் வாழ்த்து", "topic_en": "The invocation to the divine in the Thirukkural"},
   {"id": "8BBDWGriM9o", "lang": "Tamil", "native": "தமிழ்", "presenter": "CICT", "topic": "திருவள்ளுவர் கூறும் இடத்தின் பலம்", "topic_en": "The strength of location as described by Thiruvalluvar"},
-  {"id": "AnvLzmBGpBg", "lang": "Tamil", "native": "தமிழ்", "presenter": "CICT", "topic": "முயற்சி குறித்த திருவள்ளுவரின் கூற்று", "topic_en": "Thiruvalluvar's views on effort"}
+  {"id": "AnvLzmBGpBg", "lang": "Tamil", "native": "தமிழ்", "presenter": "CICT", "topic": "முயற்சி குறித்த திருவள்ளுவரின் கூற்று", "topic_en": "Thiruvalluvar's views on effort"},
+  {"id": "qWINvG93Mno", "lang": "Tamil", "native": "தமிழ்", "presenter": "CICT", "topic": "அன்பு குறித்த திருவள்ளுவரின் கூற்று", "topic_en": "Thiruvalluvar's views on love"},
+  {"id": "hIDBiinyB-8", "lang": "Tamil", "native": "தமிழ்", "presenter": "CICT", "topic": "இன்பமுடன் வாழ்வது குறித்து திருக்குறள் என்ன கூறுகிறது?", "topic_en": "What does the Thirukkural say about living a happy life?"}
 ]

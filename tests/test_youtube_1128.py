@@ -187,10 +187,12 @@ def test_the_news_page():
 def test_the_reels_of_cict_on_the_thirukkural():
     tamil = [r for r in REELS if r["lang"] == "Tamil"]
     assert len(NEW_REELS) == len(set(NEW_REELS)) == 48
-    assert len(REELS) == 104 and len({r["id"] for r in REELS}) == 104 and len({r["lang"] for r in REELS}) == 29
-    assert len(tamil) == 55 and REELS[-55:] == tamil                                       # Tamil the last group, as before
-    assert [r["id"] for r in tamil[:45]] == NEW_REELS[:45] and [r["id"] for r in tamil[-3:]] == NEW_REELS[45:]
-    assert [r["id"] for r in tamil[45:52]] == ["JHEHNq387oU", "bYlR7k8UvrY", "9gaYo2DnHCs", "3L-0ullP87g", "-41h8VnAqpQ", "pX3Xgj79HFk",
+    assert len(REELS) == 108 and len({r["id"] for r in REELS}) == 108 and len({r["lang"] for r in REELS}) == 29
+    assert len(tamil) == 59 and REELS[-59:] == tamil                                       # Tamil the last group, as before
+    # since 1.2.247 two reels of August and September 2026 after the 45, and two of 29 and 30 November 2026 at the end
+    assert [r["id"] for r in tamil[:45]] == NEW_REELS[:45] and [r["id"] for r in tamil[-5:-2]] == NEW_REELS[45:]
+    assert [r["id"] for r in tamil[45:47]] == ["Tm5ut-vzRak", "t2xRQGEFExQ"] and [r["id"] for r in tamil[-2:]] == ["qWINvG93Mno", "hIDBiinyB-8"]
+    assert [r["id"] for r in tamil[47:54]] == ["JHEHNq387oU", "bYlR7k8UvrY", "9gaYo2DnHCs", "3L-0ullP87g", "-41h8VnAqpQ", "pX3Xgj79HFk",
                                                "B7KjNFCdv5Q"]                             # the seven of 1.2.214 between them
     for r in tamil:
         assert set(r) == {"id", "lang", "native", "presenter", "topic", "topic_en"} and r["presenter"] == "CICT" and r["native"] == "தமிழ்"
@@ -201,13 +203,13 @@ def test_the_reels_of_cict_on_the_thirukkural():
         assert "Tirukku" not in r["topic_en"] and "Tiruva" not in r["topic_en"]            # the names as the portal writes them
     client = make_app(ADMIN_PASSWORD=None).test_client()
     page = client.get("/programme?lang=en").get_data(as_text=True)
-    assert "104 short videos in 29 languages" in page
+    assert "108 short videos in 29 languages" in page
     for vid in NEW_REELS:
         assert f'href="https://www.youtube.com/shorts/{vid}"' in page
     assert '<bdi lang="ta">திருக்குறளின் கடவுள் வாழ்த்து</bdi> <span class="muted small" lang="en" dir="ltr">· The invocation to the divine in the Thirukkural</span>' in page
     assert '<bdi lang="ta">உதடுகள் ஒட்டாத திருக்குறள் எது?</bdi>' in page and "Which Thirukkural couplet can be recited without the lips touching?" in page
     tamil_card = page.split("<bdi>தமிழ்</bdi>")[1].split("</ul>")[0]
-    assert tamil_card.count("youtube.com/shorts/") == 55
+    assert tamil_card.count("youtube.com/shorts/") == 59
     # a language with many reels takes the whole row of the cards, its list in columns (a card of 55 lines would be many screens tall)
     css = (ROOT / "static" / "css" / "portal.css").read_text(encoding="utf-8")
     assert ".reels .reel:has(li:nth-child(17)) { grid-column: 1 / -1; }" in css
