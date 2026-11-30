@@ -221,7 +221,7 @@ def test_the_lecture_on_tolstoy_in_the_resources():
                    "lang": "", "description": "A lecture by Prof. P. Marudhanayagam on the YouTube channel of the Central Institute of "
                    "Classical Tamil (செம்மொழி வலையொளி).", "url": "https://www.youtube.com/watch?v=Ndy43J7kukw", "featured": 0, "sort_order": 415}
     assert rows[at - 1]["key"] == "yt-CH0s6N_pfc0" and rows[at - 1]["sort_order"] == 414      # after his other lectures on the Thirukkural
-    assert sum(1 for r in rows if r["category"] == "video_kural") == 23 and len(rows) == 159
+    assert sum(1 for r in rows if r["category"] == "video_kural") == 23 and len(rows) == 160      # 160 since 1.2.245
     client = make_app(ADMIN_PASSWORD=None).test_client()
     page = client.get("/resources?lang=en&cat=video_kural").get_data(as_text=True)
     assert "<bdi>Profound influence of Thirukkural on Tolstoy | P.Marudhanayagam</bdi>" in page

@@ -82,7 +82,7 @@ def test_the_banner_on_the_home_page():
     assert numbers[:7] == [23, 1330, 1359, numbers[3], 23, 92, numbers[6]] and numbers[3] >= 217 and numbers[6] >= 253      # 23 books since 1.2.219
     # the gallery 15 since 1.2.159, 20 since 1.2.183, 28 since 1.2.206; the lectures 46 since 1.2.166; the repository 158 with 9 apps
     # since 1.2.184
-    assert numbers[8:18] == [159, 57, 44, 23, 15, 9, 6, 46, 104, 38]      # the gallery 32 since 1.2.211, 33 since 1.2.213, 38 since 1.2.237; reels 56 since 1.2.214, 104 since 1.2.239
+    assert numbers[8:18] == [160, 57, 44, 23, 15, 9, 6, 46, 104, 38]      # the repository 160 since 1.2.245; the gallery 32 since 1.2.211, 33 since 1.2.213, 38 since 1.2.237; reels 56 since 1.2.214, 104 since 1.2.239
     assert numbers[18:] == [865, 100000, 41, 15, 133, 17, 108655, 275262, 6758, 59170]
     hrefs = [t[0] for t in tiles]
     assert hrefs[:8] == ["/about", "/thirukkural", "/thirukkural", "/resources", "/syllabus", "/posters",
@@ -149,7 +149,7 @@ def test_the_repository_is_counted_as_it_stands():
     tiles = _tiles(band)
     labels = [t[2] for t in tiles]
     assert "Apps" not in labels and "Photographs in the gallery" not in labels
-    assert [t for t in tiles if t[2] == "Music"][0][1] == "7" and [t for t in tiles if t[2] == "Items in the repository"][0][1] == "151"
+    assert [t for t in tiles if t[2] == "Music"][0][1] == "7" and [t for t in tiles if t[2] == "Items in the repository"][0][1] == "152"      # 152 since 1.2.245
     assert "in 8 categories" in band and len(tiles) == 27
 
 

@@ -475,5 +475,8 @@
    "url": "/static/uriyadi/index.html", "featured": 1, "sort_order": 9},
   {"key": "valluvar-pond", "title": "வள்ளுவர் குளம் · Valluvar's Pond", "category": "app", "lang": "",
    "description": "A 3D fishing game on the Thirukkural made by students (adhavan18 and Md-Shameem-Dev) with the couplets and meanings of this portal: Thiruvalluvar sits by a lotus pond, each fish carries a word, and the fish with the right word completes the couplet. All 1,330 couplets; the hooked word and the couplet are read aloud in Tamil. A student project, not an official release of CICT: it plays here in a frame, from the site of its makers. The first opening downloads about 42 MB; best on a computer, or a recent phone held sideways.",
-   "url": "/static/valluvar-pond/index.html", "featured": 1, "sort_order": 12}
+   "url": "/static/valluvar-pond/index.html", "featured": 1, "sort_order": 12},
+  {"key": "suvadi-search", "title": "செவ்வியல் சுவடித் தேடல் · Online Classical Tamil Manuscripts Search Engine", "category": "corpus", "lang": "",
+   "description": "ஆய்வாளர்கள் எளிதாகச் செவ்வியல் சுவடிகளைப் படிப்பதற்கும், பாடவேறுபாடு கண்டறிவதற்கும் ஏற்றவாறு இணைய வழிச் சுவடித் தேடலில் பாடலின் எண்ணிட்டுத் தேடும் வசதியும் பாடலின் குறிப்பிட்ட ஏதெனும் ஒரு சொல்லைக் கொண்டு தேடும் முறையும் உருவாக்கப்பட்டுள்ளது. To enable researchers to easily read classical manuscripts and identify textual variations, an online manuscript search has been developed with the facility to search by entering the song number and a method to search using any specific word from the song.",
+   "url": "https://suvadi.cict.in/search", "featured": 1, "sort_order": 25}
 ]

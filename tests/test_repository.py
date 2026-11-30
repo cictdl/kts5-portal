@@ -34,8 +34,9 @@ SYLLABUS = "/syllabus"    # the study book of the institution-level assessment (
 DANCE = "https://cict.in/videos/Manipuri%20Dance.mp4"     # Tirukkural – Manipuri Dance: Katavul Valttu (1.2.104)
 URIYADI = "/static/uriyadi/index.html"                     # Kural Uriyadi, served by the portal itself (1.2.184)
 POND = "/static/valluvar-pond/index.html"                  # Valluvar's Pond, the students' game, in a frame on a page of the portal (1.2.186)
+SUVADI = "https://suvadi.cict.in/search"                   # the manuscripts search of CICT's Faculty of Manuscriptology (1.2.245)
 ALL = [PLAY, WEB, CORPUS, ARCHIVES, RUN, CROSSWORD, YAPPU, GUIDE, BRIDGE, QUIZ] + SIGN + ISAI + LECTURES + CHANNEL + [POSTERS, SYLLABUS, DANCE,
-                                                                                                              URIYADI, POND]
+                                                                                                              URIYADI, POND, SUVADI]
 
 
 def _restart(app):
@@ -53,7 +54,7 @@ def test_the_seed_file_is_complete():
     assert [s["url"] for s in SEEDS] == ALL
     assert [s["category"] for s in SEEDS] == ["app", "app", "corpus", "corpus", "app", "app", "app", "study", "app", "app"] + ["video_sign"] * 44 + ["music"] * 6 + ["video_kural"] * 5 + \
         [s["category"] for s in SEEDS[65:]]
-    assert sorted(set(s["category"] for s in SEEDS[65:])) == ["app", "poster", "study", "video_kural", "video_pmevidya", "video_valluvar"]
+    assert sorted(set(s["category"] for s in SEEDS[65:])) == ["app", "corpus", "poster", "study", "video_kural", "video_pmevidya", "video_valluvar"]
     for s in SEEDS:
         assert s["key"] and s["title"] and s["description"]
     assert len({s["key"] for s in SEEDS}) == len(SEEDS)
@@ -67,7 +68,7 @@ def test_a_new_installation_carries_the_app():
     # seven chosen for the home page, which shows six in the order of sort_order: Kural Bridge first,
     # the Digital Archives in the repository only; the two of the prosody app and the classroom quiz
     # are in the repository only, the quiz first of them
-    assert [r["featured"] for r in rows] == [1, 1, 1, 1, 1, 1, 0, 0, 1, 0] + [0] * 44 + [0] * 6 + [0] * 5 + [0] * 89 + [1, 1, 0, 1, 1]      # (89: the lecture on Tolstoy, 1.2.239) ... and the two games of 1.2.184 (the second featured since 1.2.186)
+    assert [r["featured"] for r in rows] == [1, 1, 1, 1, 1, 1, 0, 0, 1, 0] + [0] * 44 + [0] * 6 + [0] * 5 + [0] * 89 + [1, 1, 0, 1, 1, 1]      # (89: the lecture on Tolstoy, 1.2.239) ... and the two games of 1.2.184 (the second featured since 1.2.186)
     client = app.test_client()
     page = client.get("/resources").get_data(as_text=True)
     for s in SEEDS:
@@ -141,8 +142,8 @@ def test_entries_added_later_reach_a_database_that_has_the_first_ones():
         [f"kural-sign-{n:02d}" for n in range(1, 45)] + [f"kural-isai-{n}" for n in range(1, 7)] + \
         [f"yt-{url.rsplit('=', 1)[1]}" for url in LECTURES + CHANNEL] + ["posters-charts", "syllabus-thirukkural-payilvom",
                                                                           "cict-manipuri-dance-katavul-valttu", "kural-uriyadi",
-                                                                          "valluvar-pond"]
-    gone = [RUN, CROSSWORD, YAPPU, GUIDE, BRIDGE, QUIZ] + SIGN + ISAI + LECTURES + CHANNEL + [POSTERS, SYLLABUS, DANCE, URIYADI, POND]
+                                                                          "valluvar-pond", "suvadi-search"]
+    gone = [RUN, CROSSWORD, YAPPU, GUIDE, BRIDGE, QUIZ] + SIGN + ISAI + LECTURES + CHANNEL + [POSTERS, SYLLABUS, DANCE, URIYADI, POND, SUVADI]
     conn.execute("DELETE FROM resources WHERE url IN (%s)" % ", ".join("?" * len(gone)), gone)
     conn.execute("DELETE FROM settings WHERE key IN (%s)" % ", ".join("?" * len(later)), ["seed.resource." + k for k in later])
     conn.commit()
@@ -154,7 +155,8 @@ def test_entries_added_later_reach_a_database_that_has_the_first_ones():
     assert [r["title"] for r in rows[4:6]] == ["குறள் ஓட்டம் · Kural Run", "குறள் குறுக்கெழுத்து · Kural Crossword"]
     # shown with the featured entries first, each group in the order of sort_order
     page = again.test_client().get("/resources?lang=en").get_data(as_text=True)
-    order = [page.find(str(escape(s["title"]))) for s in sorted(SEEDS, key=lambda s: (-s["featured"], s["sort_order"]))]
+    # (at the heading of each card: "Digital Archives" is also a word of the description of the palm-leaf corpus, 1.2.245)
+    order = [page.find("<bdi>" + str(escape(s["title"])) + "</bdi>") for s in sorted(SEEDS, key=lambda s: (-s["featured"], s["sort_order"]))]
     assert all(o > 0 for o in order) and order == sorted(order)
 
 
