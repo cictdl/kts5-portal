@@ -8217,5 +8217,30 @@
         "time": "11:20 AM"
       }
     ]
+  },
+  {
+    "key": "social-2026-11-30-142",
+    "date": "2026-11-30",
+    "kind": "social",
+    "source": "Ministry of Education",
+    "gov": true,
+    "title": "The Ministry of Education live: the cultural performances of the third day at Namo Ghat, Varanasi",
+    "links": [
+      {
+        "site": "YouTube",
+        "account": "Eduminofindia",
+        "date": "2026-11-30",
+        "kind": "video",
+        "url": "https://www.youtube.com/watch?v=5_KRQWoIvJk"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "The Ministry of Education live: the cultural performances of the third day at Namo Ghat, Varanasi",
+        "url": "https://www.youtube.com/watch?v=5_KRQWoIvJk",
+        "time": "3:45 PM"
+      }
+    ]
   }
 ]

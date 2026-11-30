@@ -27,9 +27,9 @@ clock = lambda text: dt.datetime.strptime(text, "%I:%M %p")  # noqa: E731
 
 
 def test_the_cards_of_the_three_days():
-    assert len(NEWS) == len({x["key"] for x in NEWS}) == 378 and len(NEW) == 209
-    assert (len(PRESS), len(REPORTS), len(POSTS)) == (9, 166, 34)
-    assert [sum(1 for x in NEW if x["date"] == d) for d in DAYS] == [125, 72, 12]
+    assert len(NEWS) == len({x["key"] for x in NEWS}) == 379 and len(NEW) == 210      # the stream of the third day, 1.2.246
+    assert (len(PRESS), len(REPORTS), len(POSTS)) == (9, 166, 35)
+    assert [sum(1 for x in NEW if x["date"] == d) for d in DAYS] == [125, 72, 13]
     assert [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)
     for day in DAYS:                                             # each day in the order of its hours; no time: after the others
         cards = [x for x in NEWS if x["date"] == day]
@@ -129,9 +129,9 @@ def test_the_reports_of_the_press():
 
 
 def test_the_posts_of_the_official_accounts():
-    assert [int(x["key"].rsplit("-", 1)[1]) for x in sorted(POSTS, key=lambda x: int(x["key"].rsplit("-", 1)[1]))] == list(range(108, 142))
+    assert [int(x["key"].rsplit("-", 1)[1]) for x in sorted(POSTS, key=lambda x: int(x["key"].rsplit("-", 1)[1]))] == list(range(108, 143))
     by = {s: [x for x in POSTS if x["source"] == s] for s in ("Kashi Tamil Sangamam", "Ministry of Education", "CICT")}
-    assert {s: len(v) for s, v in by.items()} == {"Kashi Tamil Sangamam": 20, "Ministry of Education": 10, "CICT": 4}
+    assert {s: len(v) for s, v in by.items()} == {"Kashi Tamil Sangamam": 20, "Ministry of Education": 11, "CICT": 4}
     for x in POSTS:
         assert x["key"].startswith(f"social-{x['date']}-") and x["title"][-1] not in ".!" and "#" not in x["title"] and len(x["title"]) <= 120
         assert x["versions"] == [{"lang": "en", "title": x["title"], "url": x["links"][0]["url"], "time": x["versions"][0]["time"]}]
@@ -139,15 +139,15 @@ def test_the_posts_of_the_official_accounts():
         assert all(set(l) == {"site", "account", "date", "kind", "url"} and l["account"] for l in x["links"])
         if "quote" in x:
             assert x["quote"] and "#" not in x["quote"] and "http" not in x["quote"] and x["quote_lang"] in ("en", "hi", "ta")
-    # the two evenings shown live have no words of their own but their title: a card without a quote
+    # the evenings shown live have no words of their own but their title: a card without a quote (the third since 1.2.246)
     live = [x for x in POSTS if "quote" not in x]
-    assert [x["links"][0]["url"].rsplit("=", 1)[1] for x in live] == ["0jtJlP6POBk", "GigwEukhUVs"]
+    assert [x["links"][0]["url"].rsplit("=", 1)[1] for x in live] == ["0jtJlP6POBk", "GigwEukhUVs", "5_KRQWoIvJk"]
     assert all(x["title"].startswith("The Ministry of Education live: the cultural performances of the ") for x in live)
     sites = {}
     for x in POSTS:
         for l in x["links"]:
             sites[l["site"]] = sites.get(l["site"], 0) + 1
-    assert sites == {"YouTube": 29, "Telegram": 4, "Facebook": 3}
+    assert sites == {"YouTube": 30, "Telegram": 4, "Facebook": 3}
     reel = next(x for x in POSTS if any(l["kind"] == "reel" for l in x["links"]))
     assert reel["title"] == "The Ministry of Education: highlights of the second day of Kashi Tamil Sangamam 5.0"
     assert [(l["site"], l["account"]) for l in reel["links"]] == [("YouTube", "Eduminofindia"), ("Facebook", "EduMinOfIndia")]
@@ -160,22 +160,22 @@ def test_the_posts_of_the_official_accounts():
     for x in POSTS:
         for l in x["links"]:
             assert f'href="{l["url"]}"' in page, l["url"]
-    assert unescape(page).count("The Ministry of Education live: the cultural performances of the") == 2
+    assert unescape(page).count("The Ministry of Education live: the cultural performances of the") == 3
     assert 'title="@EduMinOfIndia" href="https://www.facebook.com/reel/2407410060060745/"' in page
 
 
 def test_the_shorts_and_the_videos_of_the_gallery():
     assert len(SHORTS) == 97 and [s["channel"] for s in SHORTS] == ["moe"] * 32 + ["cict"] * 5 + ["kts"] * 60
-    assert len(VIDEOS) == 7 and [v["channel"] for v in VIDEOS] == ["moe"] * 6 + ["cict"]
+    assert len(VIDEOS) == 8 and [v["channel"] for v in VIDEOS] == ["live"] * 4 + ["moe"] * 3 + ["cict"]      # since 1.2.246
     new_shorts = [s for s in SHORTS if s["date"] in DAYS]
     new_videos = [v for v in VIDEOS if v["date"] in DAYS and v["id"] != "AiCjCUD29Ng"]
-    assert len(new_shorts) == 23 and [v["id"] for v in new_videos] == ["GigwEukhUVs", "ASJUTtCPJOM", "0jtJlP6POBk"]
+    assert len(new_shorts) == 23 and [v["id"] for v in new_videos] == ["5_KRQWoIvJk", "GigwEukhUVs", "0jtJlP6POBk", "ASJUTtCPJOM"]
     for rows in (SHORTS, VIDEOS):                                  # the newest first within its channel
-        for key in ("moe", "cict", "kts"):
+        for key in ("live", "moe", "cict", "kts"):
             when = [(r["date"], r["time"]) for r in rows if r["channel"] == key]
             assert when == sorted(when, reverse=True), key
     assert SHORTS[0]["id"] == "l-iBPAkZu7A" and SHORTS[37]["id"] == "iCCidF3Zxxo" and SHORTS[37]["title"].endswith("| KTS 5.0")
-    assert [v["lang"] for v in new_videos] == ["en", "hi", "en"] and new_videos[1]["title"] == "विरासत से परिचय, संस्कृति से जुड़ाव!"
+    assert [v["lang"] for v in new_videos] == ["en", "en", "en", "hi"] and new_videos[3]["title"] == "विरासत से परिचय, संस्कृति से जुड़ाव!"
     for folder, rows in (("shorts", new_shorts), ("videos", new_videos)):
         for r in rows:
             data = (ROOT / "static" / "img" / folder / f"{r['id']}.webp").read_bytes()
@@ -192,7 +192,7 @@ def test_the_shorts_and_the_videos_of_the_gallery():
     assert re.findall(r'data-yt="([A-Za-z0-9_-]{11})"', main) == [v["id"] for v in VIDEOS]
     assert '<span class="gv-len" dir="ltr">2:27:27</span>' in main and '<span class="gv-len" dir="ltr">1:25:05</span>' in main
     front = client.get("/gallery?lang=en").get_data(as_text=True)
-    assert '<a href="/gallery/shorts">All 97 shorts →</a>' in front and "All 7 videos" in front
+    assert '<a href="/gallery/shorts">All 97 shorts →</a>' in front and "All 8 videos" in front
     latest = sorted(SHORTS, key=lambda s: (s["date"], s["time"]), reverse=True)[:6]
     strip = front[front.index('<section class="gv-block sh-block sh-strip"'):]
     assert re.findall(r'data-yt="([A-Za-z0-9_-]{11})"', strip[:strip.index("</section>")]) == [s["id"] for s in latest]

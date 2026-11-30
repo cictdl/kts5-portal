@@ -418,8 +418,8 @@ def home():
     # the post of the Hon'ble Prime Minister on X on the commencement of KTS 5.0, one small line under them (1.2.240), while the
     # Console shows it (home.pm_post)
     pm_post = home_post(lang) if settings.get("home.pm_post") == "1" else None
-    # the live stream of the inauguration on YouTube, above it (1.2.233), up to LIVE_UNTIL while the Console shows it (home.live)
-    live = ({"url": LIVE_URL, "streams": LIVE_STREAMS}
+    # the live stream of the day on YouTube, above it (1.2.233, 1.2.246), up to LIVE_UNTIL while the Console shows it (home.live)
+    live = ({"title": LIVE_TITLE, "url": LIVE_URL, "streams": LIVE_STREAMS}
             if settings.get("home.live") == "1" and now_ist().strftime("%Y-%m-%dT%H:%M") <= LIVE_UNTIL else None)
     return render_template("public/home.html", settings=settings, dates=_key_dates(settings), uz=home_uzbek(), acad_langs=acad_langs, quiz=quiz,
                            press=press, live=live, listed_band=listed_band, photo=photo, pm_post=pm_post,
@@ -623,13 +623,15 @@ def home_uzbek():
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
-# LIVE: Inauguration of Kashi Tamil Sangamam 5.0 (1.2.233; CICT, 28 November 2026: "https://www.youtube.com/watch?v=AiCjCUD29Ng give a link on the
-# home page LIVE: Inauguration of Kashi Tamil Sangamam 5.0"): the live stream on YouTube, in a band at the top of the home page up to
-# LIVE_UNTIL (IST), while the Console's switch home.live shows it
-LIVE_URL = "https://www.youtube.com/watch?v=AiCjCUD29Ng"
-# the two streams on YouTube: the Ministry's (its link the band's own) and Doordarshan National's ("this link also")
-LIVE_STREAMS = (("Ministry of Education", LIVE_URL), ("DD National", "https://www.youtube.com/watch?v=0bV8uPVhtbg"))
-LIVE_UNTIL = "2026-11-28T18:00"
+# LIVE: the stream of the day on YouTube (1.2.233; CICT, 28 November 2026: "https://www.youtube.com/watch?v=AiCjCUD29Ng give a link on the
+# home page LIVE: Inauguration of Kashi Tamil Sangamam 5.0"; 1.2.246, 30 November 2026, of the stream of the third day: "https://
+# www.youtube.com/watch?v=5_KRQWoIvJk Live on a suitable place"): in a band at the top of the home page up to LIVE_UNTIL (IST), while
+# the Console's switch home.live shows it. The broadcasts that are over are kept in the Gallery (data/videos.json, the group "live").
+LIVE_TITLE = "Kashi Tamil Sangamam 5.0 · Cultural performances at Namo Ghat, Varanasi · Day 3"      # the words of the stream, in English
+LIVE_URL = "https://www.youtube.com/watch?v=5_KRQWoIvJk"
+# the streams on YouTube: the Ministry's (its link the band's own)
+LIVE_STREAMS = (("Ministry of Education", LIVE_URL),)
+LIVE_UNTIL = "2026-11-30T19:30"
 
 
 def home_press():

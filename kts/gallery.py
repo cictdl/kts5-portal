@@ -41,6 +41,10 @@ SHORT_CHANNELS = (
 )
 # ... and of its videos (1.2.239)
 VIDEO_CHANNELS = (
+    # the live broadcasts of the Ministry's channel, kept together and first (1.2.246; CICT, 30 November 2026: "for archival purpose"):
+    # the tab "Live" of the channel
+    {"key": "live", "name": "Live broadcasts · Ministry of Education, Government of India", "account": "Eduminofindia",
+     "url": "https://www.youtube.com/@Eduminofindia/streams"},
     {"key": "moe", "name": "Ministry of Education, Government of India", "account": "Eduminofindia",
      "url": "https://www.youtube.com/@Eduminofindia/videos"},
     {"key": "cict", "name": "Central Institute of Classical Tamil", "account": "cicttamil", "url": "https://www.youtube.com/@cicttamil/videos"},
@@ -60,7 +64,8 @@ def _clips(path, static, folder, channels, address, most):
         cover = f"img/{folder}/{r['id']}.webp"
         if not (static / cover).is_file():      # a short or a video is shown with its cover only
             continue
-        videos.append(dict(r, cover=cover, url=address.format(r["id"]), duration=_length(r["seconds"])))
+        # (a broadcast that is still on has no length yet, 1.2.246: none is shown)
+        videos.append(dict(r, cover=cover, url=address.format(r["id"]), duration=_length(r["seconds"]) if r["seconds"] else ""))
     grouped = [dict(c, videos=[v for v in videos if v["channel"] == c["key"]]) for c in channels]
     latest = sorted(videos, key=lambda v: (v["date"], v.get("time", "")), reverse=True)[:most]      # by the day and the hour (IST)
     return {"count": len(videos), "channels": [c for c in grouped if c["videos"]], "latest": latest}
