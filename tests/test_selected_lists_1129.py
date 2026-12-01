@@ -105,14 +105,14 @@ def test_an_institution_that_is_not_on_the_list_is_stopped_and_stays_as_it_is(mo
     assert 'id="listed-open"' not in home and "The nomination is open again for your institution" not in home
     off = home[home.index('<div class="alert info" id="listed-off">'):]
     off = re.sub(r"<[^>]+>", "", off[:off.index("</div>")])
-    assert off == ("The nomination is open until 01 December 2026, 5:00 PM for the institutions on the lists of selected institutions given "
+    assert off == ("The nomination is open until 05 December 2026, 5:00 PM for the institutions on the lists of selected institutions given "
                    "by the Nodal Officers (the lists of 28 November 2026). Your institution is not on the list of the Nodal Officer of "
                    "Tamil Nadu: its assessment and its nomination are closed. The nomination that your institution has submitted "
                    f"({application['app_no']}) stays as it is.")
     assert '<a href="/institutions#hei-selected">the lists of 28 November 2026</a>' in home
-    assert "on or before <b>01 December 2026" not in home
+    assert "on or before <b>05 December 2026" not in home
     # its assessment cannot go past 27 November
-    page = coord.post("/institution/assessment", data={"_csrf": token, "action": "on", "test_from": "2026-11-29", "test_to": "2026-12-01"},
+    page = coord.post("/institution/assessment", data={"_csrf": token, "action": "on", "test_from": "2026-11-29", "test_to": "2026-12-05"},
                       follow_redirects=True).get_data(as_text=True)
     assert "The assessment must fall between" in page
     # nothing is written: it takes part as before, its nomination is kept, no mail
@@ -123,8 +123,8 @@ def test_an_institution_that_is_not_on_the_list_is_stopped_and_stays_as_it_is(mo
         "accepted", row["decision_note"], application["id"], 0)
     assert (kept["status"], kept["app_no"], kept["institution_id"]) == ("submitted", application["app_no"], application["institution_id"])
     assert len(_mails(app)) == mails
-    # after 1 December 2026, 5:00 PM the line leaves its page
-    _at(monkeypatch, "2026-12-01T17:01:00")
+    # after 5 December 2026, 5:00 PM the line leaves its page
+    _at(monkeypatch, "2026-12-05T17:01:00")
     assert 'id="listed-off"' not in coord.get("/institution").get_data(as_text=True)
 
 
@@ -261,14 +261,14 @@ def test_the_select_of_the_table_of_students_follows_the_list(monkeypatch):
 
 
 def test_an_institution_of_a_list_at_its_last_moment(monkeypatch):
-    """1 December 2026, 5:00 PM: open; a minute later it selects no student either - closed, like every other institution."""
+    """5 December 2026, 5:00 PM: open; a minute later it selects no student either - closed, like every other institution."""
     app = _portal()
     inst, coord, token = _live(app)
     sid = _signed_up(app, inst)
-    _at(monkeypatch, "2026-12-01T17:00:00")
+    _at(monkeypatch, "2026-12-05T17:00:00")
     home = coord.get("/institution").get_data(as_text=True)
     assert 'value="select"' in home and 'value="enter"' in home and 'id="selection-closed"' not in home and 'id="listed-open"' in home
-    _at(monkeypatch, "2026-12-01T17:01:00")
+    _at(monkeypatch, "2026-12-05T17:01:00")
     home = coord.get("/institution").get_data(as_text=True)
     assert 'value="select"' not in home and 'value="enter"' not in home and 'id="selection-closed"' in home
     assert 'id="listed-open"' not in home and 'id="listed-off"' not in home          # it is on the list: no line of the other kind
@@ -302,7 +302,7 @@ def test_its_online_assessment_does_not_run_in_the_days_of_the_lists(monkeypatch
     from kts.db import all_settings, query
     app = _portal()
     inst, _coord, _token = _live(app, ref=OFF_LIST)
-    _sql(app, "UPDATE institutions SET test_on = 1, test_from = '2026-11-29', test_to = '2026-12-01', test_slug = 'offlist1', "
+    _sql(app, "UPDATE institutions SET test_on = 1, test_from = '2026-11-29', test_to = '2026-12-05', test_slug = 'offlist1', "
               "test_code = '135790' WHERE id = ?", (inst["id"],))
     _at(monkeypatch, "2026-11-29T15:00:00")
 

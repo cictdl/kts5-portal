@@ -836,8 +836,10 @@ DEFAULT_SETTINGS = {
     "nominate.open": "1",
     # the institutions on the lists of the Nodal Officers (the section "List of selected institutions given by the Nodal Officers" of
     # /institutions) assess their students and nominate one up to this moment, IST, 'YYYY-MM-DDTHH:MM' (1.2.236; CICT, 28 November
-    # 2026: "can nominate the students for 3 days from now onwards"; "1 Dec 2026, 5:00 PM"); empty: no such time (heis.listed_open)
-    "nominate.listed_until": "2026-12-01T17:00",
+    # 2026: "can nominate the students for 3 days from now onwards"; "1 Dec 2026, 5:00 PM"); empty: no such time (heis.listed_open).
+    # Extended to 5 December 2026, 5:00 PM (1.2.251; CICT, 1 December 2026: "Extend"), once on a database of before
+    # (migrate.listed_until_1205)
+    "nominate.listed_until": "2026-12-05T17:00",
     # the days for which the newest circular of the Ministry carries a blinking NEW on the home page (1.2.152); 0: never
     "circular.new_days": "30",
     # the newest circular of the Ministry, with its PDF, first in the circular band of the home page (1.2.162, the user, 5 November
@@ -1737,11 +1739,13 @@ MYGOV_QUIZ_NOTICE = (
         "To prepare, read the Thirukkural in your language on this portal.",
     ]),
 )
-# The nomination open again for the institutions on the lists of the Nodal Officers, to 1 December 2026, 5:00 PM (1.2.236): its notice,
+# The nomination open again for the institutions on the lists of the Nodal Officers, to 1 December 2026, 5:00 PM (1.2.236; to
+# 5 December 2026, 5:00 PM since 1.2.251): its notice,
 # which leads to the sign-in of the institutions (LISTED_NOTICE_LINK); the band of the home page shows its title up to
 # nominate.listed_until
 LISTED_NOTICE_LINK = "/institution/login"
-LISTED_NOTICE = (
+# (the notice as it came on 28 November 2026; LISTED_NOTICE, below it, is the notice since the extension of 1 December)
+LISTED_NOTICE_1128 = (
     'Nomination open again until 1 December 2026, 5:00 PM for the institutions on the lists of the Nodal Officers',
     "\n".join([
         'The institutions on the lists of selected institutions given by the Nodal Officers (Participating Institutions: https://kts.cict.in/institutions#hei-selected) may assess their students and nominate one student on this portal until 1 December 2026, 5:00 PM (IST).',
@@ -1754,6 +1758,15 @@ LISTED_NOTICE = (
         'The nomination of the other institutions remains closed.',
     ]),
 )
+# Extended to 5 December 2026, 5:00 PM (1.2.251; CICT, 1 December 2026, of the band of the home page: "Nomination open again until
+# 5 December 2026, 5:00 PM for the institutions on the lists of the Nodal Officers - Extend"): the same notice with the new day
+# and a sentence that says the last date has been extended. Its words of the sign-in - the e-mail address and the mobile number of
+# the coordinator - are the sign-in of the portal again since this release (migrate.code_mail_off_1201)
+LISTED_NOTICE = tuple(
+    text.replace("1 December 2026", "5 December 2026")
+        .replace("until 5 December 2026, 5:00 PM (IST).",
+                 "until 5 December 2026, 5:00 PM (IST). The last date has been extended from 1 December 2026.")
+    for text in LISTED_NOTICE_1128)
 EXT27_NOTICE = (
     "Registration of institutions extended to 27 November 2026, 5:00 PM by the Ministry of Education",
     "\n".join([
@@ -2533,6 +2546,13 @@ def init_db(app):
     if not conn.execute("SELECT 1 FROM settings WHERE key = 'migrate.gallery_off_1130'").fetchone():
         conn.execute("UPDATE gallery_photos SET published = 0 WHERE file_path = 'gallery/20261130-14ef975b49f86472.jpg'")
         conn.execute("INSERT OR IGNORE INTO settings(key, value, updated_at) VALUES(?,?,?)", ("migrate.gallery_off_1130", "1", now))
+    # The institutions sign in with the e-mail address and the mobile number of the coordinator, and no code is mailed (1.2.251;
+    # CICT, 1 December 2026, of the ways to sign in - the mailed code, the last four digits of the number, no code at all: "E-mail +
+    # coordinator's full mobile number ... build this"). The way of 1.2.216, which the Console had switched back to the mailed code:
+    # inst.code_mail is switched off once; CICT may switch the mailed code on again in the Console (Settings > Mail)
+    if not conn.execute("SELECT 1 FROM settings WHERE key = 'migrate.code_mail_off_1201'").fetchone():
+        conn.execute("UPDATE settings SET value = '0', updated_at = ? WHERE key = 'inst.code_mail'", (now,))
+        conn.execute("INSERT OR IGNORE INTO settings(key, value, updated_at) VALUES(?,?,?)", ("migrate.code_mail_off_1201", "1", now))
     # no ceiling on the institutions selected, for all the States/UTs (1.2.199; CICT, 17 November 2026: "i cannot select a new
     # institution. No higher ceiling add for all the states"): the two settings of a ceiling are switched off once more; they are
     # no longer among the Settings of the Console
@@ -2971,6 +2991,18 @@ def init_db(app):
         if not conn.execute("SELECT 1 FROM notices WHERE title = ?", (LISTED_NOTICE[0],)).fetchone():
             conn.execute("INSERT INTO notices(title, body, category, lang, pinned, published, attachment, link, created_at, updated_at) "
                          "VALUES(?,?,'registration','en',1,1,'',?,?,?)", (LISTED_NOTICE[0], LISTED_NOTICE[1], LISTED_NOTICE_LINK, now, now))
+        conn.execute("INSERT OR IGNORE INTO settings(key, value, updated_at) VALUES(?,?,?)", (mark, "1", now))
+    # Extended to 5 December 2026, 5:00 PM (1.2.251; CICT, 1 December 2026: "Extend"), once on a database of before: the last moment
+    # where it is still 1 December 2026, 5:00 PM, and the title and the words of the notice, each where it still stands as it came
+    # on 28 November. A moment that CICT has set in the Console, and words that it has rewritten there, stay. No mail goes with it.
+    mark = "migrate.listed_until_1205"
+    if not conn.execute("SELECT 1 FROM settings WHERE key = ?", (mark,)).fetchone():
+        conn.execute("UPDATE settings SET value = '2026-12-05T17:00', updated_at = ? "
+                     "WHERE key = 'nominate.listed_until' AND value = '2026-12-01T17:00'", (now,))
+        conn.execute("UPDATE notices SET title = ?, updated_at = ? WHERE link = ? AND title = ?",
+                     (LISTED_NOTICE[0], now, LISTED_NOTICE_LINK, LISTED_NOTICE_1128[0]))
+        conn.execute("UPDATE notices SET body = ?, updated_at = ? WHERE link = ? AND body = ?",
+                     (LISTED_NOTICE[1], now, LISTED_NOTICE_LINK, LISTED_NOTICE_1128[1]))
         conn.execute("INSERT OR IGNORE INTO settings(key, value, updated_at) VALUES(?,?,?)", (mark, "1", now))
 
     # The launch of 14 October 2026, 5:00 PM was postponed (1.2.69): on a database that has announced it already (its notice
