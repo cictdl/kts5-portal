@@ -86,7 +86,7 @@ def test_the_page_of_the_videos():
         assert f'<img src="/static/img/videos/{v["id"]}.webp" alt="" width="480" height="270" loading="lazy">' in main
         assert main.count(f'href="https://www.youtube.com/watch?v={v["id"]}"') == 2            # the cover and "Watch on YouTube"
     # the lengths as YouTube writes them: the inauguration 1:43:08, the others in minutes
-    assert re.findall(r'<span class="gv-len" dir="ltr">([^<]+)</span>', main) == ["2:27:27", "1:25:05", "1:43:08", "0:58", "0:49", "3:31", "3:31"]      # (the broadcast of the third day, the first card: no length yet)
+    assert re.findall(r'<span class="gv-len" dir="ltr">([^<]+)</span>', main) == ["1:23:05", "2:27:27", "1:25:05", "1:43:08", "0:58", "0:49", "3:31", "3:31"]      # the broadcast of the third day: 1:23:05 since 1.2.253
     assert '<span class="gv-name" lang="en" dir="auto">LIVE: Inauguration of Kashi Tamil Sangamam 5.0</span>' in unescape(main)
     assert "<bdi>28 Nov 2026</bdi>" in main and '<a href="/gallery" class="active">' in page      # the menu: the Gallery
     # nothing of YouTube loads with the page: no frame, no script, no picture of theirs; the cards are those of the videos (16:9)
@@ -122,19 +122,19 @@ def test_the_three_latest_videos_on_the_gallery():
         other = client.get(f"/gallery?lang={code}").get_data(as_text=True)
         links = re.findall(r'<p class="small gv-all"><a href="/gallery/(videos|shorts)">([^<]+)</a></p>', other)
         assert [kind for kind, _text in links] == ["videos", "shorts"] and all(text.endswith(" ←") for _kind, text in links), code
-    assert '<a href="/gallery/shorts">All 97 shorts →</a>' in main
+    assert '<a href="/gallery/shorts">All 108 shorts →</a>' in main
 
 
 def test_the_shorts_with_the_channel_of_cict():
-    assert len(SHORTS) == 97 and [s["channel"] for s in SHORTS] == ["moe"] * 32 + ["cict"] * 5 + ["kts"] * 60      # since 1.2.244
-    assert [s["id"] for s in SHORTS[7:9]] == MOE_SHORTS and [s["id"] for s in SHORTS[32:37]] == CICT_SHORTS
-    assert all((s["date"], s["lang"]) == ("2026-11-20", "en") for s in SHORTS[32:37])
+    assert len(SHORTS) == 108 and [s["channel"] for s in SHORTS] == ["moe"] * 35 + ["cict"] * 5 + ["kts"] * 68      # since 1.2.253
+    assert [s["id"] for s in SHORTS[10:12]] == MOE_SHORTS and [s["id"] for s in SHORTS[35:40]] == CICT_SHORTS
+    assert all((s["date"], s["lang"]) == ("2026-11-20", "en") for s in SHORTS[35:40])
     client = make_app(ADMIN_PASSWORD=None).test_client()
     page = client.get("/gallery/shorts?lang=en").get_data(as_text=True)
     main = page[page.index("<main"):page.index("</main>")]
     heads = re.findall(r'<h3 id="shorts-(moe|cict|kts)-h"[^>]*><span lang="en" dir="ltr">([^<]+)</span>.*?<bdi>(\d+) shorts</bdi>', main)
-    assert heads == [("moe", "Ministry of Education, Government of India", "32"), ("cict", "Central Institute of Classical Tamil", "5"),
-                     ("kts", "Kashi Tamil Sangamam", "60")]
+    assert heads == [("moe", "Ministry of Education, Government of India", "35"), ("cict", "Central Institute of Classical Tamil", "5"),
+                     ("kts", "Kashi Tamil Sangamam", "68")]
     assert 'href="https://www.youtube.com/@cicttamil/shorts"' in main
     assert "from the YouTube channels of the Ministry of Education, of CICT and of Kashi Tamil Sangamam. Press ▶" in main
     assert re.findall(r'data-yt="([A-Za-z0-9_-]{11})"', main) == [s["id"] for s in SHORTS]
@@ -143,7 +143,7 @@ def test_the_shorts_with_the_channel_of_cict():
 
 def test_the_news_page():
     by_key = {x["key"]: x for x in NEWS}
-    assert len(NEWS) == 379 and len(by_key) == 379      # 169 since 1.2.240; 378 since 1.2.244; 379 since 1.2.246
+    assert len(NEWS) == 390 and len(by_key) == 390      # 390 since 1.2.253; 169 since 1.2.240; 378 since 1.2.244; 379 since 1.2.246
     new = [by_key[k] for k in ("social-2026-11-25-102", "social-2026-11-27-103", "social-2026-11-27-104", "social-2026-11-27-105",
                                "social-2026-11-28-106")]
     ids = ["wUcojpF_Io0", "t6W-fqXFVOw", "ca4ne3gYbzo", "FEZvrEEosEc", INAUGURATION]
