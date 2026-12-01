@@ -95,8 +95,18 @@ def dashboard():
 
 # ---- applications -----------------------------------------------------------
 
-def _app_filters():
-    f = {k: (request.args.get(k) or "").strip() for k in ("status", "state", "lang", "q", "college", "exam", "inst")}
+def _listed_nominations():
+    """
+    {id of the application: its institution} for the nominations of the institutions on the lists of the Nodal Officers (the lists of
+    28 November 2026, heis.on_list): the application that each such institution has submitted for its selected student (1.2.252).
+    """
+    return {r["application_id"]: r for r in query("SELECT * FROM institutions WHERE application_id IS NOT NULL") if HEI.on_list(r)}
+
+
+def _app_filters(sel=None):
+    f = {k: (request.args.get(k) or "").strip() for k in ("status", "state", "lang", "q", "college", "exam", "inst", "sel")}
+    if sel:
+        f["sel"] = sel
     sql = " FROM applications a WHERE 1=1"
     args = []
     if f["status"]:
@@ -124,6 +134,13 @@ def _app_filters():
         sql += " AND a.institution_id IS NOT NULL"
     elif f["inst"] == "unlisted":
         sql += " AND a.institution_id IS NULL"
+    # the nominations of the institutions on the lists of the Nodal Officers, or every other application (1.2.252; CICT, 1 December
+    # 2026: "a separate Applications of students Institutions selected by the Nodal Officers"). The ids come from the database itself.
+    if f["sel"] in ("listed", "other"):
+        inside = ",".join(str(int(i)) for i in _listed_nominations()) or "0"
+        sql += f" AND a.id {'IN' if f['sel'] == 'listed' else 'NOT IN'} ({inside})"
+    else:
+        f["sel"] = ""
     # a Nodal Officer: the applications of the institutions of their States/UTs, whatever is asked for
     scope = state_scope(_user())
     if scope is not None:
@@ -135,14 +152,41 @@ def _app_filters():
 @bp.route("/applications")
 @login_required("apps.view")
 def applications():
-    f, sql, args = _app_filters()
+    return _applications_page()
+
+
+@bp.route("/applications/selected-institutions")
+@login_required("apps.view")
+def applications_listed():
+    """
+    The applications of the students of the institutions selected by the Nodal Officers, on a page of their own (1.2.252; CICT,
+    1 December 2026: "i want a separate Applications of students Institutions selected by the Nodal Officers with all details in
+    console"): the nominations of the institutions on the lists of 28 November 2026, with the filters of the page of all the
+    applications, and an export with every detail of the application and of its institution.
+    """
+    return _applications_page(listed=True)
+
+
+def _applications_page(listed=False):
+    f, sql, args = _app_filters("listed" if listed else None)
     total = query("SELECT COUNT(*) AS n" + sql, args, one=True)["n"]
     pg = paginate(total, safe_int(request.args.get("page"), 1), 50)
     rows = query("SELECT a.*" + sql + " ORDER BY a.id DESC LIMIT ? OFFSET ?", args + [pg["per_page"], pg["offset"]])
     scope = state_scope(_user())
+    summary, inst_of = None, {}
+    if listed:
+        # the head of the page: the nominations of the lists in all (of the States/UTs of a Nodal Officer), whatever is filtered
+        inst_of = _listed_nominations()
+        mine = [i for i in query("SELECT ref, state, application_id FROM institutions") if HEI.on_list(i)
+                and (scope is None or i["state"] in scope)]
+        inside = ",".join(str(int(i["application_id"])) for i in mine if i["application_id"]) or "0"
+        by_status = {r["status"]: r["n"] for r in query(f"SELECT status, COUNT(*) AS n FROM applications WHERE id IN ({inside}) "
+                                                        "GROUP BY status")}
+        summary = {"institutions": len(mine), "applications": sum(by_status.values()),
+                   "by_status": [(s, by_status[s]) for s in APP_STATUSES if by_status.get(s)]}
     return render_template("console/applications.html", rows=rows, f=f, pg=pg, statuses=APP_STATUSES,
                            states=scope if scope is not None else _states(), langs=K.ORIENTATION_LANGS, scope=scope,
-                           closes=NODAL.closes_line() if scope is not None else "")
+                           closes=NODAL.closes_line() if scope is not None else "", listed=listed, summary=summary, inst_of=inst_of)
 
 
 @bp.route("/applications/export.<fmt>")
@@ -162,14 +206,42 @@ def applications_export(fmt):
              r["pref_lang"], r["tamil_level"], r["kural_level"], r["mentor_name"], r["mentor_designation"],
              r["mentor_email"], r["mentor_phone"], r["exam_score"], r["exam_rank"], r["remarks"], r["created_at"])
             for r in rows]
-    audit("export_applications", "application", None, detail={"count": len(data), "fmt": fmt}, user=_user(), ip=client_ip())
+    name, text_cols = "KTS5-applications", ()
+    if request.args.get("details") == "inst":
+        # with all details (1.2.252): the day of the verification, and the institution of each application beside it - the one
+        # that nominated the student (institutions.application_id), or the one the application names (applications.institution_id)
+        insts = {i["id"]: i for i in query("SELECT * FROM institutions")}
+        by_app = {i["application_id"]: i for i in insts.values() if i["application_id"]}
+        nodal = {s: h["name"] for h in _nodal_heis() for s in HEI.group_of(h["state"])}
+        headers = headers + ["Verified on", "Institution: reference", "Institution: Nodal HEI", "Institution: name on the portal",
+                             "Institution: district", "Institution: type", "Institution: status", "Institutional Coordinator",
+                             "Coordinator: designation", "Coordinator: mobile", "Coordinator: e-mail", "Head of the Institution",
+                             "Head: designation", "Head: e-mail", "Head: phone", "Faculty Supervisor/Guide", "Guide: designation",
+                             "Guide: e-mail", "Guide: mobile", "On the list of the Nodal Officer (28 Nov 2026)"]
+        full = []
+        for r, line in zip(rows, data):
+            i = by_app.get(r["id"]) or insts.get(r["institution_id"])
+            more = ("",) * 19 if i is None else (
+                i["ref"], nodal.get(i["state"], ""), i["name"], i["district"], i["itype"], i["status"], i["coord_name"],
+                i["coord_designation"], i["coord_mobile"], i["coord_email"], i["head_name"], i["head_designation"], i["head_email"],
+                i["head_phone"], i["guide_name"], i["guide_designation"], i["guide_email"], i["guide_mobile"],
+                "Yes" if HEI.on_list(i) else "No")
+            full.append(line + ((r["verified_at"] or "")[:10],) + tuple("" if v is None else v for v in more))
+        data = full
+        # phone numbers, the PIN and the codes as text: Excel keeps them as they are
+        text_cols = tuple(headers.index(h) for h in ("Mobile", "WhatsApp", "PIN", "AISHE", "Roll no", "Mentor phone",
+                                                     "Coordinator: mobile", "Head: phone", "Guide: mobile"))
+        name = "KTS5-applications-selected-institutions" if f["sel"] == "listed" else "KTS5-applications-with-institutions"
+    audit("export_applications", "application", None, detail={"count": len(data), "fmt": fmt, "sel": f["sel"],
+                                                               "details": request.args.get("details") or ""},
+          user=_user(), ip=client_ip())
     stamp = now_ist().strftime("%Y%m%d-%H%M")
     if fmt == "xlsx":
-        return Response(xlsx_bytes(headers, data, "Applications"),
+        return Response(xlsx_bytes(headers, data, "Applications", text_cols=text_cols),
                         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        headers={"Content-Disposition": f"attachment; filename=KTS5-applications-{stamp}.xlsx"})
+                        headers={"Content-Disposition": f"attachment; filename={name}-{stamp}.xlsx"})
     return Response(csv_bytes(headers, data), mimetype="text/csv",
-                    headers={"Content-Disposition": f"attachment; filename=KTS5-applications-{stamp}.csv"})
+                    headers={"Content-Disposition": f"attachment; filename={name}-{stamp}.csv"})
 
 
 @bp.route("/applications/<int:aid>", methods=["GET", "POST"])

@@ -1,6 +1,17 @@
 {% extends "console/base.html" %}
-{% block title %}Applications{% endblock %}
+{% block title %}{{ 'Applications · institutions selected by the Nodal Officers' if listed else 'Applications' }}{% endblock %}
 {% block content %}
+{# The applications of the students of the institutions selected by the Nodal Officers, on a page of their own (1.2.252; CICT,
+   1 December 2026: "i want a separate Applications of students Institutions selected by the Nodal Officers with all details in
+   console"): the head of the page says what it lists and counts it; the export carries every detail (admin.applications_listed). #}
+{% if listed %}
+<div class="alert info" id="listed-head"><b>Applications of the students of the institutions selected by the Nodal Officers</b> (the lists of
+  28 November 2026): the nomination that each institution on a list has submitted.
+  <b>{{ '{:,}'.format(summary.applications) }}</b> application(s) from the <b>{{ '{:,}'.format(summary.institutions) }}</b> institutions on the
+  list{{ 's' if scope is none else '(s) of your State/UT' }}{% if summary.by_status %}:
+  {% for s, n in summary.by_status %}{{ s.replace('_', ' ') }} <b>{{ n }}</b>{{ ' · ' if not loop.last }}{% endfor %}{% endif %}.
+  <a href="{{ url_for('admin.applications') }}">All applications</a></div>
+{% endif %}
 {% if scope is not none %}<div class="alert info">You see the applications of the students of the institutions of
   <b>{{ scope_label(scope) if scope else 'no State/UT yet: ask CICT to give your account its State/UT' }}</b>. Open an application to see its
   photograph, ID proof and signed nomination form, and verify it; or tick several and verify them together.
@@ -12,11 +23,17 @@
   <div class="field"><label for="lang">Language</label><select id="lang" name="lang"><option value="">All</option>{% for l in langs %}<option value="{{ l }}" {{ 'selected' if f.lang == l }}>{{ l|langname }}</option>{% endfor %}</select></div>
   <div class="field"><label for="college">College</label><input type="text" id="college" name="college" value="{{ f.college }}"></div>
   <div class="field"><label for="inst_filter">Institution</label><select id="inst_filter" name="inst"><option value="">Any</option><option value="listed" {{ 'selected' if f.inst == 'listed' }}>From the list</option><option value="unlisted" {{ 'selected' if f.inst == 'unlisted' }}>Not listed</option></select></div>
+  {% if not listed %}<div class="field"><label for="sel_filter">Nodal Officers’ lists</label><select id="sel_filter" name="sel"><option value="">Any</option><option value="listed" {{ 'selected' if f.sel == 'listed' }}>On the lists</option><option value="other" {{ 'selected' if f.sel == 'other' }}>Not on the lists</option></select></div>{% endif %}
   <div class="field"><label for="exam_filter">Test</label><select id="exam_filter" name="exam"><option value="">Any</option><option value="done" {{ 'selected' if f.exam == 'done' }}>Taken</option><option value="pending" {{ 'selected' if f.exam == 'pending' }}>Not taken</option></select></div>
   <div class="field"><button class="btn" type="submit">Filter</button></div>
   {% if has_perm(current_user, 'apps.export') %}
+  {% if listed %}{% set xargs = request.args.to_dict() %}{% set _ = xargs.update({'sel': 'listed', 'details': 'inst'}) %}{% set _ = xargs.pop('page', none) %}
+  <div class="field"><a class="btn secondary" href="{{ url_for('admin.applications_export', fmt='xlsx', **xargs) }}">Excel (all details)</a></div>
+  <div class="field"><a class="btn secondary" href="{{ url_for('admin.applications_export', fmt='csv', **xargs) }}">CSV (all details)</a></div>
+  {% else %}
   <div class="field"><a class="btn secondary" href="{{ url_for('admin.applications_export', fmt='xlsx', **request.args) }}">Excel</a></div>
   <div class="field"><a class="btn secondary" href="{{ url_for('admin.applications_export', fmt='csv', **request.args) }}">CSV</a></div>
+  {% endif %}
   {% endif %}
 </form>
 <p class="small muted">{{ '{:,}'.format(pg.total) }} application(s) · page {{ pg.page }} of {{ pg.pages }}</p>
@@ -29,7 +46,7 @@
   <tr>{% if has_perm(current_user, 'apps.verify') %}<td><input type="checkbox" name="ids" value="{{ a.id }}"></td>{% endif %}
     <td><a href="{{ url_for('admin.application', aid=a.id) }}"><code>{{ a.app_no }}</code></a></td>
     <td>{{ a.full_name }}<div class="small muted">{{ a.email }} · {{ a.mobile }}</div></td>
-    <td>{{ a.college_name|truncate(48) }}{% if a.aishe_code %}<div class="small muted">{{ a.aishe_code }}</div>{% endif %}{% if a.institution_id is none %}<div><span class="pill grey">not listed</span></div>{% endif %}</td>
+    <td>{{ a.college_name|truncate(48) }}{% if a.aishe_code %}<div class="small muted">{{ a.aishe_code }}</div>{% endif %}{% if a.institution_id is none %}<div><span class="pill grey">not listed</span></div>{% endif %}{% if listed and inst_of.get(a.id) %}<div class="small muted"><code>{{ inst_of[a.id].ref }}</code> · {{ inst_of[a.id].district }}</div>{% endif %}</td>
     <td>{{ a.college_state }}</td><td>{{ a.pref_lang|langname }}</td>
     <td><span class="status-chip st-{{ a.status }}">{{ a.status.replace('_', ' ') }}</span></td>
     <td class="num">{{ a.exam_score|int if a.exam_score is not none else '–' }}</td>
@@ -42,9 +59,10 @@
 </form>
 {% if pg.pages > 1 %}
 <div class="pagination">
-  {% if pg.has_prev %}<a href="{{ url_for('admin.applications', page=pg.page - 1, **f) }}">← Prev</a>{% endif %}
+  {% set pf = f.copy() %}{% if listed %}{% set _ = pf.pop('sel', none) %}{% endif %}
+  {% if pg.has_prev %}<a href="{{ url_for(request.endpoint, page=pg.page - 1, **pf) }}">← Prev</a>{% endif %}
   <span class="cur">{{ pg.page }}</span><span>of {{ pg.pages }}</span>
-  {% if pg.has_next %}<a href="{{ url_for('admin.applications', page=pg.page + 1, **f) }}">Next →</a>{% endif %}
+  {% if pg.has_next %}<a href="{{ url_for(request.endpoint, page=pg.page + 1, **pf) }}">Next →</a>{% endif %}
 </div>
 {% endif %}
 {% endblock %}

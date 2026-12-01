@@ -19,7 +19,8 @@
     {% endif %}
     {% if has_perm(u, 'apps.view') %}
     <div class="group">Participants</div>
-    <a class="item {{ 'active' if ep.startswith('admin.application') }}" href="{{ url_for('admin.applications') }}">🗂 Applications</a>
+    <a class="item {{ 'active' if ep.startswith('admin.application') and ep != 'admin.applications_listed' }}" href="{{ url_for('admin.applications') }}">🗂 Applications</a>
+    <a class="item {{ 'active' if ep == 'admin.applications_listed' }}" href="{{ url_for('admin.applications_listed') }}">📋 Applications · Nodal lists</a>
     <a class="item {{ 'active' if ep == 'admin.applications' and request.args.get('status') == 'submitted' }}" href="{{ url_for('admin.applications', status='submitted') }}">✅ Verification queue</a>
     {% if has_perm(u, 'hei.view') %}<a class="item {{ 'active' if ep.startswith('admin.institution') }}" href="{{ url_for('admin.institutions') }}">🏫 Institutions</a>
     <a class="item {{ 'active' if ep.startswith('admin.progress') }}" href="{{ url_for('admin.progress') }}">📈 Progress</a>
