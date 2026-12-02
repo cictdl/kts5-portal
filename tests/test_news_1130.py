@@ -27,7 +27,7 @@ clock = lambda text: dt.datetime.strptime(text, "%I:%M %p")  # noqa: E731
 
 
 def test_the_cards_of_the_three_days():
-    assert len(NEWS) == len({x["key"] for x in NEWS}) == 390 and len(NEW) == 219      # 219 since 1.2.253 (the shorts up to 30 November, 11:27 PM)
+    assert len(NEWS) == len({x["key"] for x in NEWS}) == 391 and len(NEW) == 219      # 219 since 1.2.253 (the shorts up to 30 November, 11:27 PM)
     assert (len(PRESS), len(REPORTS), len(POSTS)) == (9, 166, 44)
     assert [sum(1 for x in NEW if x["date"] == d) for d in DAYS] == [125, 71, 23]      # (a short of 29 November was put up again on 30 November: its card with it, 1.2.253)
     assert [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)
@@ -166,7 +166,7 @@ def test_the_posts_of_the_official_accounts():
 
 def test_the_shorts_and_the_videos_of_the_gallery():
     assert len(SHORTS) == 108 and [s["channel"] for s in SHORTS] == ["moe"] * 35 + ["cict"] * 5 + ["kts"] * 68      # since 1.2.253
-    assert len(VIDEOS) == 8 and [v["channel"] for v in VIDEOS] == ["live"] * 4 + ["moe"] * 3 + ["cict"]      # since 1.2.246
+    assert len(VIDEOS) == 9 and [v["channel"] for v in VIDEOS] == ["live"] * 4 + ["moe"] * 3 + ["cict"] + ["ddtamil"]      # since 1.2.254
     new_shorts = [s for s in SHORTS if s["date"] in DAYS]
     new_videos = [v for v in VIDEOS if v["date"] in DAYS and v["id"] != "AiCjCUD29Ng"]
     assert len(new_shorts) == 32 and [v["id"] for v in new_videos] == ["5_KRQWoIvJk", "GigwEukhUVs", "0jtJlP6POBk", "ASJUTtCPJOM"]
@@ -192,7 +192,7 @@ def test_the_shorts_and_the_videos_of_the_gallery():
     assert re.findall(r'data-yt="([A-Za-z0-9_-]{11})"', main) == [v["id"] for v in VIDEOS]
     assert '<span class="gv-len" dir="ltr">2:27:27</span>' in main and '<span class="gv-len" dir="ltr">1:25:05</span>' in main
     front = client.get("/gallery?lang=en").get_data(as_text=True)
-    assert '<a href="/gallery/shorts">All 108 shorts →</a>' in front and "All 8 videos" in front
+    assert '<a href="/gallery/shorts">All 108 shorts →</a>' in front and "All 9 videos" in front
     latest = sorted(SHORTS, key=lambda s: (s["date"], s["time"]), reverse=True)[:6]
     strip = front[front.index('<section class="gv-block sh-block sh-strip"'):]
     assert re.findall(r'data-yt="([A-Za-z0-9_-]{11})"', strip[:strip.index("</section>")]) == [s["id"] for s in latest]

@@ -120,11 +120,11 @@ def test_the_console_takes_it_off(monkeypatch):
 def test_the_live_broadcasts_stand_together_in_the_gallery():
     from PIL import Image
     from kts.gallery import VIDEO_CHANNELS
-    assert [c["key"] for c in VIDEO_CHANNELS] == ["live", "moe", "cict"]
+    assert [c["key"] for c in VIDEO_CHANNELS] == ["live", "moe", "cict", "ddtamil"]      # DD Tamil News since 1.2.254
     assert VIDEO_CHANNELS[0] == {"key": "live", "name": "Live broadcasts · Ministry of Education, Government of India",
                                  "account": "Eduminofindia", "url": "https://www.youtube.com/@Eduminofindia/streams"}
     live = [v for v in VIDEOS if v["channel"] == "live"]
-    assert [v["id"] for v in live] == LIVE and VIDEOS[:4] == live and len(VIDEOS) == 8
+    assert [v["id"] for v in live] == LIVE and VIDEOS[:4] == live and len(VIDEOS) == 9
     # the third day from 3:45 PM (no length while it is on), the second from 3:36 PM, the first from 4:56 PM, the inauguration from 12:30 PM
     assert [(v["date"], v["time"], v["seconds"]) for v in live] == [("2026-11-30", "15:45", 4985), ("2026-11-29", "15:36", 8847),      # the third day is over: 1:23:05 (1.2.253)
                                                                     ("2026-11-28", "16:56", 5105), ("2026-11-28", "12:30", 6188)]
@@ -168,8 +168,9 @@ def test_the_live_broadcasts_stand_together_in_the_gallery():
     front = client.get("/gallery?lang=en").get_data(as_text=True)
     start = front.index('<section class="gv-block sh-block vd-strip"')
     strip = front[start:front.index("</section>", start)]
-    assert re.findall(PLAYS, strip) == [NEW, "GigwEukhUVs", "ASJUTtCPJOM"] and "1:23:05" in strip.split('<div class="gv-card vd-card">')[1]
-    assert '<a href="/gallery/videos">All 8 videos →</a>' in strip
+    # (since 1.2.254 the report of DD Tamil News of 1 December is the newest: the broadcast of the third day is the second)
+    assert re.findall(PLAYS, strip) == ["IDaGx4Tt-7E", NEW, "GigwEukhUVs"] and "1:23:05" in strip.split('<div class="gv-card vd-card">')[2]
+    assert '<a href="/gallery/videos">All 9 videos →</a>' in strip
 
 
 def test_the_card_of_the_stream_in_the_news():
@@ -178,7 +179,7 @@ def test_the_card_of_the_stream_in_the_news():
     assert card == {"key": "social-2026-11-30-142", "date": "2026-11-30", "kind": "social", "source": "Ministry of Education", "gov": True,
                     "title": title, "links": [{"site": "YouTube", "account": "Eduminofindia", "date": "2026-11-30", "kind": "video", "url": URL}],
                     "versions": [{"lang": "en", "title": title, "url": URL, "time": "3:45 PM"}]}
-    assert len(NEWS) == len({x["key"] for x in NEWS}) == 390 and sum(1 for x in NEWS if NEW in json.dumps(x)) == 1
+    assert len(NEWS) == len({x["key"] for x in NEWS}) == 391 and sum(1 for x in NEWS if NEW in json.dumps(x)) == 1
     # each broadcast on one card of the news
     for vid in LIVE:
         assert sum(1 for x in NEWS if vid in json.dumps(x)) == 1, vid

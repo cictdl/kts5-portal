@@ -8531,5 +8531,32 @@
         "time": "11:03 AM"
       }
     ]
+  },
+  {
+    "key": "social-2026-12-01-154",
+    "date": "2026-12-01",
+    "kind": "social",
+    "source": "DD Tamil News",
+    "gov": true,
+    "title": "DD Tamil News: an agreement with the Central Institute of Classical Tamil to teach Tamil through Hindi in Varanasi",
+    "quote": "காசி - தமிழ்நாடு கலாச்சாரப் பிணைப்பு - வாரணாசியில் இந்தி வழியாகத் தமிழ் கற்பிக்க செம்மொழி நிறுவனத்துடன் ஒப்பந்தம்",
+    "quote_lang": "ta",
+    "links": [
+      {
+        "site": "YouTube",
+        "account": "DDTamilNews",
+        "date": "2026-12-01",
+        "kind": "video",
+        "url": "https://www.youtube.com/watch?v=IDaGx4Tt-7E"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "DD Tamil News: an agreement with the Central Institute of Classical Tamil to teach Tamil through Hindi in Varanasi",
+        "url": "https://www.youtube.com/watch?v=IDaGx4Tt-7E",
+        "time": "9:00 PM"
+      }
+    ]
   }
 ]
