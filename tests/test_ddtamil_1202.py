@@ -29,12 +29,12 @@ LANGS = sorted(p.stem for p in (ROOT / "data" / "i18n").glob("*.json"))
 def test_the_video_and_its_cover():
     from PIL import Image
     from kts.gallery import VIDEO_CHANNELS
-    assert [c["key"] for c in VIDEO_CHANNELS] == ["live", "moe", "cict", "ddtamil"]
-    assert VIDEO_CHANNELS[3] == {"key": "ddtamil", "name": "DD Tamil News", "account": "DDTamilNews",
+    assert [c["key"] for c in VIDEO_CHANNELS] == ["live", "moe", "cict", "kts", "ddtamil"]      # (the Kashi Tamil Sangamam channel before it, 1.2.255)
+    assert VIDEO_CHANNELS[4] == {"key": "ddtamil", "name": "DD Tamil News", "account": "DDTamilNews",
                                  "url": "https://www.youtube.com/@DDTamilNews/videos"}
-    assert len(VIDEOS) == len({v["id"] for v in VIDEOS}) == 9
-    assert [v["channel"] for v in VIDEOS] == ["live"] * 4 + ["moe"] * 3 + ["cict"] + ["ddtamil"]
-    assert VIDEOS[8] == {"id": VID, "channel": "ddtamil", "date": "2026-12-01", "time": "21:00", "seconds": 43, "title": TITLE, "lang": "ta"}
+    assert len(VIDEOS) == len({v["id"] for v in VIDEOS}) == 20      # 20 since 1.2.255
+    assert [v["channel"] for v in VIDEOS] == ["live"] * 5 + ["moe"] * 3 + ["cict"] + ["kts"] * 10 + ["ddtamil"]
+    assert VIDEOS[19] == {"id": VID, "channel": "ddtamil", "date": "2026-12-01", "time": "21:00", "seconds": 43, "title": TITLE, "lang": "ta"}
     assert VID not in {s["id"] for s in SHORTS}                                  # a video, not a short
     path = ROOT / "static" / "img" / "videos" / f"{VID}.webp"
     data = path.read_bytes()
@@ -62,28 +62,28 @@ def test_its_group_on_the_page_of_the_videos():
     assert f'<span class="gv-name" lang="ta" dir="auto">{TITLE}</span>' in unescape(group)          # its title is Tamil
     assert '<span class="gv-len" dir="ltr">0:43</span>' in group and "<bdi>01 Dec 2026</bdi>" in group
     assert group.count(f'href="{URL}"') == 2                                                         # the cover and "Watch on YouTube"
-    assert re.findall(PLAYS, main) == [v["id"] for v in VIDEOS] and main.count('<div class="gv-card vd-card">') == 9
-    assert ('<a href="/gallery/videos" class="on"><span aria-hidden="true">▶ </span>KTS 5.0 videos on YouTube <span class="muted">9</span></a>'
+    assert re.findall(PLAYS, main) == [v["id"] for v in VIDEOS] and main.count('<div class="gv-card vd-card">') == 20
+    assert ('<a href="/gallery/videos" class="on"><span aria-hidden="true">▶ </span>KTS 5.0 videos on YouTube <span class="muted">20</span></a>'
             in main)
-    assert "of the Ministry of Education, of CICT and of DD Tamil News. Press ▶ to play one here; nothing of YouTube loads before that." in main
+    assert "of the Ministry of Education, of CICT, of Kashi Tamil Sangamam and of DD Tamil News. Press ▶ to play one here; nothing of YouTube loads before that." in main
     # nothing of YouTube loads with the page: a cover pressed plays its video in the page
     assert "<iframe" not in page and "ytimg" not in page and "youtube.com/embed" not in page and "youtube-nocookie" not in page
-    # the page of the shorts counts nine videos on its tab, and its own line is as it was
+    # the page of the shorts counts the videos on its tab, and its own line is as it was
     shorts = client.get("/gallery/shorts?lang=en").get_data(as_text=True)
-    assert 'KTS 5.0 videos on YouTube <span class="muted">9</span></a>' in shorts and "DD Tamil News" not in shorts
+    assert 'KTS 5.0 videos on YouTube <span class="muted">20</span></a>' in shorts and "DD Tamil News" not in shorts
 
 
 def test_the_first_of_the_three_on_the_page_of_all_the_albums():
     latest = sorted(VIDEOS, key=lambda v: (v["date"], v["time"]), reverse=True)[:3]
-    assert [v["id"] for v in latest] == [VID, "5_KRQWoIvJk", "GigwEukhUVs"]
+    assert [v["id"] for v in latest] == [VID, "QGOqI8RE5a4", "j9-nTkg7PGQ"]      # (the two others of 1 December since 1.2.255)
     client = make_app(ADMIN_PASSWORD=None).test_client()
     front = client.get("/gallery?lang=en").get_data(as_text=True)
     start = front.index('<section class="gv-block sh-block vd-strip"')
     strip = front[start:front.index("</section>", start)]
-    assert re.findall(PLAYS, strip) == [VID, "5_KRQWoIvJk", "GigwEukhUVs"]
+    assert re.findall(PLAYS, strip) == [VID, "QGOqI8RE5a4", "j9-nTkg7PGQ"]
     cards = strip.split('<div class="gv-card vd-card">')[1:]
-    assert len(cards) == 3 and "0:43" in cards[0] and TITLE in unescape(cards[0]) and "1:23:05" in cards[1] and "2:27:27" in cards[2]
-    assert '<a href="/gallery/videos">All 9 videos →</a>' in strip
+    assert len(cards) == 3 and "0:43" in cards[0] and TITLE in unescape(cards[0]) and "0:51" in cards[1] and "2:42:40" in cards[2]
+    assert '<a href="/gallery/videos">All 20 videos →</a>' in strip
 
 
 def test_the_card_of_the_news():
@@ -95,14 +95,15 @@ def test_the_card_of_the_news():
     assert len(HEAD) <= 120 and HEAD[-1] not in ".!" and "#" not in HEAD + QUOTE and "http" not in QUOTE
     # the words of the post: its first line, then the title of the video (without the two dots at its end)
     assert QUOTE == "காசி - தமிழ்நாடு கலாச்சாரப் பிணைப்பு - " + TITLE.rstrip(".") and TITLE.endswith("ஒப்பந்தம்..")
-    # the last card of the file: 1 December, 9:00 PM, after the two shorts of that morning
-    assert NEWS[-1] == card and len(NEWS) == len({x["key"] for x in NEWS}) == 391
+    # 1 December, 9:00 PM: after the two shorts of that morning; since 1.2.255 between a video of 8:26 PM and a short of 10:08 PM
+    assert len(NEWS) == len({x["key"] for x in NEWS}) == 409
     day = [x for x in NEWS if x["date"] == "2026-12-01"]
-    assert [x["key"] for x in day] == ["social-2026-12-01-152", "social-2026-12-01-153", "social-2026-12-01-154"]
+    assert len(day) == 13 and [x["key"] for x in day][:2] == ["social-2026-12-01-152", "social-2026-12-01-153"]
+    assert [x["key"] for x in day][9:12] == ["social-2026-12-01-168", "social-2026-12-01-154", "social-2026-12-01-169"]
     times = [dt.datetime.strptime(x["versions"][0]["time"], "%I:%M %p") for x in day]
     assert times == sorted(times) and [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)
     # the number follows those of before; every video of the Gallery on one card
-    assert max(int(x["key"].rsplit("-", 1)[1]) for x in NEWS if x["key"].startswith("social-")) == 154
+    assert max(int(x["key"].rsplit("-", 1)[1]) for x in NEWS if x["key"].startswith("social-")) == 172      # 154 at its release
     for v in VIDEOS:
         assert sum(1 for x in NEWS if v["id"] in json.dumps(x)) == 1, v["id"]
     # the file as the releases before left it: CRLF, two spaces, the letters as they are
@@ -114,7 +115,7 @@ def test_the_card_on_the_page():
     client = make_app(ADMIN_PASSWORD=None).test_client()
     for code in ("en", "ta", "hi"):
         page = client.get(f"/in-the-news?lang={code}").get_data(as_text=True)
-        assert page.count('<div class="card news-') == 391, code
+        assert page.count('<div class="card news-') == 409, code
         at = page.index(f'href="{URL}"')
         block = page[page.rindex('<div class="card news-social"', 0, at):page.index("</div>", at)]
         # a channel of Doordarshan (saffron), its handle and hour; the headline; the words of the post, in Tamil; the button "YouTube ▶"
@@ -134,8 +135,8 @@ def test_the_card_on_the_page():
 def test_the_line_under_the_title_in_23_languages():
     from kts.i18n import CATALOG
     en = CATALOG["en"]
-    assert en["vd.lead"] == ("Videos of Kashi Tamil Sangamam 5.0 from the YouTube channels of the Ministry of Education, of CICT and of "
-                             "DD Tamil News. Press ▶ to play one here; nothing of YouTube loads before that.")
+    assert en["vd.lead"] == ("Videos of Kashi Tamil Sangamam 5.0 from the YouTube channels of the Ministry of Education, of CICT, of Kashi "
+                             "Tamil Sangamam and of DD Tamil News. Press ▶ to play one here; nothing of YouTube loads before that.")
     assert len(LANGS) == 23 and sorted(CATALOG) == LANGS
     client = make_app(ADMIN_PASSWORD=None).test_client()
     for code in LANGS:

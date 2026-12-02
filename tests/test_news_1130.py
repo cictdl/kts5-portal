@@ -27,7 +27,7 @@ clock = lambda text: dt.datetime.strptime(text, "%I:%M %p")  # noqa: E731
 
 
 def test_the_cards_of_the_three_days():
-    assert len(NEWS) == len({x["key"] for x in NEWS}) == 391 and len(NEW) == 219      # 219 since 1.2.253 (the shorts up to 30 November, 11:27 PM)
+    assert len(NEWS) == len({x["key"] for x in NEWS}) == 409 and len(NEW) == 219      # 219 since 1.2.253 (the shorts up to 30 November, 11:27 PM)
     assert (len(PRESS), len(REPORTS), len(POSTS)) == (9, 166, 44)
     assert [sum(1 for x in NEW if x["date"] == d) for d in DAYS] == [125, 71, 23]      # (a short of 29 November was put up again on 30 November: its card with it, 1.2.253)
     assert [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)
@@ -160,21 +160,21 @@ def test_the_posts_of_the_official_accounts():
     for x in POSTS:
         for l in x["links"]:
             assert f'href="{l["url"]}"' in page, l["url"]
-    assert unescape(page).count("The Ministry of Education live: the cultural performances of the") == 3
+    assert unescape(page).count("The Ministry of Education live: the cultural performances of the") == 4      # with the fourth day, 1.2.255
     assert 'title="@EduMinOfIndia" href="https://www.facebook.com/reel/2407410060060745/"' in page
 
 
 def test_the_shorts_and_the_videos_of_the_gallery():
-    assert len(SHORTS) == 108 and [s["channel"] for s in SHORTS] == ["moe"] * 35 + ["cict"] * 5 + ["kts"] * 68      # since 1.2.253
-    assert len(VIDEOS) == 9 and [v["channel"] for v in VIDEOS] == ["live"] * 4 + ["moe"] * 3 + ["cict"] + ["ddtamil"]      # since 1.2.254
+    assert len(SHORTS) == 118 and [s["channel"] for s in SHORTS] == ["moe"] * 39 + ["cict"] * 5 + ["kts"] * 74      # since 1.2.255
+    assert len(VIDEOS) == 20 and [v["channel"] for v in VIDEOS] == ["live"] * 5 + ["moe"] * 3 + ["cict"] + ["kts"] * 10 + ["ddtamil"]      # since 1.2.255
     new_shorts = [s for s in SHORTS if s["date"] in DAYS]
-    new_videos = [v for v in VIDEOS if v["date"] in DAYS and v["id"] != "AiCjCUD29Ng"]
+    new_videos = [v for v in VIDEOS if v["date"] in DAYS and v["id"] != "AiCjCUD29Ng" and v["channel"] != "kts"]      # (those of the Kashi Tamil Sangamam channel: tests/test_youtube_1202.py)
     assert len(new_shorts) == 32 and [v["id"] for v in new_videos] == ["5_KRQWoIvJk", "GigwEukhUVs", "0jtJlP6POBk", "ASJUTtCPJOM"]
     for rows in (SHORTS, VIDEOS):                                  # the newest first within its channel
         for key in ("live", "moe", "cict", "kts"):
             when = [(r["date"], r["time"]) for r in rows if r["channel"] == key]
             assert when == sorted(when, reverse=True), key
-    assert SHORTS[0]["id"] == "YcQ8rB1DeB4" and SHORTS[40]["id"] == "qpXPCNtBSig" and SHORTS[40]["title"].endswith("| KTS 5.0")
+    assert SHORTS[0]["id"] == "_PtHCLQ0tr0" and SHORTS[44]["id"] == "UiQKMZaoM-Q" and SHORTS[44]["title"].endswith("| KTS 5.0")
     assert [v["lang"] for v in new_videos] == ["en", "en", "en", "hi"] and new_videos[3]["title"] == "विरासत से परिचय, संस्कृति से जुड़ाव!"
     for folder, rows in (("shorts", new_shorts), ("videos", new_videos)):
         for r in rows:
@@ -186,14 +186,14 @@ def test_the_shorts_and_the_videos_of_the_gallery():
     main = page[page.index("<main"):page.index("</main>")]
     assert re.findall(r'data-yt="([A-Za-z0-9_-]{11})"', main) == [s["id"] for s in SHORTS]
     heads = re.findall(r'<h3 id="shorts-(moe|cict|kts)-h"[^>]*><span lang="en" dir="ltr">[^<]+</span>.*?<bdi>(\d+) shorts</bdi>', main)
-    assert heads == [("moe", "35"), ("cict", "5"), ("kts", "68")]
+    assert heads == [("moe", "39"), ("cict", "5"), ("kts", "74")]
     page = client.get("/gallery/videos?lang=en").get_data(as_text=True)
     main = page[page.index("<main"):page.index("</main>")]
     assert re.findall(r'data-yt="([A-Za-z0-9_-]{11})"', main) == [v["id"] for v in VIDEOS]
     assert '<span class="gv-len" dir="ltr">2:27:27</span>' in main and '<span class="gv-len" dir="ltr">1:25:05</span>' in main
     front = client.get("/gallery?lang=en").get_data(as_text=True)
-    assert '<a href="/gallery/shorts">All 108 shorts →</a>' in front and "All 9 videos" in front
+    assert '<a href="/gallery/shorts">All 118 shorts →</a>' in front and "All 20 videos" in front
     latest = sorted(SHORTS, key=lambda s: (s["date"], s["time"]), reverse=True)[:6]
     strip = front[front.index('<section class="gv-block sh-block sh-strip"'):]
     assert re.findall(r'data-yt="([A-Za-z0-9_-]{11})"', strip[:strip.index("</section>")]) == [s["id"] for s in latest]
-    assert [s["id"] for s in latest[:3]] == ["qpXPCNtBSig", "7vCi21Wr_U4", "YcQ8rB1DeB4"]
+    assert [s["id"] for s in latest[:3]] == ["UiQKMZaoM-Q", "_PtHCLQ0tr0", "B27iaCflTTk"]

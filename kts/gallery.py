@@ -48,6 +48,8 @@ VIDEO_CHANNELS = (
     {"key": "moe", "name": "Ministry of Education, Government of India", "account": "Eduminofindia",
      "url": "https://www.youtube.com/@Eduminofindia/videos"},
     {"key": "cict", "name": "Central Institute of Classical Tamil", "account": "cicttamil", "url": "https://www.youtube.com/@cicttamil/videos"},
+    # the videos of the channel of the Sangamam itself (1.2.255; until then the page showed its shorts only)
+    {"key": "kts", "name": "Kashi Tamil Sangamam", "account": "KashiTamilSangamam", "url": "https://www.youtube.com/@KashiTamilSangamam/videos"},
     # a report of Doordarshan's Tamil news channel (1.2.254; CICT, 2 December 2026: "add this on the gallery and news")
     {"key": "ddtamil", "name": "DD Tamil News", "account": "DDTamilNews", "url": "https://www.youtube.com/@DDTamilNews/videos"},
 )
@@ -97,7 +99,8 @@ def videos():
     """
     The videos of KTS 5.0 on YouTube (1.2.239; CICT, 28 November 2026: "https://www.youtube.com/@Eduminofindia/videos ... update
     KTS 5.0 related to KTS 5.0", then "https://www.youtube.com/@cicttamil/videos update KTS 5.0 and Thirukkural"): data/videos.json,
-    those of the Ministry of Education's channel, of CICT's and of DD Tamil News (1.2.254), each with its cover kept on the portal
+    those of the Ministry of Education's channel, of CICT's, of the Kashi Tamil Sangamam channel (1.2.255) and of DD Tamil News
+    (1.2.254), each with its cover kept on the portal
     (static/img/videos/), newest first within its channel; the three latest for the page of all the albums. The videos of the Thirukkural are in the Resources.
     """
     return _videos(Path(current_app.config["DATA_DIR"]) / "videos.json", Path(current_app.static_folder))
