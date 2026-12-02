@@ -24,7 +24,7 @@ from . import heis as HEI
 from . import kural as K
 from . import letters as LETTERS
 from .db import (DO_NOTICE_FILE, LAUNCH_NOTICE, LISTED_NOTICE_LINK, MYGOV_QUIZ_URL, MYGOV_QUIZZES, RETIRED_LAUNCH_NOTICES, all_settings, audit, execute,
-                 get_setting, query, utcnow)
+                 get_setting, mygov_quiz_links, mygov_quiz_url, query, utcnow)
 from . import i18n
 from . import search as S
 from .i18n import get_lang, offered, t
@@ -398,8 +398,12 @@ def home():
     # the Quiz on Thirukkural of MyGov, for the band that leads to it (1.2.215; CICT, 25 November 2026: "Highlighting link on Home
     # page"): its notice (1.2.213) while that is published and the quiz runs; in the words that the notice has now
     quiz = None
-    # (1.2.249: the two quizzes of MyGov, each named while it runs, with its last date)
-    running = [dict(q, last=q["until"][:10]) for q in MYGOV_QUIZZES if now_ist().strftime("%Y-%m-%dT%H:%M") <= q["until"]]
+    # (1.2.249: the two quizzes of MyGov, each named while it runs, with its last date; 1.2.256: the Kashi Tamil Sangamam 5.0 quiz
+    # opens in the language of this page where MyGov has it, in English - the link that CICT sent - otherwise, and its 12
+    # languages are named under it, each a link)
+    running = [dict(q, last=q["until"][:10], url=mygov_quiz_url(lang), langs=mygov_quiz_links()) if q["url"] == MYGOV_QUIZ_URL
+               else dict(q, last=q["until"][:10], langs=[])
+               for q in MYGOV_QUIZZES if now_ist().strftime("%Y-%m-%dT%H:%M") <= q["until"]]
     if running:
         quiz = query("SELECT id, title, link, lang FROM notices WHERE link = ? AND published = 1 AND (publish_at IS NULL OR publish_at <= ?)"
                      + hide + " ORDER BY pinned DESC, created_at DESC, id DESC LIMIT 1", (MYGOV_QUIZ_URL, utcnow(), *hide_args), one=True)

@@ -77,6 +77,7 @@ def test_a_database_without_the_photograph_starts_as_before():
     app = _restart(make_app(ADMIN_PASSWORD=None))
     conn = sqlite3.connect(str(app.config["DATABASE"]))
     assert conn.execute("SELECT value FROM settings WHERE key = 'migrate.gallery_off_1130'").fetchone() == ("1",)
-    assert conn.execute("SELECT COUNT(*) FROM gallery_photos WHERE published = 0").fetchone()[0] == 0
+    # (since 1.2.256 the poster of the MyGov quiz of 24 November is off the public Gallery, tests/test_mygov_quiz_1202.py)
+    assert conn.execute("SELECT file_name FROM gallery_photos WHERE published = 0").fetchall() == [("kts5-moe-mygov-quiz-thirukkural.webp",)]
     conn.close()
     assert app.test_client().get("/gallery?lang=en").status_code == 200

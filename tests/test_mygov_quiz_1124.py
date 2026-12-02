@@ -11,7 +11,9 @@ import json
 from conftest import ROOT, make_app
 from test_timeline import _sql, _start
 
-QUIZ = "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0-quiz-on-thirukkural/"
+QUIZ = "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0/?lang=English#scroll-quiz"      # the quiz in 12 languages: the link that CICT sent (1.2.256)
+PAGE = "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0/"
+OLD = "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0-quiz-on-thirukkural/"      # its page of 24 November, linked up to 1.2.255
 TITLE = "Kashi Tamil Sangamam 5.0 – Quizzes on Thirukkural, now live on MyGov"      # the words of 30 November 2026 (1.2.249)
 MARK = "seed.notice.mygov_quiz"
 ALBUM = "Ministry of Education – KTS 5.0 Posters"
@@ -23,10 +25,11 @@ def test_the_notice():
     body = MYGOV_QUIZ_NOTICE[1]
     # since 1.2.249 the two quizzes with their last dates, as the Ministry's post of 30 November 2026 and the pages of MyGov give them
     for words in ("Thirukkural Quiz – The Wisdom of Life", "last date: 31 December 2026, 11:45 PM", "Kashi Tamil Sangamam 5.0 – Quiz on Thirukkural",
-                  "last date: 14 January 2027, 11:45 PM", "https://quiz.mygov.in/quiz/thirukkural-quiz-the-wisdom-of-life/",
-                  "Open to all Indian citizens", "10 questions in 300 seconds", "a participation certificate", "₹1,000", QUIZ, "MyGov"):
+                  "1 December 2026 to 14 January 2027", "https://quiz.mygov.in/quiz/thirukkural-quiz-the-wisdom-of-life/",
+                  "Open to all Indian citizens", "10 questions in 300 seconds", "a participation certificate", "₹1,000", PAGE, "MyGov"):
         assert words in body, words
-    assert len(body) < 1300 and "12 December" not in body
+    # (1.2.256: the Kashi Tamil Sangamam 5.0 quiz at its page in 12 languages, with the days that page gives)
+    assert len(body) < 1300 and "12 December" not in body and OLD not in body
     app = make_app(ADMIN_PASSWORD=None)
     client = app.test_client()
     rows = _sql(app, "SELECT title, category, lang, pinned, published, attachment, link FROM notices WHERE title = ?", (TITLE,))
@@ -66,20 +69,24 @@ def test_the_poster_in_the_gallery():
     from PIL import Image
     with Image.open(ROOT / "data" / "gallery" / s["file"]) as im:
         assert im.size == (526, 526)
+    # since 1.2.256 MyGov's picture of the quiz in 12 languages stands in its place (tests/test_mygov_quiz_1202.py): the poster,
+    # which names the days of then, is off the public Gallery and kept in the Console
     client = make_app(ADMIN_PASSWORD=None).test_client()
     album = client.get("/gallery?lang=en&album=" + ALBUM).get_data(as_text=True)
-    assert album.count('<figure class="photo">') == 9 and f"/files/gallery/{s['file']}" in album
-    r = client.get(f"/files/gallery/{s['file']}")
-    assert r.status_code == 200 and r.mimetype == "image/webp"
-    r.close()
+    assert album.count('<figure class="photo">') == 9 and f"/files/gallery/{s['file']}" not in album
+    assert client.get(f"/files/gallery/{s['file']}").status_code == 404
 
 
 def test_in_the_news():
+    # since 1.2.256 the card is of 1 December 2026, the quiz in its 12 languages (tests/test_mygov_quiz_1202.py): the card of
+    # 24 November, which led to the page of before, is no longer there
     news = json.loads((ROOT / "data" / "news.json").read_text(encoding="utf-8"))
-    item = next(n for n in news if n["key"] == "mygov-2026-11-24-kts5-quiz")
-    assert item["date"] == "2026-11-24" and item["kind"] == "article" and item["source"] == "MyGov"
-    assert item["versions"] == [{"lang": "en", "title": "KASHI TAMIL SANGAMAM 5.0 – QUIZ ON THIRUKKURAL", "time": "12:00 AM", "url": QUIZ}]
+    assert not [n for n in news if n["key"] == "mygov-2026-11-24-kts5-quiz"] and OLD not in json.dumps(news)
+    item = next(n for n in news if n["key"] == "mygov-2026-12-01-kts5-quiz")
+    assert item["date"] == "2026-12-01" and item["kind"] == "article" and item["source"] == "MyGov" and item["versions"][0]["url"] == QUIZ
     assert [n["date"] for n in news] == sorted(n["date"] for n in news)
     page = make_app(ADMIN_PASSWORD=None).test_client().get("/in-the-news?lang=en").get_data(as_text=True)
     day = page[page.index(">24 Nov 2026</h2>"):page.index(">22 Nov 2026</h2>")]
-    assert '<span class="pill">MyGov</span>' in day and "KASHI TAMIL SANGAMAM 5.0 – QUIZ ON THIRUKKURAL" in day and "quiz.mygov.in ↗" in day
+    assert '<span class="pill">MyGov</span>' not in day and "QUIZ ON THIRUKKURAL" not in day
+    day = page[page.index(">01 Dec 2026</h2>"):page.index(">30 Nov 2026</h2>")]
+    assert '<span class="pill">MyGov</span>' in day and "KASHI TAMIL SANGAMAM 5.0 – QUIZ ON THIRUKKURAL (English)" in day and "quiz.mygov.in ↗" in day

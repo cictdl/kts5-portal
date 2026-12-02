@@ -1172,7 +1172,30 @@ AICTE13_NOTICE_FILE = "notices/KTS5-AICTE-circular-13-November-2026.pdf"
 # Education"). Its days are the days of the portal (tests/test_ext_27nov_1122.py).
 # The Kashi Tamil Sangamam 5.0 Quiz on Thirukkural of MyGov, as a notice of its own, pinned (1.2.213; CICT, 24 November 2026, with
 # the poster of the Ministry of Education and MyGov: "add this" - "Pinned notice"). Its words are those of the quiz page of MyGov.
-MYGOV_QUIZ_URL = "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0-quiz-on-thirukkural/"
+# Since 1.2.256 (CICT, 2 December 2026, with the link: "remove old and add this on the home page" - "gallery and news as well") the
+# quiz is at a page of its own in 12 languages (1 December 2026 - 14 January 2027). MYGOV_QUIZ_URL is the link that CICT sent, that
+# page in English: the notice leads to it. mygov_quiz_url(lang) is the same page in the language of the reader where MyGov has it.
+# MYGOV_QUIZ_URL_1124 is the page of before (24 November, in English only), to which the notice led up to 1.2.255, and
+# MYGOV_QUIZ_POSTER_1124 the poster of that day in the Gallery, which names the days of then.
+MYGOV_QUIZ_URL_1124 = "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0-quiz-on-thirukkural/"
+MYGOV_QUIZ_POSTER_1124 = "kts5-moe-mygov-quiz-thirukkural.webp"
+MYGOV_QUIZ_PAGE = "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0/"
+MYGOV_QUIZ_URL = MYGOV_QUIZ_PAGE + "?lang=English#scroll-quiz"
+# the languages of the quiz as its page names them ("Choose your Language"), by the code of the portal
+MYGOV_QUIZ_LANGS = {"en": "English", "hi": "Hindi", "as": "Assamese", "bn": "Bengali", "gu": "Gujarati", "kn": "Kannada", "ta": "Tamil",
+                    "te": "Telugu", "ml": "Malayalam", "pa": "Punjabi", "mr": "Marathi", "or": "Odia"}
+
+
+def mygov_quiz_url(lang):
+    """The page of the quiz in the language of the reader where MyGov has it, in English otherwise (1.2.256)."""
+    return f"{MYGOV_QUIZ_PAGE}?lang={MYGOV_QUIZ_LANGS.get(lang, 'English')}#scroll-quiz"
+
+
+def mygov_quiz_links():
+    """The 12 languages of the quiz, each with its page, in the order of MyGov (1.2.256; CICT: "I want 12 languages mentioned")."""
+    return [{"code": code, "name": name, "url": mygov_quiz_url(code)} for code, name in MYGOV_QUIZ_LANGS.items()]
+
+
 # The list of the Nodal Officer of Jammu and Kashmir (Central University of Jammu, which is the Nodal Institution of Ladakh too),
 # "KTS Institutions Selected Details", 26 November 2026: the references of its 46 institutions, 42 of Jammu and Kashmir and 4 of
 # Ladakh (1.2.218). The institutions of the two UTs registered up to JK_LIST_UNTIL and not on it are declined once (init_db).
@@ -1697,10 +1720,12 @@ NODAL_LISTS_1126 = (
 # the home page: "The Kashi Tamil Sangamam 5.0 Quiz on Thirukkural is now live on MyGov.in! Participate in two engaging quizzes"):
 # the name of each, its page on quiz.mygov.in and its last minute, IST, as that page gives them ("End Date : 31 Dec 2026, 11:45 pm";
 # "End Date : 14 Jan 2027, 11:45 pm" - the second ran to 12 December 2026 before). The band of the home page names each while it runs.
+# Since 1.2.256 the Kashi Tamil Sangamam 5.0 quiz first, at its page in 12 languages (which gives its days, "From Dec 1, 2026 To
+# Jan 14, 2027", and no hour: the last minute is that of the page of before).
 MYGOV_QUIZZES = (
+    {"title": "Kashi Tamil Sangamam 5.0 – Quiz on Thirukkural, in 12 languages", "url": MYGOV_QUIZ_URL, "until": "2027-01-14T23:45"},
     {"title": "Thirukkural Quiz – The Wisdom of Life", "url": "https://quiz.mygov.in/quiz/thirukkural-quiz-the-wisdom-of-life/",
      "until": "2026-12-31T23:45"},
-    {"title": "Kashi Tamil Sangamam 5.0 – Quiz on Thirukkural", "url": MYGOV_QUIZ_URL, "until": "2027-01-14T23:45"},
 )
 # the last minute of the last of them: the band of the home page is shown up to then (1.2.215)
 MYGOV_QUIZ_UNTIL = max(q["until"] for q in MYGOV_QUIZZES)
@@ -1716,20 +1741,42 @@ MYGOV_QUIZ_NOTICE_1124 = (
         "• Rewards: a participation certificate; ₹1,000 to each of the first 10 winners, chosen by MyGov from those who answer all "
         "the questions correctly within the time (MyGov's terms and conditions apply).",
         "",
-        "Play the quiz: " + MYGOV_QUIZ_URL,
+        "Play the quiz: " + MYGOV_QUIZ_URL_1124,
         "",
         "To prepare, read the Thirukkural in your language on this portal.",
     ]),
 )
-MYGOV_QUIZ_NOTICE = (
+# the notice as it stood from 30 November 2026 (1.2.249) to 1.2.255, the Kashi Tamil Sangamam 5.0 quiz at its page of before: where
+# it still stands so, it takes the words of 2 December once (1.2.256)
+MYGOV_QUIZ_NOTICE_1130 = (
     "Kashi Tamil Sangamam 5.0 – Quizzes on Thirukkural, now live on MyGov",
     "\n".join([
         "The Ministry of Education has announced that the Kashi Tamil Sangamam 5.0 Quiz on Thirukkural is live on MyGov.in: two "
         "quizzes on the quiz portal of MyGov, to explore the teachings and values of the celebrated Tamil literary classic.",
         "",
         "• Thirukkural Quiz – The Wisdom of Life – available in 11 languages; last date: 31 December 2026, 11:45 PM. Play: "
-        + MYGOV_QUIZZES[0]["url"],
-        "• Kashi Tamil Sangamam 5.0 – Quiz on Thirukkural – last date: 14 January 2027, 11:45 PM. Play: " + MYGOV_QUIZ_URL,
+        + MYGOV_QUIZZES[1]["url"],
+        "• Kashi Tamil Sangamam 5.0 – Quiz on Thirukkural – last date: 14 January 2027, 11:45 PM. Play: " + MYGOV_QUIZ_URL_1124,
+        "",
+        "• Open to all Indian citizens; 10 questions in 300 seconds in each quiz; sign in with a MyGov account to play.",
+        "• Rewards: a participation certificate in both; in the Kashi Tamil Sangamam 5.0 quiz, ₹1,000 to each of the first 10 "
+        "winners, chosen by MyGov from those who answer all the questions correctly within the time (MyGov's terms and conditions "
+        "apply).",
+        "",
+        "To prepare, read the Thirukkural in your language on this portal.",
+    ]),
+)
+# the notice since 1.2.256: the Kashi Tamil Sangamam 5.0 quiz first, in its 12 languages, with its days as its new page gives them
+MYGOV_QUIZ_NOTICE = (
+    "Kashi Tamil Sangamam 5.0 – Quizzes on Thirukkural, now live on MyGov",
+    "\n".join([
+        "The Ministry of Education has announced that the Kashi Tamil Sangamam 5.0 Quiz on Thirukkural is live on MyGov.in: two "
+        "quizzes on the quiz portal of MyGov, to explore the teachings and values of the celebrated Tamil literary classic.",
+        "",
+        "• Kashi Tamil Sangamam 5.0 – Quiz on Thirukkural – in 12 languages (" + ", ".join(list(MYGOV_QUIZ_LANGS.values())[:-1])
+        + " and " + list(MYGOV_QUIZ_LANGS.values())[-1] + "); 1 December 2026 to 14 January 2027. Play: " + MYGOV_QUIZ_PAGE,
+        "• Thirukkural Quiz – The Wisdom of Life – available in 11 languages; last date: 31 December 2026, 11:45 PM. Play: "
+        + MYGOV_QUIZZES[1]["url"],
         "",
         "• Open to all Indian citizens; 10 questions in 300 seconds in each quiz; sign in with a MyGov account to play.",
         "• Rewards: a participation certificate in both; in the Kashi Tamil Sangamam 5.0 quiz, ₹1,000 to each of the first 10 "
@@ -2758,6 +2805,13 @@ def init_db(app):
                              (p["album"], p["caption"], p["taken_on"], "gallery/" + p["file"], p["file"], source.stat().st_size,
                               p.get("sort_order", 100), now))
             conn.execute("INSERT OR IGNORE INTO settings(key, value, updated_at) VALUES(?,?,?)", (mark, "1", now))
+    # MyGov's picture of the quiz in 12 languages stands in the album in the place of the poster of 24 November, which names the
+    # days of then, "24 November – 12 December 2026" (1.2.256; CICT, 2 December 2026: "remove old and add this" - "gallery and news
+    # as well"): the poster is taken off the public Gallery once; it stays in the Console, where CICT may show it again or delete it
+    mark = "migrate.gallery_mygov_quiz_1202"
+    if not conn.execute("SELECT 1 FROM settings WHERE key = ?", (mark,)).fetchone():
+        conn.execute("UPDATE gallery_photos SET published = 0 WHERE file_path = ?", ("gallery/" + MYGOV_QUIZ_POSTER_1124,))
+        conn.execute("INSERT OR IGNORE INTO settings(key, value, updated_at) VALUES(?,?,?)", (mark, "1", now))
 
     # The timeline of the programme (data/timeline.json), as events of the schedule. Each is put
     # in once for each database, as the entries of the repository are, and not at all when an
@@ -2980,7 +3034,20 @@ def init_db(app):
     mark = "migrate.mygov_quizzes_1130"
     if not conn.execute("SELECT 1 FROM settings WHERE key = ?", (mark,)).fetchone():
         conn.execute("UPDATE notices SET title = ?, body = ?, updated_at = ? WHERE link = ? AND title = ? AND body = ?",
-                     (MYGOV_QUIZ_NOTICE[0], MYGOV_QUIZ_NOTICE[1], now, MYGOV_QUIZ_URL, MYGOV_QUIZ_NOTICE_1124[0], MYGOV_QUIZ_NOTICE_1124[1]))
+                     (MYGOV_QUIZ_NOTICE_1130[0], MYGOV_QUIZ_NOTICE_1130[1], now, MYGOV_QUIZ_URL_1124, MYGOV_QUIZ_NOTICE_1124[0],
+                      MYGOV_QUIZ_NOTICE_1124[1]))
+        conn.execute("INSERT OR IGNORE INTO settings(key, value, updated_at) VALUES(?,?,?)", (mark, "1", now))
+    # the Kashi Tamil Sangamam 5.0 quiz at its new page, in 12 languages (1.2.256; CICT, 2 December 2026, with the link: "remove old
+    # and add this on the home page"), once on a database of before: the notice leads to the new page, and takes the words of today
+    # where it still stands as it came on 30 November; words that CICT has rewritten in the Console stay, and only the address of the
+    # page of before in them gives way to that of the new
+    mark = "migrate.mygov_quiz_1202"
+    if not conn.execute("SELECT 1 FROM settings WHERE key = ?", (mark,)).fetchone():
+        conn.execute("UPDATE notices SET link = ?, updated_at = ? WHERE link = ?", (MYGOV_QUIZ_URL, now, MYGOV_QUIZ_URL_1124))
+        conn.execute("UPDATE notices SET body = ?, updated_at = ? WHERE link = ? AND body = ?",
+                     (MYGOV_QUIZ_NOTICE[1], now, MYGOV_QUIZ_URL, MYGOV_QUIZ_NOTICE_1130[1]))
+        conn.execute("UPDATE notices SET body = REPLACE(body, ?, ?), updated_at = ? WHERE link = ? AND INSTR(body, ?) > 0",
+                     (MYGOV_QUIZ_URL_1124, MYGOV_QUIZ_PAGE, now, MYGOV_QUIZ_URL, MYGOV_QUIZ_URL_1124))
         conn.execute("INSERT OR IGNORE INTO settings(key, value, updated_at) VALUES(?,?,?)", (mark, "1", now))
 
     # The nomination open again for the institutions on the lists of the Nodal Officers (1.2.236): its notice, pinned, leading to the

@@ -180,7 +180,7 @@ def test_the_line_under_the_title_in_23_languages():
 def test_the_cards_of_the_news():
     by_key = {x["key"]: x for x in NEWS}
     assert len(NEWS) == len(by_key) == 409 and [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)
-    assert [sum(1 for x in NEWS if x["date"] == d) for d in ("2026-11-30", "2026-12-01", "2026-12-02")] == [23, 13, 2]
+    assert [sum(1 for x in NEWS if x["date"] == d) for d in ("2026-11-30", "2026-12-01", "2026-12-02")] == [23, 14, 2]      # 14: the quiz of MyGov in 12 languages (1.2.256)
     for vid, channel, day, hour, _seconds in NEW:
         (card,) = [x for x in NEWS if vid in json.dumps(x)]
         url = f"https://www.youtube.com/shorts/{vid}"

@@ -48,12 +48,14 @@ def test_the_album_on_the_gallery():
     # the newest album, first among the albums and the pictures; since 1.2.237 after the album of the news, whose clippings of the
     # supplement of Hindu Tamil Thisai of 28 November are newer
     assert f"<bdi>{ALBUM}</bdi> <span" in page
-    assert page.index("<bdi>KTS 5.0 in the news</bdi>") < page.index(f"<bdi>{ALBUM}</bdi>")
+    # (since 1.2.256 the album first again: MyGov's picture of the quiz in 12 languages is of 1 December)
+    assert page.index(f"<bdi>{ALBUM}</bdi>") < page.index("<bdi>KTS 5.0 in the news</bdi>")
     first = page.index('<figure class="photo">')
-    assert (page.index("/files/gallery/kts5-news-2026-11-28-", first) < page.index("/files/gallery/kts5-moe-three-initiatives.webp", first)
-            < page.index("/files/gallery/kts5-news-2026-11-04-", first))
+    assert (page.index("/files/gallery/kts5-mygov-quiz-thirukkural-12-languages.webp", first) < page.index("/files/gallery/kts5-news-2026-11-28-", first)
+            < page.index("/files/gallery/kts5-moe-three-initiatives.webp", first) < page.index("/files/gallery/kts5-news-2026-11-04-", first))
     album = client.get("/gallery?lang=en&album=" + ALBUM).get_data(as_text=True)
-    # ... and the poster of the MyGov quiz, of 24 November, since 1.2.213 (tests/test_mygov_quiz_1124.py)
+    # ... and the poster of the MyGov quiz, of 24 November, since 1.2.213 (tests/test_mygov_quiz_1124.py); since 1.2.256 MyGov's
+    # picture of the quiz in 12 languages in its place (tests/test_mygov_quiz_1202.py)
     assert album.count('<figure class="photo">') == 9 and "9 photographs" in album and "18 Nov 2026" in album
     at = [album.index(f"/files/gallery/{s['file']}") for s in _seeds()]
     assert at == sorted(at)                                                   # in the order given
@@ -69,7 +71,8 @@ def test_put_in_once():
     from kts.db import execute
     app = make_app(ADMIN_PASSWORD=None)
     rows = _rows(app)
-    assert len(rows) == 9 and all(r["published"] == 1 for r in rows)      # with the poster of the MyGov quiz (1.2.213)
+    # with the poster of the MyGov quiz (1.2.213), which is off the public Gallery since 1.2.256, and MyGov's picture of the quiz
+    assert len(rows) == 10 and [r["file_name"] for r in rows if not r["published"]] == ["kts5-moe-mygov-quiz-thirukkural.webp"]
     with app.app_context():
         execute("DELETE FROM gallery_photos WHERE id = ?", (rows[0]["id"],))
     again = make_app(**{name: app.config[name] for name in ("INSTANCE_DIR", "DATABASE", "UPLOAD_DIR")})

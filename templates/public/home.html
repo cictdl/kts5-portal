@@ -87,14 +87,18 @@
    7.1:1 and gold 4.9:1 at the lightest of the green. The links of the two bands show the keyboard a white outline (portal.css).
    Since 1.2.249 (CICT, 30 November 2026: "On home page:", with the post of the Ministry "The Kashi Tamil Sangamam 5.0 Quiz on
    Thirukkural is now live on MyGov.in! Participate in two engaging quizzes"): the title of the notice stands as words, and under it
-   the two quizzes, each with its link to its page on quiz.mygov.in and its last date, while it runs. #}
+   the two quizzes, each with its link to its page on quiz.mygov.in and its last date, while it runs.
+   Since 1.2.256 (CICT, 2 December 2026, with the link of the quiz in 12 languages: "remove old and add this on the home page";
+   "I want 12 languages mentioned", with the 12 links): the Kashi Tamil Sangamam 5.0 quiz first, at its new page, which opens in
+   the language of this page where MyGov has it; under it a line of its 12 languages, each name (as MyGov writes it) a link to the
+   quiz in that language, the one of this page marked. #}
 {% if quiz %}
 <div class="quiz-band" style="background:linear-gradient(90deg,#0b5132,#0e6540);border-bottom:4px solid #e0a020">
   <div class="wrap" style="padding:14px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px">
     <span class="new-badge">{{ t('circ.new') }}</span>
     <span class="quiz-head" lang="{{ quiz.lang|langtag }}" dir="auto" style="color:#fff;font-weight:800;font-size:1.4rem;line-height:1.3"><span aria-hidden="true">🏆 </span>{{ quiz.title }}</span>
     <a class="quiz-notice" href="{{ url_for('public.notice', nid=quiz.id) }}" style="color:#ffd166;font-weight:700;font-size:1.05rem;text-decoration:underline;text-underline-offset:4px">{{ t('common.read_more') }} <span aria-hidden="true">{{ fwd }}</span></a>
-    <span class="quiz-list" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 26px">{% for q in quiz.quizzes %}<span class="quiz-item" style="color:#fff;font-size:1.05rem"><a class="quiz-link" href="{{ q.url }}" target="_blank" rel="noopener" lang="en" dir="ltr" style="color:#ffd166;font-weight:700;text-decoration:underline;text-underline-offset:4px"><span aria-hidden="true">📌 </span>{{ q.title }} <span aria-hidden="true">↗</span></a> · {{ t('paper.due') }}: <bdi>{{ q.last|date }}</bdi></span>{% endfor %}</span>
+    <span class="quiz-list" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 26px">{% for q in quiz.quizzes %}<span class="quiz-item" style="color:#fff;font-size:1.05rem"><a class="quiz-link" href="{{ q.url }}" target="_blank" rel="noopener" lang="en" dir="ltr" style="color:#ffd166;font-weight:700;text-decoration:underline;text-underline-offset:4px"><span aria-hidden="true">📌 </span>{{ q.title }} <span aria-hidden="true">↗</span></a> · {{ t('paper.due') }}: <bdi>{{ q.last|date }}</bdi></span>{% if q.langs %}<span class="quiz-langs" lang="en" dir="ltr" style="flex-basis:100%;color:#fff;font-size:1rem;line-height:1.7"><span aria-hidden="true">🌐 </span>{{ q.langs|length }} languages: {% for g in q.langs %}<a class="quiz-lang" href="{{ g.url }}" target="_blank" rel="noopener"{% if g.code == lang %} aria-current="true"{% endif %} style="color:#ffd166;font-weight:{{ 800 if g.code == lang else 600 }};text-decoration:underline;text-underline-offset:3px">{{ g.name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}{% endfor %}</span>
   </div>
 </div>
 {% endif %}

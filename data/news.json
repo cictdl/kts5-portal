@@ -3509,20 +3509,6 @@
     ]
   },
   {
-    "key": "mygov-2026-11-24-kts5-quiz",
-    "date": "2026-11-24",
-    "kind": "article",
-    "source": "MyGov",
-    "versions": [
-      {
-        "lang": "en",
-        "title": "KASHI TAMIL SANGAMAM 5.0 – QUIZ ON THIRUKKURAL",
-        "time": "12:00 AM",
-        "url": "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0-quiz-on-thirukkural/"
-      }
-    ]
-  },
-  {
     "key": "hindutamil-2026-11-24-kts5",
     "date": "2026-11-24",
     "kind": "article",
@@ -8974,6 +8960,85 @@
         "title": "The Ministry of Education: around 300 students in creative and literary activities on the fourth day",
         "url": "https://www.youtube.com/shorts/B27iaCflTTk",
         "time": "11:13 PM"
+      }
+    ]
+  },
+  {
+    "key": "mygov-2026-12-01-kts5-quiz",
+    "date": "2026-12-01",
+    "kind": "article",
+    "source": "MyGov",
+    "versions": [
+      {
+        "lang": "en",
+        "title": "KASHI TAMIL SANGAMAM 5.0 – QUIZ ON THIRUKKURAL (English)",
+        "url": "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0/?lang=English#scroll-quiz"
+      },
+      {
+        "lang": "as",
+        "title": "KASHI TAMIL SANGAMAM 5.0 – QUIZ ON THIRUKKURAL (Assamese)",
+        "title_lang": "en",
+        "url": "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0/?lang=Assamese#scroll-quiz"
+      },
+      {
+        "lang": "bn",
+        "title": "KASHI TAMIL SANGAMAM 5.0 – QUIZ ON THIRUKKURAL (Bengali)",
+        "title_lang": "en",
+        "url": "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0/?lang=Bengali#scroll-quiz"
+      },
+      {
+        "lang": "gu",
+        "title": "KASHI TAMIL SANGAMAM 5.0 – QUIZ ON THIRUKKURAL (Gujarati)",
+        "title_lang": "en",
+        "url": "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0/?lang=Gujarati#scroll-quiz"
+      },
+      {
+        "lang": "hi",
+        "title": "KASHI TAMIL SANGAMAM 5.0 – QUIZ ON THIRUKKURAL (Hindi)",
+        "title_lang": "en",
+        "url": "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0/?lang=Hindi#scroll-quiz"
+      },
+      {
+        "lang": "kn",
+        "title": "KASHI TAMIL SANGAMAM 5.0 – QUIZ ON THIRUKKURAL (Kannada)",
+        "title_lang": "en",
+        "url": "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0/?lang=Kannada#scroll-quiz"
+      },
+      {
+        "lang": "ml",
+        "title": "KASHI TAMIL SANGAMAM 5.0 – QUIZ ON THIRUKKURAL (Malayalam)",
+        "title_lang": "en",
+        "url": "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0/?lang=Malayalam#scroll-quiz"
+      },
+      {
+        "lang": "mr",
+        "title": "KASHI TAMIL SANGAMAM 5.0 – QUIZ ON THIRUKKURAL (Marathi)",
+        "title_lang": "en",
+        "url": "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0/?lang=Marathi#scroll-quiz"
+      },
+      {
+        "lang": "or",
+        "title": "KASHI TAMIL SANGAMAM 5.0 – QUIZ ON THIRUKKURAL (Odia)",
+        "title_lang": "en",
+        "url": "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0/?lang=Odia#scroll-quiz"
+      },
+      {
+        "lang": "pa",
+        "title": "KASHI TAMIL SANGAMAM 5.0 – QUIZ ON THIRUKKURAL (Punjabi)",
+        "title_lang": "en",
+        "url": "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0/?lang=Punjabi#scroll-quiz"
+      },
+      {
+        "lang": "ta",
+        "title": "KASHI TAMIL SANGAMAM 5.0 – QUIZ ON THIRUKKURAL (Tamil)",
+        "title_lang": "en",
+        "url": "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0/?lang=Tamil#scroll-quiz"
+      },
+      {
+        "lang": "te",
+        "title": "KASHI TAMIL SANGAMAM 5.0 – QUIZ ON THIRUKKURAL (Telugu)",
+        "title_lang": "en",
+        "url": "https://quiz.mygov.in/quiz/kashi-tamil-sangamam-5-0/?lang=Telugu#scroll-quiz"
       }
     ]
   },

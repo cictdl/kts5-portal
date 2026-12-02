@@ -56,7 +56,8 @@ def test_the_album_on_the_gallery():
     # stand first)
     assert f"<bdi>{ALBUM}</bdi> <span" in page
     # (since 1.2.237 the album of the news first, with the clippings of the supplement of 28 November)
-    assert (page.index("<bdi>KTS 5.0 in the news</bdi>") < page.index("<bdi>Ministry of Education – KTS 5.0 Posters</bdi>")
+    # (since 1.2.256 the posters of the Ministry first again, with MyGov's picture of the quiz of 1 December, tests/test_mygov_quiz_1202.py)
+    assert (page.index("<bdi>Ministry of Education – KTS 5.0 Posters</bdi>") < page.index("<bdi>KTS 5.0 in the news</bdi>")
             < page.index(f"<bdi>{ALBUM}</bdi>"))
     album = client.get("/gallery?lang=en&album=" + ALBUM).get_data(as_text=True)
     assert album.count('<figure class="photo">') == 4 and "4 photographs" in album

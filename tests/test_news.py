@@ -92,7 +92,7 @@ def test_the_reports_of_the_web():
                                           "Hindu Tamil Thisai",   # of 3 November, 1.2.235
                                           "UNI", "News9", "TV9 Bangla", "TV9 Hindi",   # 1.2.166; UNI of 3 November with 1.2.211
                                           "Chirauri News", "Dinamalar", "ETV Bharat Uttar Pradesh", "Amar Ujala",   # 1.2.211
-                                          "MyGov",   # 1.2.213
+                                          # (1.2.213: "MyGov", its quiz page of 24 November; since 1.2.256 a card of 1 December, tests/test_mygov_quiz_1202.py)
                                           "Hindu Tamil Thisai", "Hindu Tamil Thisai"]   # of 24 and 26 November, 1.2.235
     hosts = {"DD News": "https://ddnews.gov.in/", "Dinamalar": "https://www.dinamalar.com/",
              "Daily Thanthi": "https://www.dailythanthi.com/", "NDTV Education": "https://www.ndtv.com/",

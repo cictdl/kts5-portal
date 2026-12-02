@@ -98,7 +98,10 @@ def test_the_card_of_the_news():
     # 1 December, 9:00 PM: after the two shorts of that morning; since 1.2.255 between a video of 8:26 PM and a short of 10:08 PM
     assert len(NEWS) == len({x["key"] for x in NEWS}) == 409
     day = [x for x in NEWS if x["date"] == "2026-12-01"]
-    assert len(day) == 13 and [x["key"] for x in day][:2] == ["social-2026-12-01-152", "social-2026-12-01-153"]
+    assert len(day) == 14 and [x["key"] for x in day][:2] == ["social-2026-12-01-152", "social-2026-12-01-153"]
+    # (since 1.2.256 the card of the quiz of MyGov in 12 languages last, with no hour)
+    assert day[-1]["key"] == "mygov-2026-12-01-kts5-quiz" and "time" not in day[-1]["versions"][0]
+    day = day[:-1]
     assert [x["key"] for x in day][9:12] == ["social-2026-12-01-168", "social-2026-12-01-154", "social-2026-12-01-169"]
     times = [dt.datetime.strptime(x["versions"][0]["time"], "%I:%M %p") for x in day]
     assert times == sorted(times) and [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)

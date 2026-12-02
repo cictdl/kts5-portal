@@ -31,7 +31,7 @@
       <a href="{{ url_for('public.public_file', relpath=p.file_path) }}" target="_blank" rel="noopener" aria-label="{{ t('gallery.open') }}">
         <img src="{{ url_for('public.public_file', relpath=p.file_path) }}" alt="{{ p.caption or p.album }}" loading="lazy">
       </a>
-      <figcaption><bdi>{{ p.caption or p.album }}</bdi>{% if p.caption and not album %} <span class="muted">· <bdi>{{ p.album }}</bdi></span>{% endif %}{% if p.taken_on %} <span class="muted">· {{ p.taken_on|date }}</span>{% endif %}</figcaption>
+      <figcaption><bdi>{{ (p.caption or p.album)|urlize(target='_blank', rel='noopener') }}</bdi>{% if p.caption and not album %} <span class="muted">· <bdi>{{ p.album }}</bdi></span>{% endif %}{% if p.taken_on %} <span class="muted">· {{ p.taken_on|date }}</span>{% endif %}</figcaption>
     </figure>
     {% endfor %}
   </div>

@@ -37,7 +37,8 @@ def test_the_five_clippings():
     assert "Director, Central Institute of Classical Tamil" in seeds[2]["caption"]
     assert "the page of the Central Institute of Classical Tamil" in seeds[4]["caption"]
     gallery = json.loads((ROOT / "data" / "gallery.json").read_text(encoding="utf-8"))
-    assert len(gallery) == 38 and len({g["key"] for g in gallery}) == 38 and len({g["file"] for g in gallery}) == 38
+    # 39 since 1.2.256 (MyGov's picture of the quiz in 12 languages, tests/test_mygov_quiz_1202.py)
+    assert len(gallery) == 39 and len({g["key"] for g in gallery}) == 39 and len({g["file"] for g in gallery}) == 39
 
 
 def test_on_the_gallery_and_the_news_page():

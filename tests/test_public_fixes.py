@@ -679,7 +679,8 @@ def test_templates_print_streams_through_the_filter():
                                          "r.lang|langtag",   # the language of a student selected on merit, in the Console (1.2.157)
                                          "g.code|langtag",   # the language of the lectures of the Academic Orientation (1.2.214)
                                          "quiz.lang|langtag",   # the language of the notice of the MyGov quiz, on its band (1.2.215)
-                                         "listed_band.lang|langtag"}   # ... of the notice of the nomination open again, on its band (1.2.236)
+                                         "listed_band.lang|langtag",   # ... of the notice of the nomination open again, on its band (1.2.236)
+                                         "(p.shown.title_lang or p.shown.lang)|langtag"}   # the title of a card of the news (1.2.256)
 
 
 def test_style_sheet_selects_the_tags():
@@ -1117,7 +1118,7 @@ def test_robots(app):
 def test_healthz_tells_the_version(app):
     from kts.version import VERSION
     answer = app.test_client().get("/healthz").get_json()
-    assert answer["ok"] is True and answer["version"] == VERSION == "1.2.255" and answer["time"]
+    assert answer["ok"] is True and answer["version"] == VERSION == "1.2.256" and answer["time"]
     assert sorted(answer) == ["ok", "time", "version"]
 
 
