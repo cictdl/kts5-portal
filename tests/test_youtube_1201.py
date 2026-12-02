@@ -82,19 +82,19 @@ def test_the_gallery():
 
 
 def test_the_broadcast_of_the_third_day_is_over():
-    live = [v for v in VIDEOS if v["channel"] == "live"][1:]      # (the broadcast of the fourth day before it since 1.2.255)
+    live = [v for v in VIDEOS if v["channel"] == "live"][2:]      # (the broadcast of the fourth day before it since 1.2.255, of the fifth since 1.2.257)
     assert (live[0]["id"], live[0]["date"], live[0]["time"], live[0]["seconds"]) == ("5_KRQWoIvJk", "2026-11-30", "15:45", 4985)
-    assert all(v["seconds"] > 0 for v in VIDEOS) and len(VIDEOS) == 20
+    assert all(v["seconds"] > 0 for v in VIDEOS if v["id"] != "xW5MQFW7GVQ") and len(VIDEOS) == 21      # (the fifth day's: no length while it is on)
     client = make_app(ADMIN_PASSWORD=None).test_client()
     page = client.get("/gallery/videos?lang=en").get_data(as_text=True)
     start = page.index('<section class="sh-chan" id="videos-live"')
     cards = page[start:page.index("</section>", start)].split('<div class="gv-card vd-card">')[1:]
-    assert [re.search(r'<span class="gv-len" dir="ltr">([^<]+)</span>', c).group(1) for c in cards] == ["2:42:40", "1:23:05", "2:27:27", "1:25:05", "1:43:08"]
+    assert [re.search(r'<span class="gv-len" dir="ltr">([^<]+)</span>', c).group(1) for c in cards[1:]] == ["2:42:40", "1:23:05", "2:27:27", "1:25:05", "1:43:08"]
 
 
 def test_the_cards_of_the_news():
     by_key = {x["key"]: x for x in NEWS}
-    assert len(NEWS) == len(by_key) == 409 and [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)
+    assert len(NEWS) == len(by_key) == 410 and [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)
     assert [sum(1 for x in NEWS if x["date"] == d) for d in ("2026-11-29", "2026-11-30", "2026-12-01")] == [71, 23, 14]      # the report of DD Tamil News of 1 December, 9:00 PM (1.2.254); ten more (1.2.255); the quiz of MyGov (1.2.256)
     for vid, channel, day, hour, _seconds in NEW:
         (card,) = [x for x in NEWS if vid in json.dumps(x)]
@@ -111,7 +111,7 @@ def test_the_cards_of_the_news():
         assert card["quote_lang"] == ("ta" if re.search("[஀-௿]", card["quote"]) else "en"), vid
     # the numbers of the new cards follow those of before: 143 to 151 of 30 November, 152 and 153 of 1 December
     numbers = sorted(int(x["key"].rsplit("-", 1)[1]) for x in NEWS if x["kind"] == "social" and x["date"] >= "2026-11-30")
-    assert numbers[-24:] == list(range(143, 155)) + list(range(161, 173))      # (161 to 172: 1.2.255)
+    assert numbers[-25:] == list(range(143, 155)) + list(range(161, 174))      # (161 to 172: 1.2.255; 173: 1.2.257)
     assert [x["key"] for x in NEWS if x["date"] == "2026-12-01"][:2] == ["social-2026-12-01-152", "social-2026-12-01-153"]
     # the two shorts that were put up again: their cards with the new address and hour; the first moved to 30 November with its short
     first = by_key["social-2026-11-30-135"]
@@ -135,4 +135,4 @@ def test_the_cards_of_the_news():
     assert "The student delegates visit Triveni Sangam at Prayagraj" in page
     assert "Thirukkural 788: what true friendship looks like, in two lines of Thiruvalluvar" in page
     assert "கங்கைக் கரையில் ஒலிக்கும் குறள்: இனிய சொல்லும் நன்றியும்!" in page
-    assert page.count('<div class="card news-') == 409
+    assert page.count('<div class="card news-') == 410

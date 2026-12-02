@@ -635,11 +635,13 @@ def home_uzbek():
 # home page LIVE: Inauguration of Kashi Tamil Sangamam 5.0"; 1.2.246, 30 November 2026, of the stream of the third day: "https://
 # www.youtube.com/watch?v=5_KRQWoIvJk Live on a suitable place"): in a band at the top of the home page up to LIVE_UNTIL (IST), while
 # the Console's switch home.live shows it. The broadcasts that are over are kept in the Gallery (data/videos.json, the group "live").
-LIVE_TITLE = "Kashi Tamil Sangamam 5.0 · Cultural performances at Namo Ghat, Varanasi · Day 3"      # the words of the stream, in English
-LIVE_URL = "https://www.youtube.com/watch?v=5_KRQWoIvJk"
+# 1.2.257 (CICT, 2 December 2026: "https://www.youtube.com/watch?v=xW5MQFW7GVQ add this at a suitable place"): the stream of the fifth day,
+# on air from 3:29 PM IST, its cover "LIVE 2nd December Cultural Performance"; to 7:30 PM, as the third day's.
+LIVE_TITLE = "Kashi Tamil Sangamam 5.0 · Cultural performances at Namo Ghat, Varanasi · Day 5"      # the words of the stream, in English
+LIVE_URL = "https://www.youtube.com/watch?v=xW5MQFW7GVQ"
 # the streams on YouTube: the Ministry's (its link the band's own)
 LIVE_STREAMS = (("Ministry of Education", LIVE_URL),)
-LIVE_UNTIL = "2026-11-30T19:30"
+LIVE_UNTIL = "2026-12-02T19:30"
 
 
 def home_press():

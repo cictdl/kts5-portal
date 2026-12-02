@@ -28,7 +28,7 @@ def test_the_card():
     three = (card["key"], "social-2026-11-28-106", "social-2026-11-28-107")
     assert tuple(n["key"] for n in news if n["key"] in three) == three and all(n["date"] == "2026-11-28" for n in news if n["key"] in three)
     assert news[-1]["date"] == "2026-12-02" and [n["date"] for n in news] == sorted(n["date"] for n in news)
-    assert len({n["key"] for n in news}) == len(news) == 409      # 409 since 1.2.255; 391 since 1.2.254; 390 since 1.2.253; 379 since 1.2.246; 378 since 1.2.244; 163: three reports of Hindu Tamil Thisai, 1.2.235; 168 since 1.2.239
+    assert len({n["key"] for n in news}) == len(news) == 410      # 410 since 1.2.257; 409 since 1.2.255; 391 since 1.2.254; 390 since 1.2.253; 379 since 1.2.246; 378 since 1.2.244; 163: three reports of Hindu Tamil Thisai, 1.2.235; 168 since 1.2.239
 
 
 def test_on_the_page():

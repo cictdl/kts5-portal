@@ -45,20 +45,21 @@ def test_the_videos_and_their_covers():
     # three more of the Ministry's channel since 1.2.244: the two evenings shown live and the glimpses of the first day
     # since 1.2.246 the live broadcasts in a group of their own, the first, with that of the third day
     # since 1.2.255 the broadcast of the fourth day the first, and the ten videos of the Kashi Tamil Sangamam channel in a group
-    assert [(v["id"], v["channel"]) for v in VIDEOS if v["channel"] != "kts"] == [("j9-nTkg7PGQ", "live"), ("5_KRQWoIvJk", "live"), ("GigwEukhUVs", "live"), ("0jtJlP6POBk", "live"),
+    # (since 1.2.257 the broadcast of the fifth day the first)
+    assert [(v["id"], v["channel"]) for v in VIDEOS if v["channel"] != "kts"] == [("xW5MQFW7GVQ", "live"), ("j9-nTkg7PGQ", "live"), ("5_KRQWoIvJk", "live"), ("GigwEukhUVs", "live"), ("0jtJlP6POBk", "live"),
                                                          (INAUGURATION, "live"), ("ASJUTtCPJOM", "moe"), ("FEZvrEEosEc", "moe"),
                                                          ("wUcojpF_Io0", "moe"), ("3HpDc4LbnfU", "cict"),
                                                          ("IDaGx4Tt-7E", "ddtamil")]      # a report of DD Tamil News, 1.2.254
     for v in VIDEOS:
         assert set(v) == {"id", "channel", "date", "time", "seconds", "title", "lang"} and re.fullmatch(r"[A-Za-z0-9_-]{11}", v["id"])
-        assert re.fullmatch(r"[012]\d:[0-5]\d", v["time"]) and v["seconds"] >= (0 if v["id"] == "5_KRQWoIvJk" else 1) and v["title"] == v["title"].strip() and v["lang"] == {"ASJUTtCPJOM": "hi", "IDaGx4Tt-7E": "ta"}.get(v["id"], "en")
+        assert re.fullmatch(r"[012]\d:[0-5]\d", v["time"]) and v["seconds"] >= (0 if v["id"] in ("5_KRQWoIvJk", "xW5MQFW7GVQ") else 1) and v["title"] == v["title"].strip() and v["lang"] == {"ASJUTtCPJOM": "hi", "IDaGx4Tt-7E": "ta"}.get(v["id"], "en")
         path = ROOT / "static" / "img" / "videos" / f"{v['id']}.webp"
         data = path.read_bytes()
         assert data[:4] == b"RIFF" and data[8:12] == b"WEBP" and len(data) < 60_000 and b"EXIF" not in data and b"XMP " not in data
         with Image.open(path) as im:
             assert im.size == (480, 270)
     assert sorted(p.stem for p in (ROOT / "static" / "img" / "videos").glob("*")) == sorted(v["id"] for v in VIDEOS)
-    first = VIDEOS[4]      # the recording of the inauguration: 28 November 2026, from 12:30 PM, 1 hour 43 minutes
+    first = VIDEOS[5]      # (the sixth since 1.2.257) the recording of the inauguration: 28 November 2026, from 12:30 PM, 1 hour 43 minutes
     assert (first["date"], first["time"], first["seconds"], first["title"]) == ("2026-11-28", "12:30", 6188, "LIVE: Inauguration of Kashi Tamil Sangamam 5.0")
     assert not {v["id"] for v in VIDEOS} & {s["id"] for s in SHORTS}
 
@@ -73,14 +74,14 @@ def test_the_page_of_the_videos():
     assert '<h2 class="gv-h" id="videos-h"><span aria-hidden="true">▶</span> KTS 5.0 videos on YouTube</h2>' in main
     assert "from the YouTube channels of the Ministry of Education, of CICT, of Kashi Tamil Sangamam and of DD Tamil News. Press ▶ to play one here" in main      # the third since 1.2.254, the fourth since 1.2.255
     tabs = main[main.index('<div class="res-tabs">'):main.index("</div>", main.index('<div class="res-tabs">'))]
-    assert '<a href="/gallery/videos" class="on"><span aria-hidden="true">▶ </span>KTS 5.0 videos on YouTube <span class="muted">20</span></a>' in tabs
+    assert '<a href="/gallery/videos" class="on"><span aria-hidden="true">▶ </span>KTS 5.0 videos on YouTube <span class="muted">21</span></a>' in tabs
     assert '<a href="/gallery" class="">All albums</a>' in tabs and '<a href="/gallery/shorts" class="">' in tabs
     assert tabs.index('href="/gallery/videos"') < tabs.index('href="/gallery/shorts"')
     heads = re.findall(r'<h3 id="videos-(live|moe|cict)-h"[^>]*><span lang="en" dir="ltr">([^<]+)</span>(.*?)</h3>', main)
     assert [h[:2] for h in heads] == [("live", "Live broadcasts · Ministry of Education, Government of India"),
                                       ("moe", "Ministry of Education, Government of India"), ("cict", "Central Institute of Classical Tamil")]
     # the number of a channel's videos where there are several (not "1 videos")
-    assert "<bdi>5 videos</bdi>" in heads[0][2] and "<bdi>3 videos</bdi>" in heads[1][2] and "<bdi>" not in heads[2][2] and "1 videos" not in main
+    assert "<bdi>6 videos</bdi>" in heads[0][2] and "<bdi>3 videos</bdi>" in heads[1][2] and "<bdi>" not in heads[2][2] and "1 videos" not in main
     assert 'href="https://www.youtube.com/@Eduminofindia/streams"' in main
     assert 'href="https://www.youtube.com/@Eduminofindia/videos"' in main and 'href="https://www.youtube.com/@cicttamil/videos"' in main
     assert re.findall(r'data-yt="([A-Za-z0-9_-]{11})"', main) == [v["id"] for v in VIDEOS]
@@ -93,7 +94,7 @@ def test_the_page_of_the_videos():
     assert "<bdi>28 Nov 2026</bdi>" in main and '<a href="/gallery" class="active">' in page      # the menu: the Gallery
     # nothing of YouTube loads with the page: no frame, no script, no picture of theirs; the cards are those of the videos (16:9)
     assert "<iframe" not in page and "youtube-nocookie" not in page and "ytimg" not in page and "youtube.com/embed" not in page
-    assert "photo-grid" not in main and main.count('<div class="gv-card vd-card">') == 20 and "sh-card" not in main
+    assert "photo-grid" not in main and main.count('<div class="gv-card vd-card">') == 21 and "sh-card" not in main
     # three in a row on a wide page (the one rule inline); the frame of a video is 16:9
     assert main.count('<div class="gv-grid vd-grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))">') == 5      # a grid for each group: the fourth since 1.2.254, the fifth since 1.2.255
     css = (ROOT / "static" / "css" / "portal.css").read_text(encoding="utf-8")
@@ -113,9 +114,9 @@ def test_the_three_latest_videos_on_the_gallery():
     start = main.index('<section class="gv-block sh-block vd-strip"')
     strip = main[start:main.index("</section>", start)]
     latest = sorted(VIDEOS, key=lambda v: (v["date"], v["time"]), reverse=True)[:3]
-    assert [v["id"] for v in latest] == ["IDaGx4Tt-7E", "QGOqI8RE5a4", "j9-nTkg7PGQ"]      # since 1.2.255
+    assert [v["id"] for v in latest] == ["xW5MQFW7GVQ", "IDaGx4Tt-7E", "QGOqI8RE5a4"]      # since 1.2.257 (the broadcast of the fifth day)
     assert re.findall(r'data-yt="([A-Za-z0-9_-]{11})"', strip) == [v["id"] for v in latest]
-    assert '<a href="/gallery/videos">All 20 videos →</a>' in strip
+    assert '<a href="/gallery/videos">All 21 videos →</a>' in strip
     assert main.index("vd-strip") < main.index("sh-strip") < main.index("photo-grid")           # above the shorts and the photographs
     album = client.get("/gallery?lang=en&album=KTS+5.0+in+the+news").get_data(as_text=True)
     assert "vd-strip" not in album and 'href="/gallery/videos"' in album                        # an album: the tab only
@@ -140,12 +141,12 @@ def test_the_shorts_with_the_channel_of_cict():
     assert 'href="https://www.youtube.com/@cicttamil/shorts"' in main
     assert "from the YouTube channels of the Ministry of Education, of CICT and of Kashi Tamil Sangamam. Press ▶" in main
     assert re.findall(r'data-yt="([A-Za-z0-9_-]{11})"', main) == [s["id"] for s in SHORTS]
-    assert '<a href="/gallery/videos" class=""><span aria-hidden="true">▶ </span>KTS 5.0 videos on YouTube <span class="muted">20</span></a>' in main
+    assert '<a href="/gallery/videos" class=""><span aria-hidden="true">▶ </span>KTS 5.0 videos on YouTube <span class="muted">21</span></a>' in main
 
 
 def test_the_news_page():
     by_key = {x["key"]: x for x in NEWS}
-    assert len(NEWS) == 409 and len(by_key) == 409      # 409 since 1.2.255; 391 since 1.2.254; 390 since 1.2.253; 169 since 1.2.240; 378 since 1.2.244; 379 since 1.2.246
+    assert len(NEWS) == 410 and len(by_key) == 410      # 410 since 1.2.257; 409 since 1.2.255; 391 since 1.2.254; 390 since 1.2.253; 169 since 1.2.240; 378 since 1.2.244; 379 since 1.2.246
     new = [by_key[k] for k in ("social-2026-11-25-102", "social-2026-11-27-103", "social-2026-11-27-104", "social-2026-11-27-105",
                                "social-2026-11-28-106")]
     ids = ["wUcojpF_Io0", "t6W-fqXFVOw", "ca4ne3gYbzo", "FEZvrEEosEc", INAUGURATION]
@@ -257,4 +258,4 @@ def test_the_texts_in_23_languages():
         assert c["vd.title"] != c["sh.title"] and c["vd.count"] != c["sh.count"] and c["vd.all"] != c["sh.all"], code
         assert code == "en" or all(c[k] != en[k] for k in ("vd.title", "vd.lead", "sh.lead")), code
         page = client.get(f"/gallery/videos?lang={code}").get_data(as_text=True)
-        assert unescape(c["vd.title"]) in unescape(page) and unescape(c["vd.count"].replace("{n}", "5")) in unescape(page), code
+        assert unescape(c["vd.title"]) in unescape(page) and unescape(c["vd.count"].replace("{n}", "6")) in unescape(page), code      # six broadcasts since 1.2.257

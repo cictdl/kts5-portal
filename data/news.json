@@ -9094,5 +9094,30 @@
         "time": "10:22 AM"
       }
     ]
+  },
+  {
+    "key": "social-2026-12-02-173",
+    "date": "2026-12-02",
+    "kind": "social",
+    "source": "Ministry of Education",
+    "gov": true,
+    "title": "The Ministry of Education live: the cultural performances of the fifth day at Namo Ghat, Varanasi",
+    "links": [
+      {
+        "site": "YouTube",
+        "account": "Eduminofindia",
+        "date": "2026-12-02",
+        "kind": "video",
+        "url": "https://www.youtube.com/watch?v=xW5MQFW7GVQ"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "The Ministry of Education live: the cultural performances of the fifth day at Namo Ghat, Varanasi",
+        "url": "https://www.youtube.com/watch?v=xW5MQFW7GVQ",
+        "time": "3:29 PM"
+      }
+    ]
   }
 ]
