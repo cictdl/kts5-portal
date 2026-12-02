@@ -1,7 +1,7 @@
 {
- "about": "The lists of the selected institutions given by the Nodal Officers, as CICT gave them to the portal on 29 November 2026 (the document Institutions_List_28_11_2026: 31 lists, one for each row of Annexure-I, 990 institutions): \"This is the institutions selected by the Nodal Officers. The applications has to be from the list only.\" Each institution by its reference on the portal; where an institution registered twice, the registration that takes part. Nothing else of an institution and nothing of a person.",
+ "about": "The lists of the selected institutions given by the Nodal Officers, as CICT gave them to the portal on 29 November 2026 (the document Institutions_List_28_11_2026: 31 lists, one for each row of Annexure-I, 990 institutions): \"This is the institutions selected by the Nodal Officers. The applications has to be from the list only.\" Each institution by its reference on the portal; where an institution registered twice, the registration that takes part. Nothing else of an institution and nothing of a person. Since 2 December 2026 (release 1.2.258) also IIT Roorkee of Uttarakhand (KTS5-HEI-08740), at CICT's word (\"Add IIT Roorkee to list\"): 991 institutions.",
  "date": "2026-11-28",
- "total": 990,
+ "total": 991,
  "lists": [
   {
    "states": [
@@ -1024,7 +1024,8 @@
     "KTS5-HEI-07046",
     "KTS5-HEI-06876",
     "KTS5-HEI-05573",
-    "KTS5-HEI-08179"
+    "KTS5-HEI-08179",
+    "KTS5-HEI-08740"
    ]
   },
   {

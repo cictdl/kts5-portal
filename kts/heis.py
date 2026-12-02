@@ -654,7 +654,8 @@ def selected_lists():
     The lists of the selected institutions given by the Nodal Officers, 28 November 2026 (data/selected_lists.json, 1.2.241; CICT,
     29 November 2026, with the 31 lists - one for each row of Annexure-I, 990 institutions: "This is the institutions selected by
     the Nodal Officers. The applications has to be from the list only."): {State/UT: the references of the institutions of its
-    list}; a Union Territory that Annexure-I pairs with a State has the list of the two.
+    list}; a Union Territory that Annexure-I pairs with a State has the list of the two. Since 1.2.258 also IIT Roorkee on the list
+    of Uttarakhand, 991 institutions (CICT, 2 December 2026: "Add IIT Roorkee to list").
     """
     return _selected_lists(current_app.config["DATA_DIR"] / "selected_lists.json")
 
