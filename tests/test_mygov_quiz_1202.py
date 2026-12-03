@@ -158,7 +158,7 @@ def test_in_the_news():
     raw = (ROOT / "data" / "news.json").read_text(encoding="utf-8")
     news = json.loads(raw)
     # the card of 24 November, which led to the page of before, has given way to the card of 1 December: as many cards as before
-    assert len(news) == 410 and OLD not in raw      # 410 since 1.2.257 and not [n for n in news if n["key"] == "mygov-2026-11-24-kts5-quiz"]
+    assert len(news) == 625 and OLD not in raw      # 625 since 1.2.259 and not [n for n in news if n["key"] == "mygov-2026-11-24-kts5-quiz"]
     card = next(n for n in news if n["key"] == "mygov-2026-12-01-kts5-quiz")
     assert {k: v for k, v in card.items() if k != "versions"} == {"key": "mygov-2026-12-01-kts5-quiz", "date": "2026-12-01", "kind": "article",
                                                                   "source": "MyGov"}
@@ -172,7 +172,9 @@ def test_in_the_news():
     assert card["versions"][0]["url"] == SENT
     # no hour: the last card of its day
     day = [n for n in news if n["date"] == "2026-12-01"]
-    assert day[-1] is card and len(day) == 14 and all(n["versions"][0].get("time") for n in day[:-1])
+    # (since 1.2.259 reports of the press without an hour after it)
+    untimed = [n for n in day if not n["versions"][0].get("time")]
+    assert untimed[0] is card and len(day) == 77 and len(untimed) == 4 and day[-len(untimed):] == untimed
     urls = [v["url"] for n in news for v in n["versions"]]
     assert sum(1 for u in urls if u.startswith(PAGE)) == 12 and len([u for u in urls if "quiz.mygov.in" in u]) == 12
     client = make_app(ADMIN_PASSWORD=None).test_client()

@@ -1,4 +1,4 @@
 """Version of the portal: /healthz reports it and the installer compares it after an update."""
-VERSION = "1.2.258"
+VERSION = "1.2.259"
 # the day of this version, for the line "Last updated" at the foot of the pages (GIGW)
-RELEASED = "2026-12-02"
+RELEASED = "2026-12-03"

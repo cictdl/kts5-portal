@@ -55,9 +55,9 @@ def test_the_live_broadcasts_stand_together_in_the_gallery():
     assert VIDEO_CHANNELS[0] == {"key": "live", "name": "Live broadcasts · Ministry of Education, Government of India",
                                  "account": "Eduminofindia", "url": "https://www.youtube.com/@Eduminofindia/streams"}
     live = [v for v in VIDEOS if v["channel"] == "live"]
-    assert [v["id"] for v in live] == LIVE and VIDEOS[:6] == live and len(VIDEOS) == 21      # the fifth day since 1.2.257
+    assert [v["id"] for v in live] == LIVE and VIDEOS[:6] == live and len(VIDEOS) == 27      # the fifth day since 1.2.257; 27 since 1.2.259
     # the third day from 3:45 PM (no length while it is on), the second from 3:36 PM, the first from 4:56 PM, the inauguration from 12:30 PM
-    assert [(v["date"], v["time"], v["seconds"]) for v in live] == [("2026-12-02", "15:29", 0), ("2026-12-01", "15:31", 9760), ("2026-11-30", "15:45", 4985), ("2026-11-29", "15:36", 8847),      # the third day is over: 1:23:05 (1.2.253)
+    assert [(v["date"], v["time"], v["seconds"]) for v in live] == [("2026-12-02", "15:29", 9450), ("2026-12-01", "15:31", 9760), ("2026-11-30", "15:45", 4985), ("2026-11-29", "15:36", 8847),      # the third day is over: 1:23:05 (1.2.253)
                                                                     ("2026-11-28", "16:56", 5105), ("2026-11-28", "12:30", 6188)]
     assert [v["title"] for v in live] == ["LIVE: #KashiTamilSangamam5 | | Namo Ghat, Varanasi l Day 5",
                                           "LIVE: #KashiTamilSangamam5 | | Namo Ghat, Varanasi l Day 4",
@@ -84,7 +84,7 @@ def test_the_live_broadcasts_stand_together_in_the_gallery():
     assert 'href="https://www.youtube.com/@Eduminofindia/streams"' in group and "<bdi>6 videos</bdi>" in group
     assert re.findall(PLAYS, group) == LIVE
     cards = group.split('<div class="gv-card vd-card">')[1:]
-    assert len(cards) == 6 and "Varanasi l Day 5" in cards[0] and "gv-len" not in cards[0]      # (the fifth day, on air, since 1.2.257)
+    assert len(cards) == 6 and "Varanasi l Day 5" in cards[0] and '<span class="gv-len" dir="ltr">2:37:30</span>' in cards[0]      # (the fifth day since 1.2.257, over since 1.2.259)
     cards = cards[1:]
     assert "Varanasi l Day 4" in cards[0] and '<span class="gv-len" dir="ltr">2:42:40</span>' in cards[0]
     cards = cards[1:]      # (the broadcast of the fourth day stands before it since 1.2.255)
@@ -96,7 +96,7 @@ def test_the_live_broadcasts_stand_together_in_the_gallery():
     # the Ministry's other videos follow in their own group, and CICT's
     start = main.index('<section class="sh-chan" id="videos-moe"')
     moe = main[start:main.index("</section>", start)]
-    assert re.findall(PLAYS, moe) == ["ASJUTtCPJOM", "FEZvrEEosEc", "wUcojpF_Io0"] and "<bdi>3 videos</bdi>" in moe
+    assert re.findall(PLAYS, moe) == ["If0A5jaWFX4", "ASJUTtCPJOM", "FEZvrEEosEc", "wUcojpF_Io0"] and "<bdi>4 videos</bdi>" in moe      # (1.2.259)
     assert re.findall(PLAYS, main) == [v["id"] for v in VIDEOS]
     # nothing of YouTube loads with the page: a cover pressed plays its video in the page
     assert "<iframe" not in page and "ytimg" not in page and "youtube.com/embed" not in page
@@ -107,8 +107,9 @@ def test_the_live_broadcasts_stand_together_in_the_gallery():
     # (since 1.2.254 the report of DD Tamil News of 1 December is the newest: the broadcast of the third day is the second)
     # (since 1.2.255 the three are of 1 December: the report, a video of the Kashi Tamil Sangamam channel, the broadcast of the fourth day)
     # (since 1.2.257 the broadcast of the fifth day the newest)
-    assert re.findall(PLAYS, strip) == ["xW5MQFW7GVQ", "IDaGx4Tt-7E", "QGOqI8RE5a4"] and "gv-len" not in strip.split('<div class="gv-card vd-card">')[1]
-    assert '<a href="/gallery/videos">All 21 videos →</a>' in strip
+    # (since 1.2.259 CICT's two clips of 3 December and a video of 2 December)
+    assert re.findall(PLAYS, strip) == ["YUJe4amIn0A", "hKNvZilgaNo", "fN8Fe9AXopg"]
+    assert '<a href="/gallery/videos">All 27 videos →</a>' in strip
 
 
 def test_the_card_of_the_stream_in_the_news():
@@ -117,7 +118,7 @@ def test_the_card_of_the_stream_in_the_news():
     assert card == {"key": "social-2026-11-30-142", "date": "2026-11-30", "kind": "social", "source": "Ministry of Education", "gov": True,
                     "title": title, "links": [{"site": "YouTube", "account": "Eduminofindia", "date": "2026-11-30", "kind": "video", "url": URL}],
                     "versions": [{"lang": "en", "title": title, "url": URL, "time": "3:45 PM"}]}
-    assert len(NEWS) == len({x["key"] for x in NEWS}) == 410 and sum(1 for x in NEWS if NEW in json.dumps(x)) == 1
+    assert len(NEWS) == len({x["key"] for x in NEWS}) == 625 and sum(1 for x in NEWS if NEW in json.dumps(x)) == 1
     # each broadcast on one card of the news
     for vid in LIVE:
         assert sum(1 for x in NEWS if vid in json.dumps(x)) == 1, vid
@@ -129,4 +130,4 @@ def test_the_card_of_the_stream_in_the_news():
     assert title in unescape(page) and f'href="{URL}"' in page and "3:45 PM" in page
     # with the cards of 30 November
     day = [x for x in NEWS if x["date"] == "2026-11-30"]
-    assert len(day) == 23 and card in day      # 23 since 1.2.253
+    assert len(day) == 65 and card in day      # 23 since 1.2.253; 65 since 1.2.259

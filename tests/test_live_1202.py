@@ -103,9 +103,9 @@ def test_the_console_takes_it_off(monkeypatch):
 
 def test_first_among_the_live_broadcasts_of_the_gallery():
     from PIL import Image
-    assert VIDEOS[0] == {"id": VID, "channel": "live", "date": "2026-12-02", "time": "15:29", "seconds": 0,
+    assert VIDEOS[0] == {"id": VID, "channel": "live", "date": "2026-12-02", "time": "15:29", "seconds": 9450,      # over: 2:37:30 (1.2.259)
                          "title": "LIVE: #KashiTamilSangamam5 | | Namo Ghat, Varanasi l Day 5", "lang": "en"}
-    assert len(VIDEOS) == len({v["id"] for v in VIDEOS}) == 21 and [v["channel"] for v in VIDEOS][:7] == ["live"] * 6 + ["moe"]
+    assert len(VIDEOS) == len({v["id"] for v in VIDEOS}) == 27 and [v["channel"] for v in VIDEOS][:7] == ["live"] * 6 + ["moe"]
     raw = (ROOT / "data" / "videos.json").read_bytes().decode("utf-8")
     assert raw == json.dumps(VIDEOS, ensure_ascii=False, indent=1) + "\n" and "\r" not in raw
     # its cover, kept on the portal as the others
@@ -123,14 +123,15 @@ def test_first_among_the_live_broadcasts_of_the_gallery():
     # its cover, its title, its day, no length while it is on; the cover and "Watch on YouTube" open it
     assert f'<img src="/static/img/videos/{VID}.webp" alt="" width="480" height="270" loading="lazy">' in cards[0]
     assert "LIVE: #KashiTamilSangamam5 | | Namo Ghat, Varanasi l Day 5" in unescape(cards[0]) and "<bdi>02 Dec 2026</bdi>" in cards[0]
-    assert "gv-len" not in cards[0] and cards[0].count(f'href="{URL}"') == 2
-    assert 'KTS 5.0 videos on YouTube <span class="muted">21</span>' in main and re.findall(PLAYS, main) == [v["id"] for v in VIDEOS]
+    assert '<span class="gv-len" dir="ltr">2:37:30</span>' in cards[0] and cards[0].count(f'href="{URL}"') == 2      # over (1.2.259)
+    assert 'KTS 5.0 videos on YouTube <span class="muted">27</span>' in main and re.findall(PLAYS, main) == [v["id"] for v in VIDEOS]
     assert "<iframe" not in page and "ytimg" not in page and "youtube.com/embed" not in page
     # the newest of the three on the page of all the albums
     front = client.get("/gallery?lang=en").get_data(as_text=True)
     start = front.index('<section class="gv-block sh-block vd-strip"')
     strip = front[start:front.index("</section>", start)]
-    assert re.findall(PLAYS, strip) == [VID, "IDaGx4Tt-7E", "QGOqI8RE5a4"] and '<a href="/gallery/videos">All 21 videos →</a>' in strip
+    # (three newer since 1.2.259)
+    assert re.findall(PLAYS, strip) == ["YUJe4amIn0A", "hKNvZilgaNo", "fN8Fe9AXopg"] and '<a href="/gallery/videos">All 27 videos →</a>' in strip
 
 
 def test_its_card_in_the_news():
@@ -139,10 +140,13 @@ def test_its_card_in_the_news():
     assert card == {"key": "social-2026-12-02-173", "date": "2026-12-02", "kind": "social", "source": "Ministry of Education", "gov": True,
                     "title": title, "links": [{"site": "YouTube", "account": "Eduminofindia", "date": "2026-12-02", "kind": "video", "url": URL}],
                     "versions": [{"lang": "en", "title": title, "url": URL, "time": "3:29 PM"}]}
-    assert len(NEWS) == len({x["key"] for x in NEWS}) == 410 and sum(1 for x in NEWS if VID in json.dumps(x)) == 1
-    assert max(int(x["key"].rsplit("-", 1)[1]) for x in NEWS if x["key"].startswith("social-")) == 173
+    assert len(NEWS) == len({x["key"] for x in NEWS}) == 625 and sum(1 for x in NEWS if VID in json.dumps(x)) == 1      # 625 since 1.2.259
+    assert max(int(x["key"].rsplit("-", 1)[1]) for x in NEWS if x["key"].startswith("social-")) == 195
     day = [x for x in NEWS if x["date"] == "2026-12-02"]
-    assert [x["versions"][0]["time"] for x in day] == ["9:44 AM", "10:22 AM", "3:29 PM"] and day[-1] is card
+    # (since 1.2.259 more cards of 2 December, before and after it, each at the place of its hour)
+    assert [x["versions"][0]["time"] for x in day if x["key"] in ("social-2026-12-02-171", "social-2026-12-02-172", card["key"])] == ["9:44 AM", "10:22 AM", "3:29 PM"]
+    times = [datetime.strptime(x["versions"][0]["time"], "%I:%M %p") for x in day if x["versions"][0].get("time")]
+    assert card in day and times == sorted(times)
     raw = (ROOT / "data" / "news.json").read_bytes()
     assert raw.count(b"\n") == raw.count(b"\r\n") and raw.decode("utf-8") == json.dumps(NEWS, ensure_ascii=False, indent=2).replace("\n", "\r\n") + "\r\n"
     client = make_app(ADMIN_PASSWORD=None).test_client()
