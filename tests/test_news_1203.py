@@ -47,7 +47,7 @@ PIB = {  # key: the PRIDs of its pages, the English first where there is one
 }
 PLAYS = r'data-yt="([A-Za-z0-9_-]{11})"'
 DAYS = ("2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03")      # 28, 29: reports the sweep of 1.2.244 missed
-TOTAL, BY_DAY, SOCIAL_LAST = 680, [134, 73, 65, 77, 83, 55], 195
+TOTAL, BY_DAY, SOCIAL_LAST = 682, [134, 73, 65, 77, 83, 55], 195
 
 
 def clock(hour):
@@ -209,7 +209,7 @@ def test_the_days_of_the_news():
     assert "Over 1 lakh students are learning the teachings of the Thirukkural under Kashi Tamil Sangamam 5.0" in page
     # the kinds of the cards: 24 releases of the Press Information Bureau, 404 reports of the press, 195 posts of the official accounts
     kinds = {k: sum(1 for x in NEWS if x["kind"] == k) for k in ("press", "article", "social", "post", "reel")}
-    assert kinds == {"press": 26, "article": 442, "social": 210, "post": 1, "reel": 1}
+    assert kinds == {"press": 26, "article": 442, "social": 212, "post": 1, "reel": 1}
     # a report of an agency in several languages on one card: the third group of delegates in eight languages (Hindusthan Samachar)
     (third,) = [x for x in NEWS if any("KASHI-TAMIL-SANGMAM-3-D" in v["url"] for v in x["versions"]) and x["kind"] == "article"]
     assert [v["lang"] for v in third["versions"]] == ["as", "gu", "hi", "ne", "or", "pa", "sa", "ta"] and third["source"] == "Hindusthan Samachar"

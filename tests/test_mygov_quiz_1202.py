@@ -158,7 +158,7 @@ def test_in_the_news():
     raw = (ROOT / "data" / "news.json").read_text(encoding="utf-8")
     news = json.loads(raw)
     # the card of 24 November, which led to the page of before, has given way to the card of 1 December: as many cards as before
-    assert len(news) == 680 and OLD not in raw      # 680 since 1.2.259 and not [n for n in news if n["key"] == "mygov-2026-11-24-kts5-quiz"]
+    assert len(news) == 682 and OLD not in raw      # 682 since 1.2.259 and not [n for n in news if n["key"] == "mygov-2026-11-24-kts5-quiz"]
     card = next(n for n in news if n["key"] == "mygov-2026-12-01-kts5-quiz")
     assert {k: v for k, v in card.items() if k != "versions"} == {"key": "mygov-2026-12-01-kts5-quiz", "date": "2026-12-01", "kind": "article",
                                                                   "source": "MyGov"}
@@ -207,13 +207,13 @@ def test_in_the_news():
 def test_in_the_gallery():
     from PIL import Image
     seeds = json.loads((ROOT / "data" / "gallery.json").read_text(encoding="utf-8"))
-    assert len(seeds) == 39 and seeds[-1] == {
+    assert len(seeds) == 47 and seeds[-9] == {
         "key": "mygov-quiz-12-languages", "album": ALBUM,
         "caption": ("Ministry of Education and MyGov: the Kashi Tamil Sangamam 5.0 Quiz on Thirukkural in 12 languages (English, Hindi, "
                     "Assamese, Bengali, Gujarati, Kannada, Tamil, Telugu, Malayalam, Punjabi, Marathi, Odia), 1 December 2026 – "
                     "14 January 2027. Play: " + PAGE),
         "taken_on": "2026-12-01", "file": PICTURE, "sort_order": 90}
-    assert len(seeds[-1]["caption"]) <= 300 and seeds[-2]["key"] == "moe-mygov-quiz-poster" and seeds[-2]["file"] == POSTER
+    assert len(seeds[-9]["caption"]) <= 300 and seeds[-10]["key"] == "moe-mygov-quiz-poster" and seeds[-10]["file"] == POSTER
     # MyGov's own picture of the quiz, its size kept, nothing of the camera or the editor in it
     data = (ROOT / "data" / "gallery" / PICTURE).read_bytes()
     assert data[:4] == b"RIFF" and data[8:12] == b"WEBP" and len(data) < 100_000 and b"EXIF" not in data and b"XMP " not in data
@@ -224,7 +224,7 @@ def test_in_the_gallery():
     # in the album of the Ministry's posters, in the place of the poster of 24 November (which names "24 November – 12 December")
     album = client.get("/gallery?lang=en&album=" + ALBUM).get_data(as_text=True)
     assert album.count('<figure class="photo">') == 9 and "9 photographs" in album
-    assert f'<img src="/files/gallery/{PICTURE}" alt="{seeds[-1]["caption"]}" loading="lazy">' in album and POSTER not in album
+    assert f'<img src="/files/gallery/{PICTURE}" alt="{seeds[-9]["caption"]}" loading="lazy">' in album and POSTER not in album
     # the newest picture of the album, first in it; and the album, of 1 December, the first of the albums of the Gallery
     first = album.index('<figure class="photo">')
     assert album.index(PICTURE, first) < album.index("kts5-moe-three-initiatives.webp", first) and "12 December 2026, on quiz.mygov.in" not in album
@@ -236,10 +236,10 @@ def test_in_the_gallery():
     captions = re.findall(r"<figcaption>(.*?)</figcaption>", album, flags=re.S)
     assert len(captions) == 9 and [c.count("<a href=") for c in captions] == [1] + [0] * 8
     whole = client.get("/gallery?lang=en").get_data(as_text=True)
-    assert whole.count('<figure class="photo">') == 38 and f"/files/gallery/{PICTURE}" in whole and POSTER not in whole
+    assert whole.count('<figure class="photo">') == 46 and f"/files/gallery/{PICTURE}" in whole and POSTER not in whole
     assert whole.index(f"<bdi>{ALBUM}</bdi>") < whole.index("<bdi>KTS 5.0 in the news</bdi>")
     first = whole.index('<figure class="photo">')
-    assert whole.index(f"/files/gallery/{PICTURE}") == whole.index("/files/gallery/", first)      # the first picture of the Gallery
+    assert whole.index(f"/files/gallery/{PICTURE}") == whole.index("/files/gallery/kts5-mygov", first)      # the first of its album (since 1.2.261 the albums of 4 December before it)
     r = client.get(f"/files/gallery/{PICTURE}")
     assert r.status_code == 200 and r.mimetype == "image/webp" and r.data == data
     r.close()

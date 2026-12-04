@@ -146,7 +146,7 @@ def test_the_shorts_with_the_channel_of_cict():
 
 def test_the_news_page():
     by_key = {x["key"]: x for x in NEWS}
-    assert len(NEWS) == 680 and len(by_key) == 680      # 680 since 1.2.259; 410 since 1.2.257; 409 since 1.2.255; 391 since 1.2.254; 390 since 1.2.253; 169 since 1.2.240; 378 since 1.2.244; 379 since 1.2.246
+    assert len(NEWS) == 682 and len(by_key) == 682      # 682 since 1.2.259; 410 since 1.2.257; 409 since 1.2.255; 391 since 1.2.254; 390 since 1.2.253; 169 since 1.2.240; 378 since 1.2.244; 379 since 1.2.246
     new = [by_key[k] for k in ("social-2026-11-25-102", "social-2026-11-27-103", "social-2026-11-27-104", "social-2026-11-27-105",
                                "social-2026-11-28-106")]
     ids = ["wUcojpF_Io0", "t6W-fqXFVOw", "ca4ne3gYbzo", "FEZvrEEosEc", INAUGURATION]

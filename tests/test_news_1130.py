@@ -31,7 +31,7 @@ clock = lambda text: dt.datetime.strptime(text, "%I:%M %p")  # noqa: E731
 
 
 def test_the_cards_of_the_three_days():
-    assert len(NEWS) == len({x["key"] for x in NEWS}) == 680 and len(NEW) == 219      # 219 since 1.2.253 (the shorts up to 30 November, 11:27 PM)
+    assert len(NEWS) == len({x["key"] for x in NEWS}) == 682 and len(NEW) == 219      # 219 since 1.2.253 (the shorts up to 30 November, 11:27 PM)
     assert (len(PRESS), len(REPORTS), len(POSTS)) == (9, 166, 44)
     assert [sum(1 for x in NEW if x["date"] == d) for d in DAYS] == [125, 71, 23]      # (a short of 29 November was put up again on 30 November: its card with it, 1.2.253)
     assert [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)

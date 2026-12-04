@@ -94,7 +94,7 @@ def test_the_broadcast_of_the_third_day_is_over():
 
 def test_the_cards_of_the_news():
     by_key = {x["key"]: x for x in NEWS}
-    assert len(NEWS) == len(by_key) == 680 and [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)
+    assert len(NEWS) == len(by_key) == 682 and [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)
     assert [sum(1 for x in NEWS if x["date"] == d) for d in ("2026-11-29", "2026-11-30", "2026-12-01")] == [73, 65, 77]      # (1.2.259)      # the report of DD Tamil News of 1 December, 9:00 PM (1.2.254); ten more (1.2.255); the quiz of MyGov (1.2.256)
     for vid, channel, day, hour, _seconds in NEW:
         (card,) = [x for x in NEWS if vid in json.dumps(x)]
@@ -135,4 +135,4 @@ def test_the_cards_of_the_news():
     assert "The student delegates visit Triveni Sangam at Prayagraj" in page
     assert "Thirukkural 788: what true friendship looks like, in two lines of Thiruvalluvar" in page
     assert "கங்கைக் கரையில் ஒலிக்கும் குறள்: இனிய சொல்லும் நன்றியும்!" in page
-    assert page.count('<div class="card news-') == 680
+    assert page.count('<div class="card news-') == 682
