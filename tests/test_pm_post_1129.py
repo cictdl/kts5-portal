@@ -118,7 +118,7 @@ def test_the_card_on_the_news_page():
     # three sentences of the post, as posted, the one of the home page the last of them
     assert card["quote"].startswith("The theme of this year’s Sangamam, ‘Thirukkural Payilvom’ (Let us learn the Thirukkural), is particularly special.")
     assert card["quote"].endswith(EN) and "#" not in card["quote"] and "http" not in card["quote"]
-    assert len(news) == len({n["key"] for n in news}) == 625 and sum(1 for n in news if URL in json.dumps(n)) == 1
+    assert len(news) == len({n["key"] for n in news}) == 680 and sum(1 for n in news if URL in json.dumps(n)) == 1
     import datetime as dt
     times = [dt.datetime.strptime(n["versions"][0]["time"], "%I:%M %p") for n in news if n["date"] == "2026-11-28" and n["versions"][0].get("time")]
     assert times == sorted(times) and len(times) > 3      # three until 1.2.244

@@ -12203,6 +12203,20 @@
     ]
   },
   {
+    "key": "hindusthansamachar-2026-12-02-kts5-11",
+    "date": "2026-12-02",
+    "kind": "article",
+    "source": "Hindusthan Samachar",
+    "versions": [
+      {
+        "lang": "ta",
+        "title": "கன்னியாகுமரியின் ஆறு தலைமுறை பாரம்பரியமான ‘தோவாளை மணிக்கமாலை’ கலை காசியில் மலர்கிறது -மலர் மாலைகள் மற்றும் அலங்காரப் பொருட்களுக்கு அதிகரித்து வரும் வரவேற்பு",
+        "time": "4:11 PM",
+        "url": "https://tamil.hindusthansamachar.in/Encyc/2026/12/2/TAMIL-KASHI-SANG-Thovalai-Manikkamalai-Gift-stall.php"
+      }
+    ]
+  },
+  {
     "key": "hindusthansamachar-2026-12-02-kts5-4",
     "date": "2026-12-02",
     "kind": "article",
@@ -13284,6 +13298,34 @@
     ]
   },
   {
+    "key": "hindustan-2026-12-03-kts5-4",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "Hindustan",
+    "versions": [
+      {
+        "lang": "hi",
+        "title": "Varanasi News: दक्षिण-उत्तर के कलाकारों की मनोहारी प्रस्तुति",
+        "time": "9:03 AM",
+        "url": "https://www.livehindustan.com/uttar-pradesh/varanasi/kashi-tamil-sangamam-5-0-padma-subrahmanyam-highlights-spiritual-and-cultural-heritage-201796240661419.html"
+      }
+    ]
+  },
+  {
+    "key": "hindustan-2026-12-03-kts5-5",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "Hindustan",
+    "versions": [
+      {
+        "lang": "hi",
+        "title": "Varanasi News: संगमम्: एक मिनट के भाषण में दिखाई क्षमता",
+        "time": "9:04 AM",
+        "url": "https://www.livehindustan.com/uttar-pradesh/varanasi/kashi-tamil-sangamam-5-0-over-300-students-join-children-s-literature-activities-in-varanasi-201796240798967.html"
+      }
+    ]
+  },
+  {
     "key": "hindustan-2026-12-03-kts5-2",
     "date": "2026-12-03",
     "kind": "article",
@@ -13427,6 +13469,32 @@
     ]
   },
   {
+    "key": "social-2026-12-03-196",
+    "date": "2026-12-03",
+    "kind": "social",
+    "source": "Kashi Tamil Sangamam",
+    "title": "The fifth day of the third batch, writers and media delegates: temples, the Ganga and the Ganga Aarti",
+    "quote": "The third batch of writers and media professionals visited temples, enjoyed a cruise on the Ganga and witnessed the Ganga Aarti, making their Kashi Tamil Sangamam 5.0 journey memorable.",
+    "quote_lang": "en",
+    "links": [
+      {
+        "site": "YouTube",
+        "account": "KashiTamilSangamam",
+        "date": "2026-12-03",
+        "kind": "video",
+        "url": "https://www.youtube.com/shorts/qYER0wf89lg"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "The fifth day of the third batch, writers and media delegates: temples, the Ganga and the Ganga Aarti",
+        "url": "https://www.youtube.com/shorts/qYER0wf89lg",
+        "time": "11:51 AM"
+      }
+    ]
+  },
+  {
     "key": "navbharatlive-2026-12-03-kts5",
     "date": "2026-12-03",
     "kind": "article",
@@ -13438,6 +13506,724 @@
         "title": "रामनगरी अयोध्या में गूंजे ढोल-नगाड़े, पुष्पवर्षा से हुआ काशी तमिल संगमम के शिक्षकों का स्वागत",
         "time": "12:02 PM",
         "url": "https://navbharatlive.com/uttar-pradesh/ayodhya/kashi-tamil-sangamam-tamil-nadu-teachers-ayodhya-welcome-ram-lalla-darshan-npp09"
+      }
+    ]
+  },
+  {
+    "key": "boldnews-2026-12-03-kts5",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "Bold News",
+    "versions": [
+      {
+        "lang": "en",
+        "byline": "Bold News Digital",
+        "title": "Over One Lakh UP Students to Learn Thirukkural Teachings Under Kashi Tamil Sangamam 5.0",
+        "time": "12:17 PM",
+        "url": "https://boldnewsonline.com/over-one-lakh-up-students-to-learn-thirukkural-teachings-under-kashi-tamil-sangamam-5-0/"
+      }
+    ]
+  },
+  {
+    "key": "social-2026-12-03-197",
+    "date": "2026-12-03",
+    "kind": "social",
+    "source": "Kashi Tamil Sangamam",
+    "title": "Highlights of the fifth day: visits, music, dance and fun",
+    "quote": "A day of visits, music, dances and loads of fun!",
+    "quote_lang": "en",
+    "links": [
+      {
+        "site": "YouTube",
+        "account": "KashiTamilSangamam",
+        "date": "2026-12-03",
+        "kind": "video",
+        "url": "https://www.youtube.com/shorts/fzgWD93my4c"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "Highlights of the fifth day: visits, music, dance and fun",
+        "url": "https://www.youtube.com/shorts/fzgWD93my4c",
+        "time": "12:33 PM"
+      }
+    ]
+  },
+  {
+    "key": "aajtak-2026-12-03-kts5",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "Aaj Tak",
+    "versions": [
+      {
+        "lang": "hi",
+        "byline": "मयंक शुक्ला",
+        "title": "214 शिक्षक, दक्षिण भारत से अयोध्या तक का सफर... रामलला के दर्शन किए, हनुमानगढ़ी भी पहुंचे",
+        "time": "12:52 PM",
+        "url": "https://www.aajtak.in/uttar-pradesh/story/ayodhya-kashi-tamil-sangamam-214-teachers-visit-ram-mandir-darshan-hanuman-garhi-lcla-strc-2713143-2026-12-03"
+      }
+    ]
+  },
+  {
+    "key": "goodnewstoday-2026-12-03-kts5",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "Good News Today",
+    "versions": [
+      {
+        "lang": "hi",
+        "byline": "मयंक शुक्ला",
+        "title": "अयोध्या पहुंचे दक्षिण भारत के 214 शिक्षक, रामलला के दर्शन कर हुए भावुक, राम मंदिर की भव्यता देख रह गए हैरान",
+        "time": "1:16 PM",
+        "url": "https://www.gnttv.com/religion/story/ayodhya-214-teachers-arrive-for-kashi-tamil-sangamam-yms-1483009-2026-12-03"
+      }
+    ]
+  },
+  {
+    "key": "tamilmurasu-2026-12-03-kts5",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "Tamil Murasu",
+    "versions": [
+      {
+        "lang": "ta",
+        "title": "தமிழ்மொழியைக் கற்பிக்க இந்தி: வாரணாசியில் புதிய முயற்சி",
+        "time": "2:03 PM",
+        "url": "https://www.tamilmurasu.com.sg/india/teaching-tamil-through-hindi-new-initiative-varanasi"
+      }
+    ]
+  },
+  {
+    "key": "social-2026-12-03-198",
+    "date": "2026-12-03",
+    "kind": "social",
+    "source": "Kashi Tamil Sangamam",
+    "title": "From Dharmapuri to Kashi: Dharani, 21, on her journey",
+    "quote": "For her, Kashi Tamil Sangamam is a way for her generation to carry Tamil Nadu's pride to Kashi and share Tamil with the world.",
+    "quote_lang": "en",
+    "links": [
+      {
+        "site": "YouTube",
+        "account": "KashiTamilSangamam",
+        "date": "2026-12-03",
+        "kind": "video",
+        "url": "https://www.youtube.com/shorts/mxadwg9md50"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "From Dharmapuri to Kashi: Dharani, 21, on her journey",
+        "url": "https://www.youtube.com/shorts/mxadwg9md50",
+        "time": "2:27 PM"
+      }
+    ]
+  },
+  {
+    "key": "hindusthansamachar-2026-12-03-kts5-2",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "Hindusthan Samachar",
+    "versions": [
+      {
+        "lang": "en",
+        "title": "Delegates experience Kashi's long-standing Tamil ties while visiting Hanuman Ghat, including residence of Subramania Bharati & Kanchi Math",
+        "time": "2:39 PM",
+        "url": "https://english.hindusthansamachar.in/Encyc/2026/12/3/Kashi-Tamil-Sangamam-5-Hanuman.php"
+      },
+      {
+        "lang": "hi",
+        "byline": "श्रीधर त्रिपाठी",
+        "title": "काशी तमिल संगमम् 05 : तमिल लेखकों ने हनुमान घाट पर किया गंगा स्नान, सुब्रमण्यम भारती के आवास जानी साहित्यिक विरासत",
+        "time": "2:23 PM",
+        "url": "https://www.hindusthansamachar.in/Encyc/2026/12/3/UP-VNS-KASHI-TAMIL-SANGMAM.php"
+      },
+      {
+        "lang": "sa",
+        "byline": "Dheeraj Maithani",
+        "title": "काशीतमिलसङ्गमः ०५ : तमिललेखकैः हनुमानघाटे कृतं गङ्गास्नानम्, सुब्रह्मण्यभारतेः निवासस्थानं गत्वा ज्ञाता साहित्यिकधरोहरः",
+        "time": "7:44 PM",
+        "url": "https://sanskrit.hindusthansamachar.in/Encyc/2026/12/3/UP-VNS-KASHI-TAMIL-SANGMAM.php"
+      },
+      {
+        "lang": "ta",
+        "byline": "Hindusthan Samachar / LOGESHWARI V",
+        "title": "காசியில் பாரதியின் இல்லத்தைப் பார்வையிட்ட தமிழக எழுத்தாளர்கள் குழு!",
+        "time": "4:16 PM",
+        "url": "https://tamil.hindusthansamachar.in/Encyc/2026/12/3/kashi-tamil-sangamam-writers-bharathi-home-visit.php"
+      }
+    ]
+  },
+  {
+    "key": "social-2026-12-03-199",
+    "date": "2026-12-03",
+    "kind": "social",
+    "source": "Ministry of Education",
+    "gov": true,
+    "title": "The Ministry of Education live: the cultural performances of the sixth day at Namo Ghat, Varanasi",
+    "links": [
+      {
+        "site": "YouTube",
+        "account": "Eduminofindia",
+        "date": "2026-12-03",
+        "kind": "video",
+        "url": "https://www.youtube.com/watch?v=e6gw24PUoBU"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "The Ministry of Education live: the cultural performances of the sixth day at Namo Ghat, Varanasi",
+        "url": "https://www.youtube.com/watch?v=e6gw24PUoBU",
+        "time": "3:34 PM"
+      }
+    ]
+  },
+  {
+    "key": "eteducation-2026-12-03-kts5",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "ET Education",
+    "versions": [
+      {
+        "lang": "en",
+        "byline": "Chitwan Sharma",
+        "title": "Over 1 lakh students to explore Tamil literature through Kashi Tamil Sangamam 5.0",
+        "time": "4:04 PM",
+        "url": "https://education.economictimes.indiatimes.com/news/industry/over-1-lakh-students-to-explore-tamil-literature-through-kashi-tamil-sangamam-5-0/136413124"
+      }
+    ]
+  },
+  {
+    "key": "social-2026-12-03-200",
+    "date": "2026-12-03",
+    "kind": "social",
+    "source": "Kashi Tamil Sangamam",
+    "title": "Thirukkural 243: who never enters the dark world of suffering, in two lines of Thiruvalluvar",
+    "quote": "Thiruvalluvar named them in just two lines, two thousand years ago.",
+    "quote_lang": "en",
+    "links": [
+      {
+        "site": "YouTube",
+        "account": "KashiTamilSangamam",
+        "date": "2026-12-03",
+        "kind": "video",
+        "url": "https://www.youtube.com/shorts/9raX9zio460"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "Thirukkural 243: who never enters the dark world of suffering, in two lines of Thiruvalluvar",
+        "url": "https://www.youtube.com/shorts/9raX9zio460",
+        "time": "4:08 PM"
+      }
+    ]
+  },
+  {
+    "key": "hindusthansamachar-2026-12-03-kts5-3",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "Hindusthan Samachar",
+    "versions": [
+      {
+        "lang": "en",
+        "title": "Kashi Tamil Sangamam 5.0: Anuradha Combines Toda Embroidery with Alu Kurumba Painting to Preserve and Promote Tribal Art",
+        "time": "4:41 PM",
+        "url": "https://english.hindusthansamachar.in/Encyc/2026/12/3/Kashi-Tamil-Sangamam-Anuradha.php"
+      },
+      {
+        "lang": "hi",
+        "byline": "श्रीधर त्रिपाठी",
+        "title": "वाराणसी : तिरुक्कुरल की सीख के साथ काशी में जनजातीय कला को मिल रहा नया मंच",
+        "time": "3:56 PM",
+        "url": "https://www.hindusthansamachar.in/Encyc/2026/12/3/UP-VNS-KASHI-TAMIL-SANGMAM-TODA-TRIBAL-ART.php"
+      },
+      {
+        "lang": "sa",
+        "byline": "Dheeraj Maithani",
+        "title": "वाराणसी : तिरुक्कुरलस्य शिक्षया सह काश्यां जनजातीयकलायै नूतनो मञ्चः प्राप्यते।",
+        "time": "8:16 PM",
+        "url": "https://sanskrit.hindusthansamachar.in/Encyc/2026/12/3/UP-VNS-KASHI-TAMIL-SANGMAM-TODA-TRIBAL-ART.php"
+      },
+      {
+        "lang": "ta",
+        "byline": "Hindusthan Samachar / Dr. Vara Prasada Rao PV",
+        "title": "வாரணாசி திருக்குறளின் போதனையுடன் காசியில் பழங்குடியினக் கலைகளுக்குக் கிடைக்கும் புதிய மேடை!",
+        "time": "4:28 PM",
+        "url": "https://tamil.hindusthansamachar.in/Encyc/2026/12/3/Kashi-tamil-sang-tribal-art-is.php"
+      }
+    ]
+  },
+  {
+    "key": "social-2026-12-03-201",
+    "date": "2026-12-03",
+    "kind": "social",
+    "source": "Kashi Tamil Sangamam",
+    "title": "Kashi Tamil Sangamam 5.0: celebrating the cultural bond of Kashi and Tamil Nadu",
+    "quote": "With ‘Thirukkural Payilvom’ as its theme, this edition celebrates the timeless wisdom of Thirukkural and the enduring connections that bring the two regions closer through language, literature, heritage and shared traditions.",
+    "quote_lang": "en",
+    "links": [
+      {
+        "site": "YouTube",
+        "account": "KashiTamilSangamam",
+        "date": "2026-12-03",
+        "kind": "video",
+        "url": "https://www.youtube.com/watch?v=ln0TdTQPnrw"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "Kashi Tamil Sangamam 5.0: celebrating the cultural bond of Kashi and Tamil Nadu",
+        "url": "https://www.youtube.com/watch?v=ln0TdTQPnrw",
+        "time": "4:51 PM"
+      }
+    ]
+  },
+  {
+    "key": "dainikbhaskar-2026-12-03-kts5",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "Dainik Bhaskar",
+    "versions": [
+      {
+        "lang": "hi",
+        "title": "प्रयागराज पहुंचे 200 सदस्यीय दल का स्वागत: काशी तमिल संगमम के तहत आए तमिलनाडु के अतिथियों ने संगम दर्शन किया",
+        "time": "5:51 PM",
+        "url": "https://www.bhaskar.com/local/uttar-pradesh/prayagraj/kala/news/kashi-tamil-sangamam-guests-visit-prayagraj-sangam-darshan-photos-139875569.html"
+      }
+    ]
+  },
+  {
+    "key": "pib-2026-12-03-kts5-day6-namo-ghat",
+    "date": "2026-12-03",
+    "kind": "press",
+    "source": "Press Information Bureau",
+    "versions": [
+      {
+        "lang": "en",
+        "office": "PIB Delhi",
+        "ministry": "Ministry of Education",
+        "title": "Day 6 of Kashi Tamil Sangamam 5.0 – Over 350 students participate in creative activities at Namo Ghat",
+        "subtitle": "Storytelling, book cover design and creative writing activities engage young learners",
+        "time": "6:43 PM",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345307"
+      },
+      {
+        "lang": "as",
+        "office": "PIB Guwahati",
+        "ministry": "মানৱ সম্পদ উন্নয়ণ মন্ত্ৰালয়",
+        "title": "কাশী তামিল সংগমম ৫.০-ৰ ষষ্ঠ দিন – নমো ঘাটত ৩৫০-ৰো অধিক শিক্ষাৰ্থীৰ সৃজনশীল কাৰ্যকলাপত অংশগ্ৰহণ",
+        "subtitle": "সাধু কোৱা, কিতাপৰ বেটুপাত ডিজাইন আৰু সৃজনশীল লেখাই আকৰ্ষিত কৰিলে কণমানি শিক্ষাৰ্থীসকলক",
+        "time": "6:43 PM",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345411"
+      },
+      {
+        "lang": "gu",
+        "office": "PIB Ahmedabad",
+        "ministry": "માનવ સંસાધન વિકાસ મંત્રાલય",
+        "title": "કાશી તમિલ સંગમમ 5.0નો 6ઠ્ઠો દિવસ – નમો ઘાટ ખાતે 350થી વધુ વિદ્યાર્થીઓએ સર્જનાત્મક પ્રવૃત્તિઓમાં ભાગ લીધો",
+        "subtitle": "વાર્તાકથન, બુક કવર ડિઝાઇન અને સર્જનાત્મક લેખન પ્રવૃત્તિઓએ યુવા શીખનારાઓને જોડ્યા",
+        "time": "6:43 PM",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345325"
+      },
+      {
+        "lang": "hi",
+        "office": "PIB Delhi",
+        "ministry": "शिक्षा मंत्रालय",
+        "title": "काशी तमिल संगमम् 5.0 का छठा दिन – नमो घाट पर रचनात्मक गतिविधियों में 350 से अधिक विद्यार्थियों ने लिया भाग",
+        "subtitle": "कहानी सुनाना, पुस्तक आवरण डिजाइन और रचनात्मक लेखन गतिविधियों ने युवा विद्यार्थियों को किया उत्साहित",
+        "time": "6:43 PM",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345338"
+      },
+      {
+        "lang": "kn",
+        "office": "PIB Bengaluru",
+        "ministry": "ಶಿಕ್ಷಣ ಸಚಿವಾಲಯ",
+        "title": "ಕಾಶಿ ತಮಿಳು ಸಂಗಮಂ 5.0 ರ 6ನೇ ದಿನ – ನಮೋ ಘಾಟ್‌ನಲ್ಲಿ ಸೃಜನಶೀಲ ಚಟುವಟಿಕೆಗಳಲ್ಲಿ ಭಾಗವಹಿಸಿದ 350 ಕ್ಕೂ ಹೆಚ್ಚು ವಿದ್ಯಾರ್ಥಿಗಳು",
+        "subtitle": "ಯುವ ಕಲಿಯುವವರನ್ನು ಆಕರ್ಷಿಸಿದ ಕಥೆ ಹೇಳುವಿಕೆ, ಪುಸ್ತಕದ ಮುಖಪುಟ ವಿನ್ಯಾಸ ಮತ್ತು ಸೃಜನಶೀಲ ಬರವಣಿಗೆ ಚಟುವಟಿಕೆಗಳು",
+        "time": "6:43 PM",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345403"
+      },
+      {
+        "lang": "ne",
+        "office": "PIB Gangtok",
+        "ministry": "शिक्षा मन्त्रालय",
+        "title": "काशी तमिल सङ्गमम ५.० को छैटौँ दिन – नमो घाटमा ३५० भन्दा बढी विद्यार्थीले रचनात्मक गतिविधिहरूमा भाग लिए",
+        "subtitle": "कथा-कथन, पुस्तक आवरण डिजाइन र रचनात्मक लेखन गतिविधिहरूले युवा सिकारुहरूलाई संलग्न गराउँछन्",
+        "time": "6:43 PM",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345504"
+      },
+      {
+        "lang": "ta",
+        "office": "PIB Chennai",
+        "ministry": "மனித வள மேம்பாட்டு அமைச்சகம்",
+        "title": "காசி தமிழ் சங்கமம்: 6-ம் நாளில் பல்வேறு போட்டிகளில் 350-க்கும் மேற்பட்ட மாணவர்கள் பங்கேற்பு",
+        "subtitle": "",
+        "time": "6:43 PM",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345349"
+      },
+      {
+        "lang": "te",
+        "office": "PIB Hyderabad",
+        "ministry": "మానవ వనరుల అభివృద్ధి మంత్రిత్వ శాఖ",
+        "title": "కాశీ తమిళ సంగమం 5.0 - ఆరో రోజు నమో ఘాట్‌ వద్ద సృజనాత్మక కార్యక్రమాల్లో పాల్గొన్న 350 మందికి పైగా విద్యార్థులు",
+        "subtitle": "కథాకథనం, పుస్తక ముఖచిత్రాల రూపకల్పన, సృజనాత్మక రచనా కార్యక్రమాలలో ఉత్సాహంగా పాల్గొన్న విద్యార్థులు",
+        "time": "6:43 PM",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345396"
+      },
+      {
+        "lang": "ur",
+        "office": "PIB Delhi",
+        "ministry": "وزارتِ تعلیم",
+        "title": "کاشی تمل سنگمم 5.0 کا چھٹا دن — نمو گھاٹ پر 350 سے زائد طلبا کی تخلیقی سرگرمیوں میں شرکت",
+        "subtitle": "نوجوان طلبا کہانی سنانے، کتابوں کے سرورق ڈیزائن کرنے اور تخلیقی تحریر جیسی سرگرمیوں میں مشغول رہے",
+        "time": "6:43 PM",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345348"
+      }
+    ]
+  },
+  {
+    "key": "ayodhyasamachar-2026-12-03-kts5",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "Ayodhya Samachar",
+    "versions": [
+      {
+        "lang": "hi",
+        "title": "काशी तमिल संगमम उत्तर और दक्षिण की सांस्कृतिक विरासत को जोड़ने का सशक्त माध्यम : कुलपति",
+        "time": "6:49 PM",
+        "url": "https://ayodhyasamachar.com/kashi-tamil-sangamam-is-a-powerful-medium-for-connecting-the-cultural-heritage-of-the-north-and-the-south-vice-chancellor/"
+      }
+    ]
+  },
+  {
+    "key": "news18hindi-2026-12-03-kts5",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "News18 Hindi",
+    "versions": [
+      {
+        "lang": "hi",
+        "byline": "Abhishek Jaiswal",
+        "title": "Varanasi: तमिलनाडु के 150 साल पुराने वुडेन आर्ट की काशी में धूम, PM मोदी भी खूबसूरती के हैं फैन, देखिए मार्केट की रौनक",
+        "time": "7:09 PM",
+        "url": "https://hindi.news18.com/news/uttar-pradesh/varanasi-tamil-nadu-150-year-old-wooden-art-gains-prominence-in-kashi-pm-modi-admirer-its-beauty-local18-11030784.html"
+      }
+    ]
+  },
+  {
+    "key": "social-2026-12-03-202",
+    "date": "2026-12-03",
+    "kind": "social",
+    "source": "CICT",
+    "title": "CICT: Prof. Bihari Lal Sharma, Vice-Chancellor of Sampurnanand Sanskrit Vishwavidyalaya, visits its stall",
+    "quote": "Prof. Bihari Lal Sharma, Vice-Chancellor of Sampurnanand Sanskrit Vishwavidyalaya, Varanasi, Uttar Pradesh, visited the Central Institute of Classical Tamil (CICT) stall at Namo Ghat, Varanasi, on 3rd December 2026, as part of Kashi Tamil Sangamam 5.0.",
+    "quote_lang": "en",
+    "links": [
+      {
+        "site": "Telegram",
+        "account": "Classicaltamil",
+        "date": "2026-12-03",
+        "kind": "post",
+        "url": "https://t.me/Classicaltamil/2032"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "CICT: Prof. Bihari Lal Sharma, Vice-Chancellor of Sampurnanand Sanskrit Vishwavidyalaya, visits its stall",
+        "url": "https://t.me/Classicaltamil/2032",
+        "time": "7:11 PM"
+      }
+    ]
+  },
+  {
+    "key": "dainikbhaskar-2026-12-03-kts5-2",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "Dainik Bhaskar",
+    "versions": [
+      {
+        "lang": "hi",
+        "title": "नमो घाट पर काशी-तमिलनाडु की कला-संस्कृति का संगम: भरतनाट्यम से ओडिसी तक 6 प्रस्तुतियों ने बांधा समां",
+        "time": "8:03 PM",
+        "url": "https://www.bhaskar.com/local/uttar-pradesh/varanasi/news/kashi-tamil-sangamam-namo-ghat-cultural-dance-performance-varanasi-139876857.html"
+      }
+    ]
+  },
+  {
+    "key": "theimpressivetimes-2026-12-03-kts5",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "The Impressive Times",
+    "versions": [
+      {
+        "lang": "en",
+        "title": "Kashi Tamil Sangamam 5.0: Over 350 Students Participate in Creative Activities at Namo Ghat",
+        "time": "8:06 PM",
+        "url": "https://impressivetimes.com/latest/kashi-tamil-sangamam-5-day-6-350-students-creative-activities/"
+      }
+    ]
+  },
+  {
+    "key": "pib-2026-12-03-kts5-day6-media-batch",
+    "date": "2026-12-03",
+    "kind": "press",
+    "source": "Press Information Bureau",
+    "versions": [
+      {
+        "lang": "en",
+        "office": "PIB Delhi",
+        "ministry": "Ministry of Education",
+        "title": "Day 6 of Kashi Tamil Sangamam 5.0: Third batch of delegates, comprising Writers and Media Professionals from Tamil Nadu, visits historic and cultural sites in Varanasi and attends academic session at BHU",
+        "subtitle": "Batch 2 delegates, comprising teachers from Tamil Nadu, visit Ayodhya",
+        "time": "8:17 PM",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345356"
+      },
+      {
+        "lang": "as",
+        "office": "PIB Guwahati",
+        "ministry": "মানৱ সম্পদ উন্নয়ণ মন্ত্ৰালয়",
+        "title": "কাশী তামিল সংগমম ৫.০-ৰ ষষ্ঠ দিন: তামিলনাডুৰ সাহিত্যিক আৰু সংবাদ মাধ্যমৰ পেছাদাৰীসকলক লৈ গঠিত তৃতীয়টো প্ৰতিনিধি দলৰ বাৰাণসীৰ ঐতিহাসিক তথা সাংস্কৃতিক স্থান ভ্ৰমণ আৰু বিএইচইউত শৈক্ষিক অধিৱেশনত অংশগ্ৰহণ",
+        "subtitle": "তামিলনাডুৰ শিক্ষকসকলক লৈ গঠিত দ্বিতীয়টো প্ৰতিনিধি দলৰ অযোধ্যা ভ্ৰমণ",
+        "time": "8:17 PM",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345404"
+      },
+      {
+        "lang": "hi",
+        "office": "PIB Delhi",
+        "ministry": "शिक्षा मंत्रालय",
+        "title": "काशी तमिल संगमम 5.0 का छठा दिन: तमिलनाडु से आए लेखकों और मीडिया पेशेवरों के तीसरे समूह ने वाराणसी के ऐतिहासिक एवं सांस्कृतिक स्थलों का भ्रमण किया और बीएचयू में शैक्षणिक सत्र में भाग लिया",
+        "subtitle": "तमिलनाडु से आए शिक्षकों के दूसरे बैच ने अयोध्या का दौरा किया",
+        "time": "8:17 PM",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345381"
+      },
+      {
+        "lang": "kn",
+        "office": "PIB Bengaluru",
+        "ministry": "ಶಿಕ್ಷಣ ಸಚಿವಾಲಯ",
+        "title": "ಕಾಶಿ ತಮಿಳು ಸಂಗಮಂ 5.0 ರ 6ನೇ ದಿನ: ತಮಿಳುನಾಡಿನ ಬರಹಗಾರರು ಮತ್ತು ಮಾಧ್ಯಮ ವೃತ್ತಿಪರರನ್ನು ಒಳಗೊಂಡ ಮೂರನೇ ತಂಡದ ಪ್ರತಿನಿಧಿಗಳಿಂದ ವಾರಾಣಸಿಯ ಐತಿಹಾಸಿಕ ಮತ್ತು ಸಾಂಸ್ಕೃತಿಕ ತಾಣಗಳಿಗೆ ಭೇಟಿ ಹಾಗೂ ಬಿಎಚ್‌ಯುನಲ್ಲಿ ಶೈಕ್ಷಣಿಕ ಗೋಷ್ಠಿಯಲ್ಲಿ ಭಾಗಿ",
+        "subtitle": "ತಮಿಳುನಾಡಿನ ಶಿಕ್ಷಕರನ್ನು ಒಳಗೊಂಡ 2ನೇ ತಂಡದ ಪ್ರತಿನಿಧಿಗಳಿಂದ ಅಯೋಧ್ಯೆಗೆ ಭೇಟಿ",
+        "time": "8:17 PM",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345385"
+      },
+      {
+        "lang": "ne",
+        "office": "PIB Gangtok",
+        "ministry": "शिक्षा मन्त्रालय",
+        "title": "काशी तमिल सङ्गमम ५.० को छैटौँ दिन: तमिलनाडुका लेखक र मिडिया पेशेवरहरू सम्मिलित प्रतिनिधिहरूको तेस्रो समूहले वाराणसीका ऐतिहासिक र सांस्कृतिक स्थलहरूको भ्रमण गर्‍यो र बीएचयूमा शैक्षिक सत्रमा भाग लियो।",
+        "subtitle": "तमिलनाडुका शिक्षकहरू सम्मिलित ब्याच २ प्रतिनिधिहरूले अयोध्याको भ्रमण गरे",
+        "time": "8:17 PM",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345512"
+      },
+      {
+        "lang": "ta",
+        "office": "PIB Chennai",
+        "ministry": "மனித வள மேம்பாட்டு அமைச்சகம்",
+        "title": "காசி தமிழ்ச் சங்கமத்தின் 6-ம் நாள்: வாரணாசியில் வரலாற்று முக்கியத்துவம் வாய்ந்த இடங்களுக்குச் சென்ற எழுத்தாளர்கள், ஊடகவியலாளர்கள்",
+        "subtitle": "",
+        "time": "8:17 PM",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345387"
+      },
+      {
+        "lang": "te",
+        "office": "PIB Hyderabad",
+        "ministry": "మానవ వనరుల అభివృద్ధి మంత్రిత్వ శాఖ",
+        "title": "‘కాశీ తమిళ్ సంగమం-5.0’లో ఆరో రోజు : వారణాసిలో చారిత్రక, సాంస్కృతిక ప్రదేశాలను చూసి,",
+        "subtitle": "బీహెచ్‌యూలో విద్యా సమ్మేళనంలో పాలుపంచుకున్న తమిళనాడు ప్రతినిధుల మూడో బృందం..",
+        "time": "8:17 PM",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345581"
+      },
+      {
+        "lang": "ur",
+        "office": "PIB Delhi",
+        "ministry": "وزارتِ تعلیم",
+        "title": "کاشی تمل سنگمم 5.0 کا چھٹا دن: تمل ناڈو سے تعلق رکھنے والے مصنفین اور میڈیا پیشہ ور افراد پر مشتمل وفد کے تیسرے گروپ نے وارانسی میں تاریخی اور ثقافتی مقامات کا دورہ کیا اور بنارس ہندو یونیورسٹی میں منعقدہ ایک علمی نشست میں شرکت کی۔",
+        "subtitle": "دوسرے گروپ کے ارکان، جن میں تمل ناڈو کے اساتذہ شامل تھے، نے ایودھیا کا دورہ کیا۔",
+        "time": "8:17 PM",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345377"
+      }
+    ]
+  },
+  {
+    "key": "social-2026-12-03-203",
+    "date": "2026-12-03",
+    "kind": "social",
+    "source": "Kashi Tamil Sangamam",
+    "title": "From Kanyakumari to Kashi: Vanithashri and the Manikka Maalai",
+    "quote": "Vanithashri from Kanyakumari district brought the Manikka Maalai to Kashi Tamil Sangamam 5.0.",
+    "quote_lang": "en",
+    "links": [
+      {
+        "site": "YouTube",
+        "account": "KashiTamilSangamam",
+        "date": "2026-12-03",
+        "kind": "video",
+        "url": "https://www.youtube.com/shorts/bO3OZsjzw18"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "From Kanyakumari to Kashi: Vanithashri and the Manikka Maalai",
+        "url": "https://www.youtube.com/shorts/bO3OZsjzw18",
+        "time": "8:20 PM"
+      }
+    ]
+  },
+  {
+    "key": "loksatta-2026-12-03-kts5",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "Loksatta",
+    "versions": [
+      {
+        "lang": "mr",
+        "byline": "लोकसत्ता टीम",
+        "title": "मुंबई विद्यापीठाच्या विद्यार्थ्यांना तामिळ साहित्याच्या अभ्यासाची संधी; ‘काशी तमिळ संगमम्’साठी ५९ महाविद्यालयांची निवड",
+        "time": "8:24 PM",
+        "url": "https://www.loksatta.com/mumbai/mumbai-university-kashi-tamil-sangamam-59-colleges-selected-ssb-93-6293769/"
+      }
+    ]
+  },
+  {
+    "key": "etvbharat-2026-12-03-kts5",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "ETV Bharat",
+    "versions": [
+      {
+        "lang": "en",
+        "byline": "Gopal Mishra",
+        "title": "Residents And Visitors To Varanasi Get A Glimpse Of Tamil Nadu's Thovalai Manikka Malai Craft",
+        "time": "8:40 PM",
+        "url": "https://www.etvbharat.com/en/offbeat/varanasi-gets-to-see-unique-craft-of-tamil-nadu-enn26120306927"
+      }
+    ]
+  },
+  {
+    "key": "social-2026-12-03-204",
+    "date": "2026-12-03",
+    "kind": "social",
+    "source": "Ministry of Education",
+    "gov": true,
+    "title": "The Ministry of Education: over 350 students at Namo Ghat on the sixth day, with stories and creative writing",
+    "quote": "Over 350 students came together at Namo Ghat on Day 6 of Kashi Tamil Sangamam 5.0 for an engaging day of storytelling inspired by Thirukkural, book cover design and creative writing.",
+    "quote_lang": "en",
+    "links": [
+      {
+        "site": "YouTube",
+        "account": "Eduminofindia",
+        "date": "2026-12-03",
+        "kind": "video",
+        "url": "https://www.youtube.com/watch?v=zNsx9Zf-MnA"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "The Ministry of Education: over 350 students at Namo Ghat on the sixth day, with stories and creative writing",
+        "url": "https://www.youtube.com/watch?v=zNsx9Zf-MnA",
+        "time": "8:44 PM"
+      }
+    ]
+  },
+  {
+    "key": "social-2026-12-03-205",
+    "date": "2026-12-03",
+    "kind": "social",
+    "source": "Kashi Tamil Sangamam",
+    "title": "More than 350 students explore stories, art and writing at Namo Ghat",
+    "quote": "Over 350 students came together at Namo Ghat on Day 6 of Kashi Tamil Sangamam 5.0 for an engaging day of storytelling inspired by Thirukkural, book cover design and creative writing.",
+    "quote_lang": "en",
+    "links": [
+      {
+        "site": "YouTube",
+        "account": "KashiTamilSangamam",
+        "date": "2026-12-03",
+        "kind": "video",
+        "url": "https://www.youtube.com/watch?v=PP-t8peloto"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "More than 350 students explore stories, art and writing at Namo Ghat",
+        "url": "https://www.youtube.com/watch?v=PP-t8peloto",
+        "time": "8:49 PM"
+      }
+    ]
+  },
+  {
+    "key": "dainikjagran-2026-12-03-kts5",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "Dainik Jagran",
+    "versions": [
+      {
+        "lang": "hi",
+        "byline": "Saurabh Agrawal",
+        "title": "काशी तमिल संगमम् 5.0: छठे दिन लोक कलाओं की छटा बिखरी, दिखी 'एक भारत, श्रेष्ठ भारत' की झलक",
+        "time": "9:14 PM",
+        "url": "https://www.jagran.com/uttar-pradesh/varanasi-city-kashi-tamil-sangamam-50-cultural-unity-in-varanasi-40457054.html"
+      }
+    ]
+  },
+  {
+    "key": "hosadigantha-2026-12-03-kts5",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "Hosa Digantha",
+    "versions": [
+      {
+        "lang": "kn",
+        "title": "ಕಾಶಿ ತಮಿಳು ಸಂಗಮಂ 5.0: ವಾರಾಣಸಿಯ ಹನುಮಾನ್ ಘಾಟ್, ಸುಬ್ರಮಣ್ಯ ಭಾರತಿ ನಿವಾಸಕ್ಕೆ ತಮಿಳು ಬರಹಗಾರರ ಭೇಟಿ",
+        "time": "10:42 PM",
+        "url": "https://hosadigantha.com/kashi-tamil-sangam-5-0-tamil-writers-visit-hanuman-ghat-subramanya-bharathis-residence-in-varanasi/"
+      }
+    ]
+  },
+  {
+    "key": "dinamalar-2026-12-03-kts5",
+    "date": "2026-12-03",
+    "kind": "article",
+    "source": "Dinamalar",
+    "versions": [
+      {
+        "lang": "en",
+        "title": "Over 350 students take part in creative activities on Day 6 of Kashi Tamil Sangamam",
+        "time": "10:45 PM",
+        "url": "https://www.dinamalar.com/news/kalvimalar-news-en/over-350-students-take-part-in-creative-activities-on-day-6-of-kashi-tamil-sangamam/62597"
+      }
+    ]
+  },
+  {
+    "key": "social-2026-12-03-206",
+    "date": "2026-12-03",
+    "kind": "social",
+    "source": "Ministry of Education",
+    "gov": true,
+    "title": "The Ministry of Education: the second batch, teachers from Tamil Nadu, explores Kashi",
+    "quote": "Batch 2 of Teachers delegates from Tamil Nadu, visiting under Kashi Tamil Sangamam 5.0, explored the city's rich heritage, cultural traditions and iconic landmarks, taking back experiences and memories from their visit.",
+    "quote_lang": "en",
+    "links": [
+      {
+        "site": "YouTube",
+        "account": "Eduminofindia",
+        "date": "2026-12-03",
+        "kind": "video",
+        "url": "https://www.youtube.com/shorts/R1Z60c8VMGQ"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "The Ministry of Education: the second batch, teachers from Tamil Nadu, explores Kashi",
+        "url": "https://www.youtube.com/shorts/R1Z60c8VMGQ",
+        "time": "10:45 PM"
       }
     ]
   },
@@ -13464,6 +14250,376 @@
         "lang": "en",
         "title": "Around 300 students show their creative and litirary works at Namo Ghat",
         "url": "https://jharkhandstatenews.com/article/top-stories/12413/around-300-students-show-their-creative-and-litirary-works-at-namo-ghat/"
+      }
+    ]
+  },
+  {
+    "key": "amarujala-2026-12-04-kts5",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "Amar Ujala",
+    "versions": [
+      {
+        "lang": "hi",
+        "title": "Ayodhya News: रामनगरी और तमिल संस्कृति के रिश्तों को खंगालेंगे शिक्षक और शोधार्थी",
+        "time": "12:25 AM",
+        "url": "https://www.amarujala.com/uttar-pradesh/ayodhya/teachers-and-researchers-will-explore-the-ties-between-the-city-of-ram-ayodhya-news-c-97-1-ayo1034-164519-2026-12-04"
+      }
+    ]
+  },
+  {
+    "key": "hindustan-2026-12-04-kts5",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "Hindustan",
+    "versions": [
+      {
+        "lang": "hi",
+        "title": "काशी तमिल संगमम्: तमिलनाडु से चौथा दल काशी पहुंचा",
+        "time": "1:16 AM",
+        "url": "https://www.livehindustan.com/national/story-fourth-kashi-tamil-sangamam-group-arrives-in-varanasi-by-special-train-201796327185245.html"
+      }
+    ]
+  },
+  {
+    "key": "amarujala-2026-12-04-kts5-2",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "Amar Ujala",
+    "versions": [
+      {
+        "lang": "hi",
+        "title": "पुरानी यादों के अलावा आज की दुनिया में हम तैयार कर रहे नई संस्कृति : प्रो. अजित",
+        "time": "1:45 AM",
+        "url": "https://www.amarujala.com/uttar-pradesh/varanasi/beyond-memories-of-the-past-we-are-shaping-a-new-culture-in-todays-world-varanasi-news-c-20-vns1056-1637270-2026-12-04"
+      }
+    ]
+  },
+  {
+    "key": "hindustan-2026-12-04-kts5-2",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "Hindustan",
+    "versions": [
+      {
+        "lang": "hi",
+        "title": "नीलगिरि की पहाड़ियों से काशी पहुंची टोडा कढ़ाई",
+        "time": "2:00 AM",
+        "url": "https://www.livehindustan.com/national/story-toda-embroidery-and-alu-kurumba-art-showcase-tribal-heritage-at-kashi-tamil-sangamam-201796329826572.html"
+      }
+    ]
+  },
+  {
+    "key": "thetimesofindia-2026-12-04-kts5",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "The Times of India",
+    "versions": [
+      {
+        "lang": "en",
+        "byline": "Binay Singh",
+        "title": "KTS: Padma Subrahmanyam’s dance presentation highlights India’s shared cultural heritage",
+        "time": "3:47 AM",
+        "url": "https://timesofindia.indiatimes.com/city/varanasi/kts-padma-subrahmanyams-dance-presentation-highlights-indias-shared-cultural-heritage/articleshow/136432625.cms"
+      }
+    ]
+  },
+  {
+    "key": "thepioneer-2026-12-04-kts5",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "The Pioneer",
+    "versions": [
+      {
+        "lang": "en",
+        "byline": "Pioneer News Service",
+        "title": "Kashi Tamil Sangamam begins: Bridging North-South bonds",
+        "time": "4:20 AM",
+        "url": "https://dailypioneer.com/india/kashi-tamil-sangamam-begins-bridging-north-south-bonds"
+      }
+    ]
+  },
+  {
+    "key": "hindustan-2026-12-04-kts5-3",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "Hindustan",
+    "versions": [
+      {
+        "lang": "hi",
+        "title": "Varanasi News: सांस्कृतिक उल्लास से सराबोर हुआ नमो घाट",
+        "time": "9:03 AM",
+        "url": "https://www.livehindustan.com/uttar-pradesh/varanasi/kashitamil-sangamam-5-0-celebrates-cultural-heritage-with-dance-and-music-in-varanasi-201796328655337.html"
+      }
+    ]
+  },
+  {
+    "key": "hindustan-2026-12-04-kts5-4",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "Hindustan",
+    "versions": [
+      {
+        "lang": "hi",
+        "title": "Varanasi News: बांग्ला कलाकारों ने उत्तर-दक्षिण का दिल जीता",
+        "time": "9:05 AM",
+        "url": "https://www.livehindustan.com/uttar-pradesh/varanasi/kashi-sangamam-west-bengal-artists-enchant-audiences-with-odissi-at-namo-ghat-201796328810052.html"
+      }
+    ]
+  },
+  {
+    "key": "hindustan-2026-12-04-kts5-5",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "Hindustan",
+    "versions": [
+      {
+        "lang": "hi",
+        "title": "तमिल लेखक गंगा स्नान के बाद महाकवि के घर पहुंचे",
+        "time": "9:05 AM",
+        "url": "https://www.livehindustan.com/national/kashi-tamil-sangamam-5-0-tamil-writers-visit-ganga-ghats-temples-and-subramania-bharati-s-home-201796328926135.html"
+      }
+    ]
+  },
+  {
+    "key": "hindustan-2026-12-04-kts5-6",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "Hindustan",
+    "versions": [
+      {
+        "lang": "hi",
+        "byline": "Abhishek Tripathi",
+        "title": "Varanasi News: संगमम्: साहित्य और संस्कृति के साथ उत्तर-दक्षिण में डीएनए भी एक",
+        "time": "9:13 AM",
+        "url": "https://www.livehindustan.com/uttar-pradesh/varanasi/kashi-tamil-sangamam-5-0-bhu-dna-scientist-rejects-aryan-dravidian-theory-201796329946653.html"
+      }
+    ]
+  },
+  {
+    "key": "hindustan-2026-12-04-kts5-7",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "Hindustan",
+    "versions": [
+      {
+        "lang": "hi",
+        "byline": "Arvind Mishra",
+        "title": "Varanasi News: संगमम्: नमो घाट पर हुआ बाल प्रतिभाओं का प्रदर्शन",
+        "time": "9:15 AM",
+        "url": "https://www.livehindustan.com/uttar-pradesh/varanasi/kashi-tamil-sangamam-350-students-join-storytelling-and-creative-writing-activities-201796330126730.html"
+      }
+    ]
+  },
+  {
+    "key": "akashvaninews-2026-12-04-kts5",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "Akashvani News",
+    "versions": [
+      {
+        "lang": "en",
+        "title": "Sixth day of Kashi Tamil Sangamam 5.0 witnesses literary, academic and cultural events",
+        "time": "9:48 AM",
+        "url": "https://newsonair.gov.in/sixth-day-of-kashi-tamil-sangamam-5-0-witnesses-literary-academic-and-cultural-events/"
+      }
+    ]
+  },
+  {
+    "key": "social-2026-12-04-207",
+    "date": "2026-12-04",
+    "kind": "social",
+    "source": "CICT",
+    "title": "CICT: a QR code at its stall for the PM e-Vidya CICT Tamil channel, with gifts for those who subscribe",
+    "quote": "At the ongoing Kashi Tamil Sangamam 5.0 in Varanasi, the Central Institute of Classical Tamil (CICT) has displayed a QR code at its stall to promote the PM e-Vidya CICT Tamil Channel.",
+    "quote_lang": "en",
+    "links": [
+      {
+        "site": "Telegram",
+        "account": "Classicaltamil",
+        "date": "2026-12-04",
+        "kind": "post",
+        "url": "https://t.me/Classicaltamil/2035"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "CICT: a QR code at its stall for the PM e-Vidya CICT Tamil channel, with gifts for those who subscribe",
+        "url": "https://t.me/Classicaltamil/2035",
+        "time": "10:55 AM"
+      }
+    ]
+  },
+  {
+    "key": "webdunia-2026-12-04-kts5",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "Webdunia",
+    "versions": [
+      {
+        "lang": "hi",
+        "byline": "संदीप श्रीवास्तव",
+        "title": "दक्षिण से अयोध्या तक आस्था का संगम, 214 शिक्षकों ने किए रामलला के दर्शन, हनुमानगढ़ी में भी नवाया शीश",
+        "time": "11:00 AM",
+        "url": "https://hindi.webdunia.com/uttar-pradesh/south-to-ayodhya-faith-confluence-214-teachers-ramlala-darshan-hanumangarhi-126120300071_1.html"
+      }
+    ]
+  },
+  {
+    "key": "dainikbhaskar-2026-12-04-kts5",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "Dainik Bhaskar",
+    "versions": [
+      {
+        "lang": "hi",
+        "title": "बेजान लकड़ी में जान फूंक रहे तमिलनाडु के कलाकार: काशीवासियों को भाए देसी खिलौने,150 साल पुरानी वुडेन आर्ट",
+        "time": "11:30 AM",
+        "url": "https://www.bhaskar.com/local/uttar-pradesh/varanasi/news/kashi-tamil-sangamam-varanasi-wooden-art-traditional-toys-pm-modi-139882190.html"
+      }
+    ]
+  },
+  {
+    "key": "daijiworld-2026-12-04-kts5",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "Daijiworld",
+    "versions": [
+      {
+        "lang": "en",
+        "byline": "V Rajesh Mohan Rao",
+        "title": "Tirukkural: A Great Indian Literary Treasure That Should Reach Every Language and Every Home",
+        "time": "11:52 AM",
+        "url": "https://www.daijiworld.com/chan/exclusiveDisplay?articlesID=7126"
+      }
+    ]
+  },
+  {
+    "key": "social-2026-12-04-208",
+    "date": "2026-12-04",
+    "kind": "social",
+    "source": "Ministry of Education",
+    "gov": true,
+    "title": "The Ministry of Education: highlights of the multimedia exhibition of the Central Bureau of Communication",
+    "quote": "Catch the highlights of the Multimedia Exhibition by the Central Bureau of Communication (CBC) at Namo Ghat, Varanasi, as part of Kashi Tamil Sangamam 5.0!",
+    "quote_lang": "en",
+    "links": [
+      {
+        "site": "YouTube",
+        "account": "Eduminofindia",
+        "date": "2026-12-04",
+        "kind": "video",
+        "url": "https://www.youtube.com/watch?v=G605BUZRtUk"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "The Ministry of Education: highlights of the multimedia exhibition of the Central Bureau of Communication",
+        "url": "https://www.youtube.com/watch?v=G605BUZRtUk",
+        "time": "12:18 PM"
+      }
+    ]
+  },
+  {
+    "key": "akashvaninews-2026-12-04-kts5-2",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "Akashvani News",
+    "versions": [
+      {
+        "lang": "hi",
+        "title": "काशी तमिल संगमम 5.0 के छठे दिन हुआ साहित्यिक, शैक्षणिक और सांस्कृतिक कार्यक्रमों का आयोजन",
+        "time": "1:11 PM",
+        "url": "https://newsonair.gov.in/hi/literary-educational-and-cultural-programmes-organised-on-the-sixth-day-of-kashi-tamil-sangamam-5-0/"
+      }
+    ]
+  },
+  {
+    "key": "social-2026-12-04-209",
+    "date": "2026-12-04",
+    "kind": "social",
+    "source": "Ministry of Education",
+    "gov": true,
+    "title": "The Ministry of Education: highlights of the sixth day of Kashi Tamil Sangamam 5.0",
+    "quote": "From spiritual journeys and museum visits to academic discussions, children’s activities and cultural performances, Day 6 (December 3) of Kashi Tamil Sangamam 5.0 brought together diverse experiences of learning and cultural exchange.",
+    "quote_lang": "en",
+    "links": [
+      {
+        "site": "YouTube",
+        "account": "Eduminofindia",
+        "date": "2026-12-04",
+        "kind": "video",
+        "url": "https://www.youtube.com/shorts/7_EwaZ_voTM"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "The Ministry of Education: highlights of the sixth day of Kashi Tamil Sangamam 5.0",
+        "url": "https://www.youtube.com/shorts/7_EwaZ_voTM",
+        "time": "1:28 PM"
+      }
+    ]
+  },
+  {
+    "key": "social-2026-12-04-210",
+    "date": "2026-12-04",
+    "kind": "social",
+    "source": "Kashi Tamil Sangamam",
+    "title": "Highlights of the sixth day: spiritual visits, learning and cultural performances",
+    "quote": "From spiritual journeys and museum visits to academic discussions, children's activities and cultural performances, Day 6 (December 3) of Kashi Tamil Sangamam 5.0 brought together diverse experiences of learning and cultural exchange.",
+    "quote_lang": "en",
+    "links": [
+      {
+        "site": "YouTube",
+        "account": "KashiTamilSangamam",
+        "date": "2026-12-04",
+        "kind": "video",
+        "url": "https://www.youtube.com/shorts/ncZjcdiTT7E"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "Highlights of the sixth day: spiritual visits, learning and cultural performances",
+        "url": "https://www.youtube.com/shorts/ncZjcdiTT7E",
+        "time": "1:48 PM"
+      }
+    ]
+  },
+  {
+    "key": "ddnews-2026-12-04-kts5",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "DD News",
+    "versions": [
+      {
+        "lang": "hi",
+        "title": "तमिलनाडु के लेखकों और मीडिया पेशेवरों के तीसरे समूह ने वाराणसी के ऐतिहासिक एवं सांस्कृतिक स्थलों का भ्रमण किया",
+        "url": "https://ddnews.gov.in/a-third-group-of-writers-and-media-stalwarts-from-tamil-nadu-visited-the-historical-and-cultural-sites-of-varanasi/"
+      }
+    ]
+  },
+  {
+    "key": "hindusthansamachar-2026-12-04-kts5",
+    "date": "2026-12-04",
+    "kind": "article",
+    "source": "Hindusthan Samachar",
+    "versions": [
+      {
+        "lang": "hi",
+        "byline": "श्रीधर त्रिपाठी",
+        "title": "हर-हर महादेव के उद्घोष से गूंजा बनारस स्टेशन,तमिलनाडु से आए अतिथियों का भव्य स्वागत",
+        "url": "https://www.hindusthansamachar.in/Encyc/2026/12/4/UP-VNS-KASHI-TAMIL-SNGMAM-.php"
+      },
+      {
+        "lang": "ta",
+        "byline": "Hindusthan Samachar / Dr. Vara Prasada Rao PV",
+        "title": "தமிழ்நாட்டிலிருந்து வந்த விருந்தினர்களுக்கு அளிக்கப்பட்ட பிரம்மாண்டமான வரவேற்பில், பனாரஸ் ரயில் நிலையம் ஹர் ஹர் மஹாதேவ் என்ற கோஷங்களால் அதிர்ந்தது",
+        "time": "1:55 PM",
+        "url": "https://tamil.hindusthansamachar.in/Encyc/2026/12/4/KASHI-TAMIL-SNGMAM-grand-welcome-extended-to-the-g.php"
       }
     ]
   }

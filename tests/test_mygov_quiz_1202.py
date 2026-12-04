@@ -158,7 +158,7 @@ def test_in_the_news():
     raw = (ROOT / "data" / "news.json").read_text(encoding="utf-8")
     news = json.loads(raw)
     # the card of 24 November, which led to the page of before, has given way to the card of 1 December: as many cards as before
-    assert len(news) == 625 and OLD not in raw      # 625 since 1.2.259 and not [n for n in news if n["key"] == "mygov-2026-11-24-kts5-quiz"]
+    assert len(news) == 680 and OLD not in raw      # 680 since 1.2.259 and not [n for n in news if n["key"] == "mygov-2026-11-24-kts5-quiz"]
     card = next(n for n in news if n["key"] == "mygov-2026-12-01-kts5-quiz")
     assert {k: v for k, v in card.items() if k != "versions"} == {"key": "mygov-2026-12-01-kts5-quiz", "date": "2026-12-01", "kind": "article",
                                                                   "source": "MyGov"}

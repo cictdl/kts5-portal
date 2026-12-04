@@ -25,7 +25,7 @@ NEW = [
 
 
 def test_the_four_reels_in_the_file():
-    assert len(REELS) == 110 and len({r["id"] for r in REELS}) == 110 and len(TAMIL) == 61 and REELS[-61:] == TAMIL      # one more since 1.2.255, 1.2.259
+    assert len(REELS) == 111 and len({r["id"] for r in REELS}) == 111 and len(TAMIL) == 62 and REELS[-62:] == TAMIL      # one more since 1.2.255, 1.2.259
     by_id = {r["id"]: r for r in REELS}
     for vid, topic, topic_en in NEW:
         assert by_id[vid] == {"id": vid, "lang": "Tamil", "native": "தமிழ்", "presenter": "CICT", "topic": topic, "topic_en": topic_en}
@@ -35,18 +35,18 @@ def test_the_four_reels_in_the_file():
     # in the order of their days: the two of August and September 2026 between the reels that stand next to them on the channel
     assert ids[44:48] == ["wbsMUI4Ht0s", "Tm5ut-vzRak", "t2xRQGEFExQ", "JHEHNq387oU"]
     # ... and the two of 29 and 30 November 2026 the last
-    assert ids[-5:-1] == ["AnvLzmBGpBg", "qWINvG93Mno", "hIDBiinyB-8", "FTPWvSySCgs"]      # (and that of 2 December, 1.2.255; of 3 December, 1.2.259)
+    assert ids[-6:-2] == ["AnvLzmBGpBg", "qWINvG93Mno", "hIDBiinyB-8", "FTPWvSySCgs"]      # (and that of 2 December, 1.2.255; of 3 December, 1.2.259)
     # the file as the releases before left it: CRLF, one reel a line
     raw = (ROOT / "data" / "reels.json").read_bytes()
-    assert raw.count(b"\n") == raw.count(b"\r\n") == 112 and raw.endswith(b'should be abandoned?"}\r\n]\r\n')      # (1.2.259)
+    assert raw.count(b"\n") == raw.count(b"\r\n") == 113 and raw.endswith(b'as described by Thiruvalluvar"}\r\n]\r\n')      # (1.2.259)
 
 
 def test_on_the_programme_page():
     client = make_app(ADMIN_PASSWORD=None).test_client()
     page = client.get("/programme?lang=en").get_data(as_text=True)
-    assert "110 short videos in 29 languages" in page
+    assert "111 short videos in 29 languages" in page
     card = page.split("<bdi>தமிழ்</bdi>")[1].split("</ul>")[0]
-    assert card.count("youtube.com/shorts/") == 61
+    assert card.count("youtube.com/shorts/") == 62
     at = []
     for vid, topic, topic_en in NEW:
         assert card.count(f'href="https://www.youtube.com/shorts/{vid}"') == 1, vid
