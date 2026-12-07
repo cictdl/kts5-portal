@@ -838,8 +838,9 @@ DEFAULT_SETTINGS = {
     # /institutions) assess their students and nominate one up to this moment, IST, 'YYYY-MM-DDTHH:MM' (1.2.236; CICT, 28 November
     # 2026: "can nominate the students for 3 days from now onwards"; "1 Dec 2026, 5:00 PM"); empty: no such time (heis.listed_open).
     # Extended to 5 December 2026, 5:00 PM (1.2.251; CICT, 1 December 2026: "Extend"), once on a database of before
-    # (migrate.listed_until_1205)
-    "nominate.listed_until": "2026-12-05T17:00",
+    # (migrate.listed_until_1205); to 10 December 2026, 5:00 PM (1.2.262; CICT, 7 December 2026: "extend the date to 10 December 2026
+    # at 5.00 pm"), once on a database of before (migrate.listed_until_1210)
+    "nominate.listed_until": "2026-12-10T17:00",
     # the days for which the newest circular of the Ministry carries a blinking NEW on the home page (1.2.152); 0: never
     "circular.new_days": "30",
     # the newest circular of the Ministry, with its PDF, first in the circular band of the home page (1.2.162, the user, 5 November
@@ -1787,7 +1788,7 @@ MYGOV_QUIZ_NOTICE = (
     ]),
 )
 # The nomination open again for the institutions on the lists of the Nodal Officers, to 1 December 2026, 5:00 PM (1.2.236; to
-# 5 December 2026, 5:00 PM since 1.2.251): its notice,
+# 5 December 2026, 5:00 PM since 1.2.251; to 10 December 2026, 5:00 PM since 1.2.262): its notice,
 # which leads to the sign-in of the institutions (LISTED_NOTICE_LINK); the band of the home page shows its title up to
 # nominate.listed_until
 LISTED_NOTICE_LINK = "/institution/login"
@@ -1809,11 +1810,19 @@ LISTED_NOTICE_1128 = (
 # 5 December 2026, 5:00 PM for the institutions on the lists of the Nodal Officers - Extend"): the same notice with the new day
 # and a sentence that says the last date has been extended. Its words of the sign-in - the e-mail address and the mobile number of
 # the coordinator - are the sign-in of the portal again since this release (migrate.code_mail_off_1201)
-LISTED_NOTICE = tuple(
+LISTED_NOTICE_1201 = tuple(
     text.replace("1 December 2026", "5 December 2026")
         .replace("until 5 December 2026, 5:00 PM (IST).",
                  "until 5 December 2026, 5:00 PM (IST). The last date has been extended from 1 December 2026.")
     for text in LISTED_NOTICE_1128)
+# Extended to 10 December 2026, 5:00 PM (1.2.262; CICT, 7 December 2026: "Nomination for the Applications · institutions selected by
+# the Nodal Officers - extend the date to 10 December 2026 at 5.00 pm"): the notice of 1 December with the new day, and its sentence
+# says that the last date has been extended from 5 December 2026
+LISTED_NOTICE = tuple(
+    text.replace("The last date has been extended from 1 December 2026.", "The last date has been extended from 5 December 2026.")
+        .replace("5 December 2026, 5:00 PM", "10 December 2026, 5:00 PM")
+        .replace("with its days up to 5 December 2026", "with its days up to 10 December 2026")
+    for text in LISTED_NOTICE_1201)
 EXT27_NOTICE = (
     "Registration of institutions extended to 27 November 2026, 5:00 PM by the Ministry of Education",
     "\n".join([
@@ -3067,9 +3076,22 @@ def init_db(app):
         conn.execute("UPDATE settings SET value = '2026-12-05T17:00', updated_at = ? "
                      "WHERE key = 'nominate.listed_until' AND value = '2026-12-01T17:00'", (now,))
         conn.execute("UPDATE notices SET title = ?, updated_at = ? WHERE link = ? AND title = ?",
-                     (LISTED_NOTICE[0], now, LISTED_NOTICE_LINK, LISTED_NOTICE_1128[0]))
+                     (LISTED_NOTICE_1201[0], now, LISTED_NOTICE_LINK, LISTED_NOTICE_1128[0]))
         conn.execute("UPDATE notices SET body = ?, updated_at = ? WHERE link = ? AND body = ?",
-                     (LISTED_NOTICE[1], now, LISTED_NOTICE_LINK, LISTED_NOTICE_1128[1]))
+                     (LISTED_NOTICE_1201[1], now, LISTED_NOTICE_LINK, LISTED_NOTICE_1128[1]))
+        conn.execute("INSERT OR IGNORE INTO settings(key, value, updated_at) VALUES(?,?,?)", (mark, "1", now))
+    # Extended to 10 December 2026, 5:00 PM (1.2.262; CICT, 7 December 2026: "extend the date to 10 December 2026 at 5.00 pm"), once
+    # on a database of before: the last moment where it is still 5 December 2026, 5:00 PM, and the title and the words of the notice,
+    # each where it still stands as it came on 1 December. A moment that CICT has set in the Console, and words that it has rewritten
+    # there, stay; the notice stays published or not as it is. No mail goes with it.
+    mark = "migrate.listed_until_1210"
+    if not conn.execute("SELECT 1 FROM settings WHERE key = ?", (mark,)).fetchone():
+        conn.execute("UPDATE settings SET value = '2026-12-10T17:00', updated_at = ? "
+                     "WHERE key = 'nominate.listed_until' AND value = '2026-12-05T17:00'", (now,))
+        conn.execute("UPDATE notices SET title = ?, updated_at = ? WHERE link = ? AND title = ?",
+                     (LISTED_NOTICE[0], now, LISTED_NOTICE_LINK, LISTED_NOTICE_1201[0]))
+        conn.execute("UPDATE notices SET body = ?, updated_at = ? WHERE link = ? AND body = ?",
+                     (LISTED_NOTICE[1], now, LISTED_NOTICE_LINK, LISTED_NOTICE_1201[1]))
         conn.execute("INSERT OR IGNORE INTO settings(key, value, updated_at) VALUES(?,?,?)", (mark, "1", now))
 
     # The launch of 14 October 2026, 5:00 PM was postponed (1.2.69): on a database that has announced it already (its notice
