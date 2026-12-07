@@ -678,6 +678,18 @@ a.num-tile:hover, a.num-tile:focus-visible { transform: translateY(-3px); backgr
 .photo figcaption { padding: 10px 14px; font-size: .9rem; line-height: 1.45; }
 .photo-grid.admin .photo { padding: 10px; }
 .photo-grid.admin .photo img { aspect-ratio: 3 / 2; border-radius: 8px; }
+/* the list of the albums in a column on the right, the photographs on the left (1.2.265); the list first in the page, set on the
+   right by the grid; it stays in view under the sticky menu and scrolls by itself; under 900 px it stands above, in a box of its own */
+.gal-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); gap: 24px; align-items: start; }
+.gal-layout > .gal-main { grid-column: 1; grid-row: 1; min-width: 0; }
+.gal-layout > .gal-side { grid-column: 2; grid-row: 1; position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; overscroll-behavior: contain; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.gal-side .res-tabs { flex-direction: column; flex-wrap: nowrap; gap: 6px; margin: 0; }
+.gal-side .res-tabs a { border-radius: 10px; line-height: 1.35; }
+@media (max-width: 899px) {
+  .gal-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .gal-layout > .gal-side, .gal-layout > .gal-main { grid-column: 1; grid-row: auto; }
+  .gal-layout > .gal-side { position: static; max-height: 45vh; }
+}
 .res-card .cat { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--kumkum); font-weight: 700; }
 .res-card .desc { color: var(--dim); font-size: .92rem; flex: 1; }
 .res-card .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .82rem; color: var(--mute); }

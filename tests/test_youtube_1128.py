@@ -103,7 +103,7 @@ def test_the_page_of_the_videos():
     # 1179 x 663 pixels on a wide page, its controls under the fold of a laptop); the style sheet is of version 59
     assert ".gv-card.gv-playing { grid-column: 1 / -1; max-width: min(100%, max(260px, calc((100vh - 170px) * 16 / 9))); }" in css
     assert ".sh-grid .gv-card.gv-playing { grid-column: auto; }" in css                    # a short plays in its own place, as before
-    assert '<link rel="stylesheet" href="/static/css/portal.css?v=59">' in page
+    assert '<link rel="stylesheet" href="/static/css/portal.css?v=60">' in page
     assert "https://www.youtube-nocookie.com" in r.headers["Content-Security-Policy"]
 
 
