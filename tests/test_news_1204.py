@@ -36,7 +36,7 @@ PIB = {
 }
 PLAYS = r'data-yt="([A-Za-z0-9_-]{11})"'
 DAYS = ("2026-12-03", "2026-12-04")
-TOTAL, BY_DAY, SOCIAL_FIRST, SOCIAL_LAST, ARTICLES = 682, [55, 24], 196, 212, 442
+TOTAL, BY_DAY, SOCIAL_FIRST, SOCIAL_LAST, ARTICLES = 832, [55, 60], 196, 212, 544
 
 
 def clock(hour):
@@ -48,8 +48,8 @@ def clock(hour):
 def test_the_shorts_and_their_covers():
     from PIL import Image
     by_id = {s["id"]: s for s in SHORTS}
-    assert len(SHORTS) == len(by_id) == 136
-    assert [sum(1 for s in SHORTS if s["channel"] == key) for key in ("moe", "cict", "kts")] == [45, 5, 86]
+    assert len(SHORTS) == len(by_id) == 163
+    assert [sum(1 for s in SHORTS if s["channel"] == key) for key in ("moe", "cict", "kts")] == [56, 5, 102]
     for vid, channel, day, hour, seconds in NEW_SHORTS:
         s = by_id[vid]
         assert (s["channel"], s["date"], s["time"], s["seconds"], s["lang"]) == (channel, day, hour, seconds, "en"), vid
@@ -60,27 +60,27 @@ def test_the_shorts_and_their_covers():
     for key in ("moe", "cict", "kts"):
         when = [(s["date"], s["time"]) for s in SHORTS if s["channel"] == key]
         assert when == sorted(when, reverse=True), key
-    assert [s["id"] for s in SHORTS if s["channel"] == "moe"][:2] == [v for v, c, *_ in NEW_SHORTS if c == "moe"]
-    assert [s["id"] for s in SHORTS if s["channel"] == "kts"][:6] == [v for v, c, *_ in NEW_SHORTS if c == "kts"]
+    assert [s["id"] for s in SHORTS if s["channel"] == "moe"][11:13] == [v for v, c, *_ in NEW_SHORTS if c == "moe"]
+    assert [s["id"] for s in SHORTS if s["channel"] == "kts"][16:22] == [v for v, c, *_ in NEW_SHORTS if c == "kts"]
     assert sorted(p.stem for p in (ROOT / "static" / "img" / "shorts").glob("*")) == sorted(by_id)
     client = make_app(ADMIN_PASSWORD=None).test_client()
     page = client.get("/gallery/shorts?lang=en").get_data(as_text=True)
     main = page[page.index("<main"):page.index("</main>")]
     assert re.findall(PLAYS, main) == [s["id"] for s in SHORTS]
-    assert 'KTS 5.0 shorts on YouTube <span class="muted">136</span></a>' in main and "<iframe" not in page and "ytimg" not in page
+    assert 'KTS 5.0 shorts on YouTube <span class="muted">163</span></a>' in main and "<iframe" not in page and "ytimg" not in page
     front = client.get("/gallery?lang=en").get_data(as_text=True)
     start = front.index('<section class="gv-block sh-block sh-strip"')
     strip = front[start:front.index("</section>", start)]
-    assert re.findall(PLAYS, strip) == [vid for vid, *_rest in NEW_SHORTS[:6]]
-    assert '<a href="/gallery/shorts">All 136 shorts →</a>' in strip
+    assert re.findall(PLAYS, strip) == ["JNHiZ-mi3Jo", "6PHAfbO46O4", "PoJvoGsJ0XA", "utRju03rH7c", "PqUE5XEZxeo", "LrfiMNns7RQ"]
+    assert '<a href="/gallery/shorts">All 163 shorts →</a>' in strip
 
 
 def test_the_videos_and_the_broadcast_of_the_sixth_day():
     from PIL import Image
     by_id = {v["id"]: v for v in VIDEOS}
-    assert len(VIDEOS) == len(by_id) == 32
-    assert [v["channel"] for v in VIDEOS] == ["live"] * 7 + ["moe"] * 6 + ["cict"] * 3 + ["kts"] * 15 + ["ddtamil"]
-    assert VIDEOS[0] == {"id": "e6gw24PUoBU", "channel": "live", "date": "2026-12-03", "time": "15:34", "seconds": 9105,
+    assert len(VIDEOS) == len(by_id) == 39
+    assert [v["channel"] for v in VIDEOS] == ["live"] * 10 + ["moe"] * 6 + ["cict"] * 3 + ["kts"] * 19 + ["ddtamil"]
+    assert VIDEOS[3] == {"id": "e6gw24PUoBU", "channel": "live", "date": "2026-12-03", "time": "15:34", "seconds": 9105,
                          "title": "LIVE: #KashiTamilSangamam5 | | Namo Ghat, Varanasi l Day 6", "lang": "en"}
     for vid, channel, day, hour, seconds in NEW_VIDEOS:
         v = by_id[vid]
@@ -90,20 +90,20 @@ def test_the_videos_and_the_broadcast_of_the_sixth_day():
         with Image.open(ROOT / "static" / "img" / "videos" / f"{vid}.webp") as im:
             assert im.size == (480, 270), vid
     assert [v["id"] for v in VIDEOS if v["channel"] == "moe"][:2] == ["G605BUZRtUk", "zNsx9Zf-MnA"]
-    assert [v["id"] for v in VIDEOS if v["channel"] == "kts"][:2] == ["PP-t8peloto", "ln0TdTQPnrw"]
+    assert [v["id"] for v in VIDEOS if v["channel"] == "kts"][4:6] == ["PP-t8peloto", "ln0TdTQPnrw"]
     assert sorted(p.stem for p in (ROOT / "static" / "img" / "videos").glob("*")) == sorted(by_id)
     client = make_app(ADMIN_PASSWORD=None).test_client()
     page = client.get("/gallery/videos?lang=en").get_data(as_text=True)
     main = page[page.index("<main"):page.index("</main>")]
-    assert re.findall(PLAYS, main) == [v["id"] for v in VIDEOS] and 'KTS 5.0 videos on YouTube <span class="muted">32</span></a>' in main
+    assert re.findall(PLAYS, main) == [v["id"] for v in VIDEOS] and 'KTS 5.0 videos on YouTube <span class="muted">39</span></a>' in main
     start = main.index('<section class="sh-chan" id="videos-live"')
     live = main[start:main.index("</section>", start)]
-    first = live.split('<div class="gv-card vd-card">')[1]
-    assert "Varanasi l Day 6" in unescape(first) and '<span class="gv-len" dir="ltr">2:31:45</span>' in first and "<bdi>7 videos</bdi>" in live
+    first = live.split('<div class="gv-card vd-card">')[4]
+    assert "Varanasi l Day 6" in unescape(first) and '<span class="gv-len" dir="ltr">2:31:45</span>' in first and "<bdi>10 videos</bdi>" in live
     front = client.get("/gallery?lang=en").get_data(as_text=True)
     start = front.index('<section class="gv-block sh-block vd-strip"')
     strip = front[start:front.index("</section>", start)]
-    assert re.findall(PLAYS, strip) == ["G605BUZRtUk", "PP-t8peloto", "zNsx9Zf-MnA"] and '<a href="/gallery/videos">All 32 videos →</a>' in strip
+    assert re.findall(PLAYS, strip) == ["zF3YFfKoHLA", "UtRsDOsa6oY", "RpVrcwxAXtg"] and '<a href="/gallery/videos">All 39 videos →</a>' in strip
 
 
 def test_the_cards_of_the_shorts_videos_and_posts():
@@ -127,7 +127,7 @@ def test_the_cards_of_the_shorts_videos_and_posts():
         (card,) = [x for x in NEWS if url in json.dumps(x)]
         assert card["kind"] == "social" and card["source"] == "CICT" and "gov" not in card and card["title"].startswith("CICT"), post
         assert card["links"] == [{"site": "Telegram", "account": "Classicaltamil", "date": card["date"], "kind": "post", "url": url}], post
-    new = sorted((x for x in NEWS if x["key"].startswith("social-") and int(x["key"].rsplit("-", 1)[1]) >= SOCIAL_FIRST),
+    new = sorted((x for x in NEWS if x["key"].startswith("social-") and int(x["key"].rsplit("-", 1)[1]) >= SOCIAL_FIRST and int(x["key"].rsplit("-", 1)[1]) <= SOCIAL_LAST),
                  key=lambda x: int(x["key"].rsplit("-", 1)[1]))
     assert [int(x["key"].rsplit("-", 1)[1]) for x in new] == list(range(SOCIAL_FIRST, SOCIAL_LAST + 1))
     when = [(x["date"], dt.datetime.strptime(x["versions"][0]["time"], "%I:%M %p")) for x in new]

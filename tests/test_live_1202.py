@@ -103,9 +103,9 @@ def test_the_console_takes_it_off(monkeypatch):
 
 def test_first_among_the_live_broadcasts_of_the_gallery():
     from PIL import Image
-    assert VIDEOS[1] == {"id": VID, "channel": "live", "date": "2026-12-02", "time": "15:29", "seconds": 9450,      # over: 2:37:30 (1.2.259)
+    assert VIDEOS[4] == {"id": VID, "channel": "live", "date": "2026-12-02", "time": "15:29", "seconds": 9450,      # over: 2:37:30 (1.2.259)
                          "title": "LIVE: #KashiTamilSangamam5 | | Namo Ghat, Varanasi l Day 5", "lang": "en"}
-    assert len(VIDEOS) == len({v["id"] for v in VIDEOS}) == 32 and [v["channel"] for v in VIDEOS][:8] == ["live"] * 7 + ["moe"]
+    assert len(VIDEOS) == len({v["id"] for v in VIDEOS}) == 39 and [v["channel"] for v in VIDEOS][:11] == ["live"] * 10 + ["moe"]
     raw = (ROOT / "data" / "videos.json").read_bytes().decode("utf-8")
     assert raw == json.dumps(VIDEOS, ensure_ascii=False, indent=1) + "\n" and "\r" not in raw
     # its cover, kept on the portal as the others
@@ -119,21 +119,23 @@ def test_first_among_the_live_broadcasts_of_the_gallery():
     start = main.index('<section class="sh-chan" id="videos-live"')
     group = main[start:main.index("</section>", start)]
     cards = group.split('<div class="gv-card vd-card">')[1:]
-    assert len(cards) == 7 and "<bdi>7 videos</bdi>" in group and re.findall(PLAYS, cards[0]) == ["e6gw24PUoBU"]      # the sixth day first (1.2.260)
+    assert len(cards) == 10 and "<bdi>10 videos</bdi>" in group      # three broadcasts more (1.2.263)
+    cards = cards[3:]
+    assert re.findall(PLAYS, cards[0]) == ["e6gw24PUoBU"]      # the sixth day first (1.2.260)
     cards = cards[1:]
     assert re.findall(PLAYS, cards[0]) == [VID]
     # its cover, its title, its day, no length while it is on; the cover and "Watch on YouTube" open it
     assert f'<img src="/static/img/videos/{VID}.webp" alt="" width="480" height="270" loading="lazy">' in cards[0]
     assert "LIVE: #KashiTamilSangamam5 | | Namo Ghat, Varanasi l Day 5" in unescape(cards[0]) and "<bdi>02 Dec 2026</bdi>" in cards[0]
     assert '<span class="gv-len" dir="ltr">2:37:30</span>' in cards[0] and cards[0].count(f'href="{URL}"') == 2      # over (1.2.259)
-    assert 'KTS 5.0 videos on YouTube <span class="muted">32</span>' in main and re.findall(PLAYS, main) == [v["id"] for v in VIDEOS]
+    assert 'KTS 5.0 videos on YouTube <span class="muted">39</span>' in main and re.findall(PLAYS, main) == [v["id"] for v in VIDEOS]
     assert "<iframe" not in page and "ytimg" not in page and "youtube.com/embed" not in page
     # the newest of the three on the page of all the albums
     front = client.get("/gallery?lang=en").get_data(as_text=True)
     start = front.index('<section class="gv-block sh-block vd-strip"')
     strip = front[start:front.index("</section>", start)]
     # (three newer since 1.2.259)
-    assert re.findall(PLAYS, strip) == ["G605BUZRtUk", "PP-t8peloto", "zNsx9Zf-MnA"] and '<a href="/gallery/videos">All 32 videos →</a>' in strip
+    assert re.findall(PLAYS, strip) == ["zF3YFfKoHLA", "UtRsDOsa6oY", "RpVrcwxAXtg"] and '<a href="/gallery/videos">All 39 videos →</a>' in strip
 
 
 def test_its_card_in_the_news():
@@ -142,8 +144,8 @@ def test_its_card_in_the_news():
     assert card == {"key": "social-2026-12-02-173", "date": "2026-12-02", "kind": "social", "source": "Ministry of Education", "gov": True,
                     "title": title, "links": [{"site": "YouTube", "account": "Eduminofindia", "date": "2026-12-02", "kind": "video", "url": URL}],
                     "versions": [{"lang": "en", "title": title, "url": URL, "time": "3:29 PM"}]}
-    assert len(NEWS) == len({x["key"] for x in NEWS}) == 682 and sum(1 for x in NEWS if VID in json.dumps(x)) == 1      # 682 since 1.2.259
-    assert max(int(x["key"].rsplit("-", 1)[1]) for x in NEWS if x["key"].startswith("social-")) == 212
+    assert len(NEWS) == len({x["key"] for x in NEWS}) == 832 and sum(1 for x in NEWS if VID in json.dumps(x)) == 1      # 832 since 1.2.259
+    assert max(int(x["key"].rsplit("-", 1)[1]) for x in NEWS if x["key"].startswith("social-")) == 256
     day = [x for x in NEWS if x["date"] == "2026-12-02"]
     # (since 1.2.259 more cards of 2 December, before and after it, each at the place of its hour)
     assert [x["versions"][0]["time"] for x in day if x["key"] in ("social-2026-12-02-171", "social-2026-12-02-172", card["key"])] == ["9:44 AM", "10:22 AM", "3:29 PM"]
