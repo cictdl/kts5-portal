@@ -36,7 +36,7 @@ PIB = {
 }
 PLAYS = r'data-yt="([A-Za-z0-9_-]{11})"'
 DAYS = ("2026-12-03", "2026-12-04")
-TOTAL, BY_DAY, SOCIAL_FIRST, SOCIAL_LAST, ARTICLES = 833, [55, 60], 196, 212, 544
+TOTAL, BY_DAY, SOCIAL_FIRST, SOCIAL_LAST, ARTICLES = 845, [55, 60], 196, 212, 551
 
 
 def clock(hour):
@@ -48,8 +48,8 @@ def clock(hour):
 def test_the_shorts_and_their_covers():
     from PIL import Image
     by_id = {s["id"]: s for s in SHORTS}
-    assert len(SHORTS) == len(by_id) == 163
-    assert [sum(1 for s in SHORTS if s["channel"] == key) for key in ("moe", "cict", "kts")] == [56, 5, 102]
+    assert len(SHORTS) == len(by_id) == 167
+    assert [sum(1 for s in SHORTS if s["channel"] == key) for key in ("moe", "cict", "kts")] == [56, 7, 104]
     for vid, channel, day, hour, seconds in NEW_SHORTS:
         s = by_id[vid]
         assert (s["channel"], s["date"], s["time"], s["seconds"], s["lang"]) == (channel, day, hour, seconds, "en"), vid
@@ -61,18 +61,18 @@ def test_the_shorts_and_their_covers():
         when = [(s["date"], s["time"]) for s in SHORTS if s["channel"] == key]
         assert when == sorted(when, reverse=True), key
     assert [s["id"] for s in SHORTS if s["channel"] == "moe"][11:13] == [v for v, c, *_ in NEW_SHORTS if c == "moe"]
-    assert [s["id"] for s in SHORTS if s["channel"] == "kts"][16:22] == [v for v, c, *_ in NEW_SHORTS if c == "kts"]
+    assert [s["id"] for s in SHORTS if s["channel"] == "kts"][18:24] == [v for v, c, *_ in NEW_SHORTS if c == "kts"]
     assert sorted(p.stem for p in (ROOT / "static" / "img" / "shorts").glob("*")) == sorted(by_id)
     client = make_app(ADMIN_PASSWORD=None).test_client()
     page = client.get("/gallery/shorts?lang=en").get_data(as_text=True)
     main = page[page.index("<main"):page.index("</main>")]
     assert re.findall(PLAYS, main) == [s["id"] for s in SHORTS]
-    assert 'KTS 5.0 shorts on YouTube <span class="muted">163</span></a>' in main and "<iframe" not in page and "ytimg" not in page
+    assert 'KTS 5.0 shorts on YouTube <span class="muted">167</span></a>' in main and "<iframe" not in page and "ytimg" not in page
     front = client.get("/gallery?lang=en").get_data(as_text=True)
     start = front.index('<section class="gv-block sh-block sh-strip"')
     strip = front[start:front.index("</section>", start)]
-    assert re.findall(PLAYS, strip) == ["JNHiZ-mi3Jo", "6PHAfbO46O4", "PoJvoGsJ0XA", "utRju03rH7c", "PqUE5XEZxeo", "LrfiMNns7RQ"]
-    assert '<a href="/gallery/shorts">All 163 shorts →</a>' in strip
+    assert re.findall(PLAYS, strip) == ["0O46bZGNPX8", "0PngIkyT5Rk", "TpPZBduACMM", "FMy0M8VWpR0", "JNHiZ-mi3Jo", "6PHAfbO46O4"]
+    assert '<a href="/gallery/shorts">All 167 shorts →</a>' in strip
 
 
 def test_the_videos_and_the_broadcast_of_the_sixth_day():

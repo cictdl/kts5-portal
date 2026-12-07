@@ -125,19 +125,19 @@ def test_the_three_latest_videos_on_the_gallery():
         other = client.get(f"/gallery?lang={code}").get_data(as_text=True)
         links = re.findall(r'<p class="small gv-all"><a href="/gallery/(videos|shorts)">([^<]+)</a></p>', other)
         assert [kind for kind, _text in links] == ["videos", "shorts"] and all(text.endswith(" ←") for _kind, text in links), code
-    assert '<a href="/gallery/shorts">All 163 shorts →</a>' in main
+    assert '<a href="/gallery/shorts">All 167 shorts →</a>' in main
 
 
 def test_the_shorts_with_the_channel_of_cict():
-    assert len(SHORTS) == 163 and [s["channel"] for s in SHORTS] == ["moe"] * 56 + ["cict"] * 5 + ["kts"] * 102      # since 1.2.259
-    assert [s["id"] for s in SHORTS[31:33]] == MOE_SHORTS and [s["id"] for s in SHORTS[56:61]] == CICT_SHORTS      # (four more of the Ministry's before them, 1.2.259)
-    assert all((s["date"], s["lang"]) == ("2026-11-20", "en") for s in SHORTS[56:61])
+    assert len(SHORTS) == 167 and [s["channel"] for s in SHORTS] == ["moe"] * 56 + ["cict"] * 7 + ["kts"] * 104      # since 1.2.259
+    assert [s["id"] for s in SHORTS[31:33]] == MOE_SHORTS and [s["id"] for s in SHORTS[58:63]] == CICT_SHORTS      # (four more of the Ministry's before them, 1.2.259)
+    assert all((s["date"], s["lang"]) == ("2026-11-20", "en") for s in SHORTS[58:63])
     client = make_app(ADMIN_PASSWORD=None).test_client()
     page = client.get("/gallery/shorts?lang=en").get_data(as_text=True)
     main = page[page.index("<main"):page.index("</main>")]
     heads = re.findall(r'<h3 id="shorts-(moe|cict|kts)-h"[^>]*><span lang="en" dir="ltr">([^<]+)</span>.*?<bdi>(\d+) shorts</bdi>', main)
-    assert heads == [("moe", "Ministry of Education, Government of India", "56"), ("cict", "Central Institute of Classical Tamil", "5"),
-                     ("kts", "Kashi Tamil Sangamam", "102")]      # since 1.2.259
+    assert heads == [("moe", "Ministry of Education, Government of India", "56"), ("cict", "Central Institute of Classical Tamil", "7"),
+                     ("kts", "Kashi Tamil Sangamam", "104")]      # since 1.2.259
     assert 'href="https://www.youtube.com/@cicttamil/shorts"' in main
     assert "from the YouTube channels of the Ministry of Education, of CICT and of Kashi Tamil Sangamam. Press ▶" in main
     assert re.findall(r'data-yt="([A-Za-z0-9_-]{11})"', main) == [s["id"] for s in SHORTS]
@@ -146,7 +146,7 @@ def test_the_shorts_with_the_channel_of_cict():
 
 def test_the_news_page():
     by_key = {x["key"]: x for x in NEWS}
-    assert len(NEWS) == 833 and len(by_key) == 833      # 832 since 1.2.259; 410 since 1.2.257; 409 since 1.2.255; 391 since 1.2.254; 390 since 1.2.253; 169 since 1.2.240; 378 since 1.2.244; 379 since 1.2.246
+    assert len(NEWS) == 845 and len(by_key) == 845      # 832 since 1.2.259; 410 since 1.2.257; 409 since 1.2.255; 391 since 1.2.254; 390 since 1.2.253; 169 since 1.2.240; 378 since 1.2.244; 379 since 1.2.246
     new = [by_key[k] for k in ("social-2026-11-25-102", "social-2026-11-27-103", "social-2026-11-27-104", "social-2026-11-27-105",
                                "social-2026-11-28-106")]
     ids = ["wUcojpF_Io0", "t6W-fqXFVOw", "ca4ne3gYbzo", "FEZvrEEosEc", INAUGURATION]

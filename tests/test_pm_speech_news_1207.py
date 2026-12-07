@@ -29,13 +29,13 @@ def test_the_card():
     at = day.index(card)
     clock = lambda x: dt.datetime.strptime(x["versions"][0]["time"], "%I:%M %p")  # noqa: E731
     assert len(day) == 48 and clock(day[at - 1]) <= clock(card) < clock(day[at + 1])
-    assert len(NEWS) == len({x["key"] for x in NEWS}) == 833
+    assert len(NEWS) == len({x["key"] for x in NEWS}) == 845
 
 
 def test_on_the_news_page():
     client = make_app(ADMIN_PASSWORD=None).test_client()
     page = unescape(client.get("/in-the-news?lang=en").get_data(as_text=True))
     assert TITLE in page and page.count(f'href="{URL}"') >= 1 and "காசி தமிழ் சங்கத்தில் திருக்குறள் ஒலிக்கிறது" in page
-    assert page.count('<div class="card news-') == 833
+    assert page.count('<div class="card news-') == 845
     assert page.index(TITLE) < page.index(">05 Dec 2026</h2>")
     assert page.index(">06 Dec 2026</h2>") < page.index(TITLE)

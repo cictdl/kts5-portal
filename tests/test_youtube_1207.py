@@ -37,9 +37,9 @@ def clock(hour):
 def test_the_shorts_and_their_covers():
     from PIL import Image
     by_id = {s["id"]: s for s in SHORTS}
-    assert len(SHORTS) == len(by_id) == 163
-    assert [sum(1 for s in SHORTS if s["channel"] == key) for key in ("moe", "cict", "kts")] == [56, 5, 102]
-    assert [s["id"] for s in SHORTS if s["channel"] == "moe"][:11] == MOE and [s["id"] for s in SHORTS if s["channel"] == "kts"][:16] == KTS
+    assert len(SHORTS) == len(by_id) == 167
+    assert [sum(1 for s in SHORTS if s["channel"] == key) for key in ("moe", "cict", "kts")] == [56, 7, 104]
+    assert [s["id"] for s in SHORTS if s["channel"] == "moe"][:11] == MOE and [s["id"] for s in SHORTS if s["channel"] == "kts"][2:18] == KTS
     for vid in MOE + KTS:
         s = by_id[vid]
         assert "2026-12-04" <= s["date"] <= "2026-12-07" and 0 < s["seconds"] <= 180 and s["lang"] == "en", vid
@@ -59,12 +59,12 @@ def test_the_shorts_and_their_covers():
     page = client.get("/gallery/shorts?lang=en").get_data(as_text=True)
     main = page[page.index("<main"):page.index("</main>")]
     assert re.findall(PLAYS, main) == [s["id"] for s in SHORTS]
-    assert 'KTS 5.0 shorts on YouTube <span class="muted">163</span></a>' in main and "<iframe" not in page and "ytimg" not in page
+    assert 'KTS 5.0 shorts on YouTube <span class="muted">167</span></a>' in main and "<iframe" not in page and "ytimg" not in page
     front = client.get("/gallery?lang=en").get_data(as_text=True)
     start = front.index('<section class="gv-block sh-block sh-strip"')
     strip = front[start:front.index("</section>", start)]
-    assert re.findall(PLAYS, strip) == ["JNHiZ-mi3Jo", "6PHAfbO46O4", "PoJvoGsJ0XA", "utRju03rH7c", "PqUE5XEZxeo", "LrfiMNns7RQ"]
-    assert '<a href="/gallery/shorts">All 163 shorts →</a>' in strip
+    assert re.findall(PLAYS, strip) == ["0O46bZGNPX8", "0PngIkyT5Rk", "TpPZBduACMM", "FMy0M8VWpR0", "JNHiZ-mi3Jo", "6PHAfbO46O4"]
+    assert '<a href="/gallery/shorts">All 167 shorts →</a>' in strip
 
 
 def test_the_videos_and_the_three_broadcasts():

@@ -46,8 +46,8 @@ def clock(hour):
 def test_the_shorts_and_their_covers():
     from PIL import Image
     by_id = {s["id"]: s for s in SHORTS}
-    assert len(SHORTS) == len(by_id) == 163      # 128 since 1.2.259
-    assert [sum(1 for s in SHORTS if s["channel"] == key) for key in ("moe", "cict", "kts")] == [56, 5, 102]      # since 1.2.259
+    assert len(SHORTS) == len(by_id) == 167      # 128 since 1.2.259
+    assert [sum(1 for s in SHORTS if s["channel"] == key) for key in ("moe", "cict", "kts")] == [56, 7, 104]      # since 1.2.259
     for vid, channel, day, hour, seconds in NEW:
         s = by_id[vid]
         assert (s["channel"], s["date"], s["time"], s["seconds"], s["lang"]) == (channel, day, hour, seconds, "en"), vid
@@ -61,7 +61,7 @@ def test_the_shorts_and_their_covers():
         when = [(s["date"], s["time"]) for s in SHORTS if s["channel"] == key]
         assert when == sorted(when, reverse=True), key
     assert [s["id"] for s in SHORTS if s["channel"] == "moe"][17:21] == ["_PtHCLQ0tr0", "B27iaCflTTk", "MXpYcTz7ukc", "wNzvCW1ugT0"]      # (four newer, 1.2.259)
-    assert [s["id"] for s in SHORTS if s["channel"] == "kts"][28:30] == ["UiQKMZaoM-Q", "u3LcLRd7__Y"]      # (six newer, 1.2.259)
+    assert [s["id"] for s in SHORTS if s["channel"] == "kts"][30:32] == ["UiQKMZaoM-Q", "u3LcLRd7__Y"]      # (six newer, 1.2.259)
     assert sorted(p.stem for p in (ROOT / "static" / "img" / "shorts").glob("*")) == sorted(by_id)
     raw = (ROOT / "data" / "shorts.json").read_bytes().decode("utf-8")
     assert raw == json.dumps(SHORTS, ensure_ascii=False, indent=1) + "\n" and "\r" not in raw
@@ -70,14 +70,14 @@ def test_the_shorts_and_their_covers():
     main = page[page.index("<main"):page.index("</main>")]
     assert re.findall(PLAYS, main) == [s["id"] for s in SHORTS]
     heads = re.findall(r'<h3 id="shorts-(moe|cict|kts)-h"[^>]*><span lang="en" dir="ltr">[^<]+</span>.*?<bdi>(\d+) shorts</bdi>', main)
-    assert heads == [("moe", "56"), ("cict", "5"), ("kts", "102")]      # since 1.2.259
-    assert 'KTS 5.0 shorts on YouTube <span class="muted">163</span></a>' in main and "<iframe" not in page and "ytimg" not in page
+    assert heads == [("moe", "56"), ("cict", "7"), ("kts", "104")]      # since 1.2.259
+    assert 'KTS 5.0 shorts on YouTube <span class="muted">167</span></a>' in main and "<iframe" not in page and "ytimg" not in page
     # the six latest on the page of all the albums
     front = client.get("/gallery?lang=en").get_data(as_text=True)
     start = front.index('<section class="gv-block sh-block sh-strip"')
     strip = front[start:front.index("</section>", start)]
-    assert re.findall(PLAYS, strip) == ["JNHiZ-mi3Jo", "6PHAfbO46O4", "PoJvoGsJ0XA", "utRju03rH7c", "PqUE5XEZxeo", "LrfiMNns7RQ"]      # (six newer, 1.2.259)
-    assert '<a href="/gallery/shorts">All 163 shorts →</a>' in strip
+    assert re.findall(PLAYS, strip) == ["0O46bZGNPX8", "0PngIkyT5Rk", "TpPZBduACMM", "FMy0M8VWpR0", "JNHiZ-mi3Jo", "6PHAfbO46O4"]      # (six newer, 1.2.259)
+    assert '<a href="/gallery/shorts">All 167 shorts →</a>' in strip
 
 
 def test_the_videos_and_their_covers():
@@ -187,7 +187,7 @@ def test_the_line_under_the_title_in_23_languages():
 
 def test_the_cards_of_the_news():
     by_key = {x["key"]: x for x in NEWS}
-    assert len(NEWS) == len(by_key) == 833 and [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)
+    assert len(NEWS) == len(by_key) == 845 and [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)
     assert [sum(1 for x in NEWS if x["date"] == d) for d in ("2026-11-30", "2026-12-01", "2026-12-02")] == [65, 77, 83]      # (1.2.259)      # 3: the broadcast of the fifth day (1.2.257)      # 14: the quiz of MyGov in 12 languages (1.2.256)
     for vid, channel, day, hour, _seconds in NEW:
         (card,) = [x for x in NEWS if vid in json.dumps(x)]
@@ -239,7 +239,7 @@ def test_the_cards_of_the_news():
     assert page.index(">02 Dec 2026</h2>") < page.index(">01 Dec 2026</h2>") < page.index(">30 Nov 2026</h2>")
     assert page.index(">16 Nov 2026</h2>") < page.index(">15 Nov 2026</h2>") < page.index(">10 Nov 2026</h2>")
     assert title in page and "Thirukkural 35: what dharma is, in two lines of Thiruvalluvar" in page
-    assert "The theme song of Kashi Tamil Sangamam 5.0" in page and page.count('<div class="card news-') == 833
+    assert "The theme song of Kashi Tamil Sangamam 5.0" in page and page.count('<div class="card news-') == 845
     assert page.count("The Ministry of Education live: the cultural performances of the") == 9      # the seventh, eighth and ninth, 1.2.263; the sixth day since 1.2.260; the fifth day since 1.2.257
 
 

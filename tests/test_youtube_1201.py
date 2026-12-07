@@ -32,8 +32,8 @@ PLAYS = r'data-yt="([A-Za-z0-9_-]{11})"'
 def test_the_shorts_and_their_covers():
     from PIL import Image
     by_id = {s["id"]: s for s in SHORTS}
-    assert len(SHORTS) == len(by_id) == 163      # 128 since 1.2.259; 118 since 1.2.255
-    assert [sum(1 for s in SHORTS if s["channel"] == key) for key in ("moe", "cict", "kts")] == [56, 5, 102]      # since 1.2.259
+    assert len(SHORTS) == len(by_id) == 167      # 128 since 1.2.259; 118 since 1.2.255
+    assert [sum(1 for s in SHORTS if s["channel"] == key) for key in ("moe", "cict", "kts")] == [56, 7, 104]      # since 1.2.259
     for vid, channel, day, hour, seconds in NEW:
         s = by_id[vid]
         assert (s["channel"], s["date"], s["time"], s["seconds"], s["lang"]) == (channel, day, hour, seconds, "en"), vid
@@ -48,7 +48,7 @@ def test_the_shorts_and_their_covers():
         when = [(s["date"], s["time"]) for s in SHORTS if s["channel"] == key]
         assert when == sorted(when, reverse=True), key
     assert [s["id"] for s in SHORTS[21:24]] == ["YcQ8rB1DeB4", "Iapql-6vjwQ", "igN_r0zxMms"]      # (four and six newer before them since 1.2.255, more since 1.2.259)
-    assert [s["id"] for s in SHORTS[95:102]] == ["qpXPCNtBSig", "7vCi21Wr_U4", "7S3MJmZA0fs", "jymo6oIRcXw", "8OCxaVHLNUw", "T35ZUZJKm5o",
+    assert [s["id"] for s in SHORTS[99:106]] == ["qpXPCNtBSig", "7vCi21Wr_U4", "7S3MJmZA0fs", "jymo6oIRcXw", "8OCxaVHLNUw", "T35ZUZJKm5o",
                                                 "6DwgymHDmDM"]
     # a cover for each short, and no cover without its short
     folder = ROOT / "static" / "img" / "shorts"
@@ -65,9 +65,9 @@ def test_the_gallery():
     page = client.get("/gallery/shorts?lang=en").get_data(as_text=True)
     main = page[page.index("<main"):page.index("</main>")]
     assert re.findall(PLAYS, main) == [s["id"] for s in SHORTS]
-    assert '<span aria-hidden="true">▶ </span>KTS 5.0 shorts on YouTube <span class="muted">163</span></a>' in main
+    assert '<span aria-hidden="true">▶ </span>KTS 5.0 shorts on YouTube <span class="muted">167</span></a>' in main
     heads = re.findall(r'<h3 id="shorts-(moe|cict|kts)-h"[^>]*><span lang="en" dir="ltr">[^<]+</span>.*?<bdi>(\d+) shorts</bdi>', main)
-    assert heads == [("moe", "56"), ("cict", "5"), ("kts", "102")]      # since 1.2.259
+    assert heads == [("moe", "56"), ("cict", "7"), ("kts", "104")]      # since 1.2.259
     for vid, _channel, _day, _hour, _seconds in NEW:
         assert f'<img src="/static/img/shorts/{vid}.webp" alt="" width="270" height="480" loading="lazy">' in main, vid
         assert main.count(f'href="https://www.youtube.com/shorts/{vid}"') == 2, vid       # the cover and "Watch on YouTube"
@@ -77,8 +77,8 @@ def test_the_gallery():
     front = client.get("/gallery?lang=en").get_data(as_text=True)
     start = front.index('<section class="gv-block sh-block sh-strip"')
     strip = front[start:front.index("</section>", start)]
-    assert re.findall(PLAYS, strip) == ["JNHiZ-mi3Jo", "6PHAfbO46O4", "PoJvoGsJ0XA", "utRju03rH7c", "PqUE5XEZxeo", "LrfiMNns7RQ"]      # the six of 1.2.259
-    assert '<a href="/gallery/shorts">All 163 shorts →</a>' in strip
+    assert re.findall(PLAYS, strip) == ["0O46bZGNPX8", "0PngIkyT5Rk", "TpPZBduACMM", "FMy0M8VWpR0", "JNHiZ-mi3Jo", "6PHAfbO46O4"]      # the six of 1.2.259
+    assert '<a href="/gallery/shorts">All 167 shorts →</a>' in strip
 
 
 def test_the_broadcast_of_the_third_day_is_over():
@@ -94,7 +94,7 @@ def test_the_broadcast_of_the_third_day_is_over():
 
 def test_the_cards_of_the_news():
     by_key = {x["key"]: x for x in NEWS}
-    assert len(NEWS) == len(by_key) == 833 and [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)
+    assert len(NEWS) == len(by_key) == 845 and [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)
     assert [sum(1 for x in NEWS if x["date"] == d) for d in ("2026-11-29", "2026-11-30", "2026-12-01")] == [73, 65, 77]      # (1.2.259)      # the report of DD Tamil News of 1 December, 9:00 PM (1.2.254); ten more (1.2.255); the quiz of MyGov (1.2.256)
     for vid, channel, day, hour, _seconds in NEW:
         (card,) = [x for x in NEWS if vid in json.dumps(x)]
@@ -135,4 +135,4 @@ def test_the_cards_of_the_news():
     assert "The student delegates visit Triveni Sangam at Prayagraj" in page
     assert "Thirukkural 788: what true friendship looks like, in two lines of Thiruvalluvar" in page
     assert "கங்கைக் கரையில் ஒலிக்கும் குறள்: இனிய சொல்லும் நன்றியும்!" in page
-    assert page.count('<div class="card news-') == 833
+    assert page.count('<div class="card news-') == 845
