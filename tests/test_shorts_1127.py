@@ -93,7 +93,7 @@ def test_the_news_page():
     ids = {s["id"] for s in SHORTS}
     cards = [x for x in NEWS if any(l.get("url", "").rsplit("/", 1)[-1] in ids for l in x.get("links", []))]
     new = [x for x in cards if x["key"] not in MERGED]
-    assert len(NEWS) == 832 and len(new) == 152 and len({x["key"] for x in NEWS}) == 832        # 832, 117 since 1.2.259; 410 since 1.2.257; 409, 107 since 1.2.255; 391 since 1.2.254; 390, 97 since 1.2.253; 379 since 1.2.246; 378, 86 since 1.2.244; 168, 63 since 1.2.239;        # 159: the press release of 1.2.232; 160: DD National, 1.2.234
+    assert len(NEWS) == 833 and len(new) == 152 and len({x["key"] for x in NEWS}) == 833        # 832, 117 since 1.2.259; 410 since 1.2.257; 409, 107 since 1.2.255; 391 since 1.2.254; 390, 97 since 1.2.253; 379 since 1.2.246; 378, 86 since 1.2.244; 168, 63 since 1.2.239;        # 159: the press release of 1.2.232; 160: DD National, 1.2.234
     assert [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)
     import datetime as dt
     for day in {x["date"] for x in new}:                                                   # each day in the order of its hours
@@ -133,7 +133,7 @@ def test_the_four_texts_in_23_languages():
     en = CATALOG["en"]
     assert en["sh.title"] == "KTS 5.0 shorts on YouTube" and en["sh.count"] == "{n} shorts" and en["sh.all"] == "All {n} shorts"
     assert en["sh.lead"].startswith("Short videos of Kashi Tamil Sangamam 5.0 from the YouTube channels of the Ministry of Education")
-    assert sorted(CATALOG) == sorted(LANGS) and len(en) == 1561
+    assert sorted(CATALOG) == sorted(LANGS) and len(en) == 1562
     client = make_app(ADMIN_PASSWORD=None).test_client()
     for code in LANGS:
         c = CATALOG[code]

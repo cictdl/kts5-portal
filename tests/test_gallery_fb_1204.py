@@ -68,7 +68,7 @@ def test_the_cards_of_the_two_posts():
         assert card["links"] == [{"site": "Facebook", "account": "KashiTamilSangamam", "date": "2026-12-04", "kind": "post", "url": url}]
         assert card["versions"][0]["url"] == url and card["quote_lang"] == "en" and "gov" not in card and len(card["title"]) <= 120
     assert one["quote"].startswith(PRASAD) and "Maa Vishalakshi Temple and Maa Annapurna Temple" in two["quote"]
-    assert len(NEWS) == len({x["key"] for x in NEWS}) == 832
+    assert len(NEWS) == len({x["key"] for x in NEWS}) == 833
     client = make_app(ADMIN_PASSWORD=None).test_client()
     page = client.get("/in-the-news?lang=en").get_data(as_text=True)
-    assert f'href="{POST1}"' in page and f'href="{POST2}"' in page and page.count('<div class="card news-') == 832
+    assert f'href="{POST1}"' in page and f'href="{POST2}"' in page and page.count('<div class="card news-') == 833

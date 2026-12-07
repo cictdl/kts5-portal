@@ -17248,6 +17248,33 @@
     ]
   },
   {
+    "key": "social-2026-12-06-257",
+    "date": "2026-12-06",
+    "kind": "social",
+    "source": "Dinamalar",
+    "gov": false,
+    "title": "The Hon’ble Prime Minister’s speech on Kashi Tamil Sangamam 5.0",
+    "quote": "காசி தமிழ் சங்கத்தில் திருக்குறள் ஒலிக்கிறது",
+    "quote_lang": "ta",
+    "links": [
+      {
+        "site": "YouTube",
+        "account": "Dinamalardaily",
+        "date": "2026-12-06",
+        "kind": "video",
+        "url": "https://www.youtube.com/shorts/pPDZAIoSbN8"
+      }
+    ],
+    "versions": [
+      {
+        "lang": "en",
+        "title": "The Hon’ble Prime Minister’s speech on Kashi Tamil Sangamam 5.0",
+        "url": "https://www.youtube.com/shorts/pPDZAIoSbN8",
+        "time": "7:20 PM"
+      }
+    ]
+  },
+  {
     "key": "hindusthansamachar-2026-12-06-kts5-3",
     "date": "2026-12-06",
     "kind": "article",

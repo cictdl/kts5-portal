@@ -134,6 +134,18 @@
   </div>
 </aside>
 {% endwith %}{% endif %}
+{# The speech of the Hon'ble Prime Minister on KTS 5.0 (1.2.264; CICT, 7 December 2026: "https://www.youtube.com/shorts/pPDZAIoSbN8
+   Prime Minister's Speech on KTS 5.0 give link on the home page"): data/home_speech.json, one small line under his post on X - who,
+   the day, the words "Speech on Kashi Tamil Sangamam 5.0" in the language of the page, and a link that opens the short on YouTube
+   (the channel of Dinamalar) in a new tab; nothing of YouTube on the portal; while the Console shows it (home.pm_speech). The link
+   is a left-to-right island of its own, so that on a right-to-left page (Urdu, Kashmiri) it follows the words. #}
+{% if pm_speech %}{% with v = pm_speech %}
+<aside class="home-speech" aria-label="{{ v.site }} · {{ v.channel }}" style="padding:0 0 6px">
+  <div class="wrap">
+    <p style="margin:0 auto;max-width:1100px;text-align:center;font-size:.9rem;line-height:1.5;color:var(--dim)"><span class="home-post-by">{{ t('set.pm_quote_by') }}</span> · <bdi>{{ v.date|date }}</bdi>: <span class="home-speech-what" style="color:var(--ink)">{{ t('set.pm_speech') }}</span> <a class="home-speech-link" href="{{ v.url }}" target="_blank" rel="noopener" lang="en" dir="ltr" style="white-space:nowrap;font-weight:600"><span aria-hidden="true">▶</span> {{ v.site }} · {{ v.channel }} <span aria-hidden="true">↗</span></a></p>
+  </div>
+</aside>
+{% endwith %}{% endif %}
 {# Quick links (1.2.152, CICT: "Make the Registration, Programme Guidelines, Study Materials (particularly the 108 Tirukkural
    couplets), and Login pages easily accessible through prominent links on the website homepage") #}
 <nav class="quick-links" aria-label="{{ t('site.quick_links') }}">

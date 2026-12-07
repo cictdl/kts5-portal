@@ -860,6 +860,9 @@ DEFAULT_SETTINGS = {
     # the post of the Hon'ble Prime Minister on X of 28 November 2026 on the commencement of KTS 5.0, one small line on the home page
     # (1.2.240; CICT, 29 November 2026: "add the tweet at the Home page. very small"); '0' takes it off
     "home.pm_post": "1",
+    # the speech of the Hon'ble Prime Minister on KTS 5.0, a short on YouTube (Dinamalar, 6 December 2026), one small line under
+    # it (1.2.264; CICT, 7 December 2026: "Prime Minister's Speech on KTS 5.0 give link on the home page"); '0' takes it off
+    "home.pm_speech": "1",
     # the figures CICT asked to hide on 7 November 2026 ("Hide the above said two graphs"): the card "Institutions registered"
     # (with today and the last 7 days) of At a glance on /institutions, and on the home page too (1.2.165: "at home page hide 258
     # Institutions registered"), and the ring "Participating Institutions under a Nodal Officer" on /nodal-institutions (1.2.164);

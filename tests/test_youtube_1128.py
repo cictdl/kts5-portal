@@ -146,7 +146,7 @@ def test_the_shorts_with_the_channel_of_cict():
 
 def test_the_news_page():
     by_key = {x["key"]: x for x in NEWS}
-    assert len(NEWS) == 832 and len(by_key) == 832      # 832 since 1.2.259; 410 since 1.2.257; 409 since 1.2.255; 391 since 1.2.254; 390 since 1.2.253; 169 since 1.2.240; 378 since 1.2.244; 379 since 1.2.246
+    assert len(NEWS) == 833 and len(by_key) == 833      # 832 since 1.2.259; 410 since 1.2.257; 409 since 1.2.255; 391 since 1.2.254; 390 since 1.2.253; 169 since 1.2.240; 378 since 1.2.244; 379 since 1.2.246
     new = [by_key[k] for k in ("social-2026-11-25-102", "social-2026-11-27-103", "social-2026-11-27-104", "social-2026-11-27-105",
                                "social-2026-11-28-106")]
     ids = ["wUcojpF_Io0", "t6W-fqXFVOw", "ca4ne3gYbzo", "FEZvrEEosEc", INAUGURATION]
@@ -246,7 +246,7 @@ def test_the_texts_in_23_languages():
                              "Tamil Sangamam and of DD Tamil News. Press ▶ to play one here; nothing of YouTube loads before that.")      # four since 1.2.255
     assert en["sh.lead"] == ("Short videos of Kashi Tamil Sangamam 5.0 from the YouTube channels of the Ministry of Education, of CICT and of "
                              "Kashi Tamil Sangamam. Press ▶ to play one here; nothing of YouTube loads before that.")
-    assert sorted(CATALOG) == sorted(LANGS) and len(en) == 1561
+    assert sorted(CATALOG) == sorted(LANGS) and len(en) == 1562
     client = make_app(ADMIN_PASSWORD=None).test_client()
     for code in LANGS:
         c = CATALOG[code]

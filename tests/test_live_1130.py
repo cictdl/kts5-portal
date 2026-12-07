@@ -124,7 +124,7 @@ def test_the_card_of_the_stream_in_the_news():
     assert card == {"key": "social-2026-11-30-142", "date": "2026-11-30", "kind": "social", "source": "Ministry of Education", "gov": True,
                     "title": title, "links": [{"site": "YouTube", "account": "Eduminofindia", "date": "2026-11-30", "kind": "video", "url": URL}],
                     "versions": [{"lang": "en", "title": title, "url": URL, "time": "3:45 PM"}]}
-    assert len(NEWS) == len({x["key"] for x in NEWS}) == 832 and sum(1 for x in NEWS if NEW in json.dumps(x)) == 1
+    assert len(NEWS) == len({x["key"] for x in NEWS}) == 833 and sum(1 for x in NEWS if NEW in json.dumps(x)) == 1
     # each broadcast on one card of the news
     for vid in LIVE:
         assert sum(1 for x in NEWS if vid in json.dumps(x)) == 1, vid

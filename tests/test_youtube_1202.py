@@ -187,7 +187,7 @@ def test_the_line_under_the_title_in_23_languages():
 
 def test_the_cards_of_the_news():
     by_key = {x["key"]: x for x in NEWS}
-    assert len(NEWS) == len(by_key) == 832 and [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)
+    assert len(NEWS) == len(by_key) == 833 and [x["date"] for x in NEWS] == sorted(x["date"] for x in NEWS)
     assert [sum(1 for x in NEWS if x["date"] == d) for d in ("2026-11-30", "2026-12-01", "2026-12-02")] == [65, 77, 83]      # (1.2.259)      # 3: the broadcast of the fifth day (1.2.257)      # 14: the quiz of MyGov in 12 languages (1.2.256)
     for vid, channel, day, hour, _seconds in NEW:
         (card,) = [x for x in NEWS if vid in json.dumps(x)]
@@ -239,7 +239,7 @@ def test_the_cards_of_the_news():
     assert page.index(">02 Dec 2026</h2>") < page.index(">01 Dec 2026</h2>") < page.index(">30 Nov 2026</h2>")
     assert page.index(">16 Nov 2026</h2>") < page.index(">15 Nov 2026</h2>") < page.index(">10 Nov 2026</h2>")
     assert title in page and "Thirukkural 35: what dharma is, in two lines of Thiruvalluvar" in page
-    assert "The theme song of Kashi Tamil Sangamam 5.0" in page and page.count('<div class="card news-') == 832
+    assert "The theme song of Kashi Tamil Sangamam 5.0" in page and page.count('<div class="card news-') == 833
     assert page.count("The Ministry of Education live: the cultural performances of the") == 9      # the seventh, eighth and ninth, 1.2.263; the sixth day since 1.2.260; the fifth day since 1.2.257
 
 

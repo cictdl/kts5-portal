@@ -144,8 +144,8 @@ def test_its_card_in_the_news():
     assert card == {"key": "social-2026-12-02-173", "date": "2026-12-02", "kind": "social", "source": "Ministry of Education", "gov": True,
                     "title": title, "links": [{"site": "YouTube", "account": "Eduminofindia", "date": "2026-12-02", "kind": "video", "url": URL}],
                     "versions": [{"lang": "en", "title": title, "url": URL, "time": "3:29 PM"}]}
-    assert len(NEWS) == len({x["key"] for x in NEWS}) == 832 and sum(1 for x in NEWS if VID in json.dumps(x)) == 1      # 832 since 1.2.259
-    assert max(int(x["key"].rsplit("-", 1)[1]) for x in NEWS if x["key"].startswith("social-")) == 256
+    assert len(NEWS) == len({x["key"] for x in NEWS}) == 833 and sum(1 for x in NEWS if VID in json.dumps(x)) == 1      # 832 since 1.2.259
+    assert max(int(x["key"].rsplit("-", 1)[1]) for x in NEWS if x["key"].startswith("social-")) == 257
     day = [x for x in NEWS if x["date"] == "2026-12-02"]
     # (since 1.2.259 more cards of 2 December, before and after it, each at the place of its hour)
     assert [x["versions"][0]["time"] for x in day if x["key"] in ("social-2026-12-02-171", "social-2026-12-02-172", card["key"])] == ["9:44 AM", "10:22 AM", "3:29 PM"]

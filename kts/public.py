@@ -426,11 +426,14 @@ def home():
     # the post of the Hon'ble Prime Minister on X on the commencement of KTS 5.0, one small line under them (1.2.240), while the
     # Console shows it (home.pm_post)
     pm_post = home_post(lang) if settings.get("home.pm_post") == "1" else None
+    # the link to his speech on KTS 5.0, a short on YouTube, one small line under it (1.2.264), while the Console shows it
+    # (home.pm_speech)
+    pm_speech = home_speech() if settings.get("home.pm_speech") == "1" else None
     # the live stream of the day on YouTube, above it (1.2.233, 1.2.246), up to LIVE_UNTIL while the Console shows it (home.live)
     live = ({"title": LIVE_TITLE, "url": LIVE_URL, "streams": LIVE_STREAMS}
             if settings.get("home.live") == "1" and now_ist().strftime("%Y-%m-%dT%H:%M") <= LIVE_UNTIL else None)
     return render_template("public/home.html", settings=settings, dates=_key_dates(settings), uz=home_uzbek(), acad_langs=acad_langs, quiz=quiz,
-                           press=press, live=live, listed_band=listed_band, photo=photo, pm_post=pm_post,
+                           press=press, live=live, listed_band=listed_band, photo=photo, pm_post=pm_post, pm_speech=pm_speech,
                            circular=circular, circular_head=circular_head, circ_new=circ_new,
                            # "Find your next step" (1.2.140), while shown (home.hub, hidden since 1.2.146)
                            hub=FINDER.hub(settings, lang) if settings.get("home.hub") == "1" else None,
@@ -682,6 +685,18 @@ def home_post(lang):
     post = json.loads(path.read_text(encoding="utf-8"))
     code = lang if lang in post["quote"] else "en"
     return dict(post, shown={"lang": code, "quote": post["quote"][code]})
+
+
+def home_speech():
+    """
+    The speech of the Hon'ble Prime Minister on KTS 5.0 on the home page (data/home_speech.json, 1.2.264; CICT, 7 December 2026:
+    "https://www.youtube.com/shorts/pPDZAIoSbN8 Prime Minister's Speech on KTS 5.0 give link on the home page"): the short on YouTube,
+    its channel and its day; None without the file.
+    """
+    path = current_app.config["DATA_DIR"] / "home_speech.json"
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 # the video guide to the portal (1.2.128): four videos on CICT's YouTube channel, data/guide_videos.json
