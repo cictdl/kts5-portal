@@ -14,6 +14,8 @@ mailed to those that are behind (version 1.2.52).
   submits it; the student is no longer reminded). Where two are due on one morning, only the later one goes.
 * CICT, or the Nodal Officer of the State/UT, can send a reminder by hand to the institutions that
   are behind (Console > Progress): once a day to each.
+* CICT can mail a reminder to the institutions of the lists of the Nodal Officers that have not yet nominated a student, up to the
+  day of the lists (nominate.listed_until): to the coordinator, the Head of the Institution in copy, once a day to each (1.2.267).
 """
 import json
 from datetime import date
@@ -255,6 +257,113 @@ def remind_now(rows, user, today=None):
     conn.commit()
     send_later(messages)
     return count
+
+
+# ---- the institutions of the lists of the Nodal Officers that have not yet nominated a student (1.2.267) ----------------------------
+# CICT, 8 December 2026: "send emails to the 379 Institutions selected by the Nodal Officers that have not yet nominated a student
+# from the portal. before sending show me the mail"; shown the mail: "Approve a shorter version", "Coordinator + Head copy".
+LISTED_SUBJECT = "KTS 5.0: nominate your student by "      # as kts/mailq.py knows it (LISTED): these mails go while sending is paused
+# Three institutions of the lists are without a nomination of their own and are not reminded: the nomination of the college stands
+# under another registration of it (the document of the institutions not yet nominated gives the same notes).
+LISTED_SKIP = {
+    "KTS5-HEI-08826": "the student's application stands under the college's earlier registration, KTS5-HEI-00076",
+    "KTS5-HEI-08717": "the same college as KTS5-HEI-06956, which has nominated",
+    "KTS5-HEI-08716": "the same college as KTS5-HEI-06956, which has nominated",
+}
+
+
+def listed_pending(rows=None):
+    """
+    The institutions of the lists of the Nodal Officers that have not yet nominated a student - accepted, on the list of the Nodal
+    Officer of its State/UT, no nomination submitted - while the day of the lists (nominate.listed_until) has not passed; without
+    the three of LISTED_SKIP. None after that day.
+    """
+    from .db import all_settings
+    from .heis import listed_open
+    settings = all_settings()
+    return [r for r in behind(institutions() if rows is None else rows) if r["ref"] not in LISTED_SKIP and listed_open(r, settings)]
+
+
+def _listed_text(name, ref, unit, coordinator, winner=None):
+    """(subject, body) of the reminder to the coordinator of an institution of the lists."""
+    from .heis import listed_until_words
+    from .utils import inst_code_mail
+    base = current_app.config["BASE_URL"]
+    until = listed_until_words()
+    how = ("sign in with this e-mail address: a code is mailed to it" if inst_code_mail()
+           else "sign in with this e-mail address and the coordinator's mobile number")
+    if winner:      # a student is selected: the nomination alone remains
+        state = f"and has selected {winner} but has not yet submitted the nomination"
+        ask = f"Please submit the nomination of {winner} on the institution's page on or before {until} (IST):"
+    else:
+        state = "and has not yet nominated a student"
+        ask = f"Please assess your students, select one and submit the nomination on the institution's page on or before {until} (IST):"
+    body = (f"Dear {coordinator or 'Coordinator'},\n\n"
+            f"{name} ({ref}) is on the list of institutions selected by the Nodal Officer of {unit} for Kashi Tamil Sangamam 5.0 – "
+            f"Thirukkural Payilvom, {state}.\n\n"
+            f"{ask}\n{base}/institution/login\n({how})\n\n"
+            f"Questions: {_contact()}\n\nCentral Institute of Classical Tamil, Chennai")
+    return f"{LISTED_SUBJECT}{until} – {name} ({ref})", body
+
+
+def listed_mails(inst):
+    """[(address, subject, body)] of the reminder to one institution of the lists: its coordinator, and its Head in copy."""
+    coordinator = (inst["coord_name"] or "").strip()
+    subject, body = _listed_text(inst["name"], inst["ref"], unit_name(inst["state"]), coordinator,
+                                 inst["winner_name"] if inst["stage"] == "selected" else None)
+    to = (inst["coord_email"] or "").strip()
+    out = [(to, subject, body)] if to else []
+    head = (inst["head_email"] or "").strip()
+    if out and head and head.lower() != to.lower():
+        out.append((head, subject, f"Dear {(inst['head_name'] or '').strip() or 'Head of the Institution'},\n\n"
+                    f"For your information: the reminder below has gone to the Institutional Coordinator of {inst['name']}"
+                    f"{', ' + coordinator if coordinator else ''}.\n\n" + "-" * 60 + "\n\n" + body))
+    return out
+
+
+def remind_listed(user, today=None):
+    """
+    The reminder to the institutions of the lists that have not yet nominated, once a day to each: queued as mails to one person, so
+    that they go before the mails of lists and - each while it still holds (kts/mailq.py, LISTED) - while sending is paused. Gives
+    (the institutions reminded, the mails queued).
+    """
+    today = today or now_ist().date()
+    conn = get_db()
+    now = utcnow()
+    count = mails = 0
+    for inst in listed_pending():
+        messages = listed_mails(inst)
+        if not messages or not _mark(conn, inst["id"], f"listed:{today.isoformat()}", user["id"] if user else None):
+            continue
+        for to_addr, subject, body in messages:
+            conn.execute("INSERT INTO outbox(to_addr, subject, body, status, created_at, priority) VALUES(?,?,?,?,?,0)",
+                         (to_addr, subject, body, "queued", now))
+        count += 1
+        mails += len(messages)
+    conn.commit()
+    if mails:
+        from . import mailq
+        mailq.wake()
+    return count, mails
+
+
+def listed_card(today=None):
+    """
+    What the Console's page of the progress shows of this reminder: how many institutions of the lists have not yet nominated,
+    how many of them have had the reminder today and how many are due now, the day of the lists, and the mail as it goes (with
+    the places of the names); None when the day of the lists has passed or none is set.
+    """
+    from .heis import listed_until, listed_until_words
+    if not listed_until() or now_ist().strftime("%Y-%m-%dT%H:%M") > listed_until():
+        return None
+    today = today or now_ist().date()
+    pending = listed_pending()
+    had = {r["institution_id"] for r in query("SELECT institution_id FROM institution_reminders WHERE kind = ?", (f"listed:{today.isoformat()}",))}
+    sent = query("SELECT COUNT(DISTINCT institution_id) AS n FROM institution_reminders WHERE kind LIKE 'listed:%'", one=True)["n"]
+    subject, body = _listed_text("[Name of the institution]", "[KTS5-HEI-number]", "[State/UT]", "[Institutional Coordinator]")
+    return {"pending": len(pending), "today": sum(1 for r in pending if r["id"] in had),
+            "due": sum(1 for r in pending if r["id"] not in had and (r["coord_email"] or "").strip()),
+            "sent": sent, "until": listed_until_words(), "subject": subject, "body": body}
 
 
 def daily(app, now=None):

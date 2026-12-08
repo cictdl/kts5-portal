@@ -49,6 +49,24 @@
   </form>
   {% endif %}
 </div>
+{# The reminder to the institutions of the lists of the Nodal Officers that have not yet nominated a student (1.2.267; CICT,
+   8 December 2026: "send emails to the 379 Institutions selected by the Nodal Officers that have not yet nominated a student from
+   the portal. before sending show me the mail"): the number, the mail as it goes, and the button - CICT's staff only. #}
+{% if listed %}
+<div class="card" id="listed-reminder" style="margin:18px 0">
+  <h3 style="margin-top:0">Reminder to the institutions on the Nodal Officers’ lists that have not yet nominated</h3>
+  <p class="small" style="margin:0 0 8px"><b>{{ listed.pending }}</b> institution(s) of the lists have not yet nominated a student; the nomination is open for them until <b>{{ listed.until }}</b> (IST).
+    {{ listed.today }} of them {{ 'has' if listed.today == 1 else 'have' }} had this reminder today{% if listed.sent %}; {{ listed.sent }} institution(s) in all so far{% endif %}.</p>
+  <details class="small" style="margin:0 0 10px"><summary>The mail as it goes (to the Institutional Coordinator; the Head of the Institution receives a copy)</summary>
+    <p style="margin:8px 0 4px"><b>Subject:</b> {{ listed.subject }}</p>
+    <pre style="white-space:pre-wrap;margin:0;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);font:inherit">{{ listed.body }}</pre>
+  </details>
+  <form method="post" class="btn-row" style="margin:0"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="remind_listed">
+    <button class="btn sm"{% if not listed.due %} disabled{% endif %} data-confirm="Mail the reminder now to the {{ listed.due }} institution(s) of the Nodal Officers’ lists that have not yet nominated? The Institutional Coordinator receives it and the Head of the Institution a copy. Each institution receives it at most once a day.">✉ Mail the reminder to the {{ listed.due }} institution(s) now</button>
+    <span class="small muted">It goes while sending is paused too, and only while the institution has still not nominated.</span>
+  </form>
+</div>
+{% endif %}
 
 <h3>Institutions</h3>
 <form method="get" class="filters">

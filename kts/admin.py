@@ -1436,6 +1436,17 @@ def progress():
     if request.method == "POST":
         if not has_perm(user, "hei.decide"):
             abort(403)
+        if (request.form.get("action") or "") == "remind_listed":
+            # the institutions of the lists of the Nodal Officers that have not yet nominated (1.2.267): CICT's staff only
+            if scope is not None:
+                abort(403)
+            n, mails = PROGRESS.remind_listed(user)
+            audit("listed_institutions_reminded", "institution", None, detail={"count": n, "mails": mails}, user=user, ip=client_ip())
+            flash(f"The reminder is queued to {n} institution(s) of the Nodal Officers’ lists that have not yet nominated ({mails} mail(s): "
+                  "the coordinator, and the Head of the Institution in copy)." if n
+                  else "No reminder queued: no institution of the lists is without a nomination, each has had the reminder today, or "
+                       "the last day of the lists has passed.", "success" if n else "info")
+            return redirect(url_for("admin.progress"))
         state = (request.form.get("state") or "").strip()
         if state and scope is not None and state not in scope:
             abort(404)
@@ -1461,7 +1472,9 @@ def progress():
                            more=max(len(shown) - INST_ROWS_SHOWN, 0), shown_count=len(shown), behind_count=len(behind),
                            f=f, stage=stage, stages=PROGRESS_STAGES, stage_names=PROGRESS.STAGE_NAMES, scope=scope,
                            settings=settings, plan=plan, reg_end=reg_end, sent=PROGRESS.sent_counts(scope),
-                           can_remind=has_perm(user, "hei.decide"), today=now_ist().date())
+                           can_remind=has_perm(user, "hei.decide"), today=now_ist().date(),
+                           # the reminder to the institutions of the lists that have not yet nominated (1.2.267): CICT's staff only
+                           listed=PROGRESS.listed_card() if scope is None and has_perm(user, "hei.decide") else None)
 
 
 @bp.route("/progress.xlsx")
@@ -2228,7 +2241,7 @@ SETTING_GROUPS = [
     ("Mail", [("mail.daily_limit", "Mails sent in 24 hours at most (a Google Workspace account sends about 2,000 a day)", "number"),
               ("mail.per_minute", "Mails sent in one minute at most", "number"),
               ("mail.paused", "Sending paused (new mails wait in the queue; the mail of the account of a Nodal Officer and, while they are mailed, the sign-in codes of the institutions go at once all the same)", "bool"),
-              ("mail.pause_pass", "While sending is paused, these mails still go while they are still valid, within the limits above: the mails of the nomination (to the student: selected, and the application number; to the coordinator: to submit the nomination, and that it is submitted) and the mail that tells a student that the application is verified; the mails of the other kinds wait", "bool"),
+              ("mail.pause_pass", "While sending is paused, these mails still go while they are still valid, within the limits above: the mails of the nomination (to the student: selected, and the application number; to the coordinator: to submit the nomination, and that it is submitted) and the mail that tells a student that the application is verified; also the reminder to the institutions of the Nodal Officers’ lists that have not yet nominated (Progress); the mails of the other kinds wait", "bool"),
               ("inst.code_mail", "Sign-in codes mailed to the participating institutions (off: an institution signs in with the e-mail address and the coordinator's mobile number of its registration, and no mail is sent)", "bool")]),
     ("Contact", [("contact.email", "Helpdesk email", "text"), ("contact.phone", "Helpdesk phone", "text"), ("contact.address", "Postal address", "text"),
                  ("contact.notify", "Every message of the contact form is also e-mailed to this address (empty: none)", "text")]),

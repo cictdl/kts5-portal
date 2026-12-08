@@ -20,7 +20,8 @@ A mail that fails for a passing reason (no connection, the server busy, 4xx) is 
 2, 4, 8, 16 minutes, MAX_ATTEMPTS times in all; one that the server refuses for good (5xx, an address
 that does not exist) is marked failed at once. When Google says that the daily quota is used up, the
 sender waits QUOTA_PAUSE_MINUTES and sends nothing in between. mail.paused stops the sender - but for the sign-in codes
-(1.2.207) and, while mail.pause_pass is on, the mails of the nomination and of the verification that still hold (passing, 1.2.242).
+(1.2.207) and, while mail.pause_pass is on, the mails of the nomination and of the verification that still hold (passing, 1.2.242)
+and the reminder to the institutions of the lists of the Nodal Officers that have not yet nominated (1.2.267).
 
 A mail is claimed (status 'sending') before it is sent, so that two senders never send it twice; a
 claim older than CLAIM_MINUTES (the portal stopped in the middle) is given back to the queue.
@@ -52,7 +53,12 @@ SUBMIT = "KTS 5.0: submit the nomination of "                 # to the coordinat
 RECEIVED = "KTS 5.0 application received: "                   # to the student: ... <application number>
 SUBMITTED = ("KTS 5.0: the nomination of ", " is submitted (")      # to the coordinator: ... <student> is submitted (<application number>)
 VERIFIED = ("KTS 5.0: application ", " verified")             # to the student: ... <application number> verified
-PASS_LIKE = (SELECTED + "%", SUBMIT + "% (%)", RECEIVED + "%", SUBMITTED[0] + "%" + SUBMITTED[1] + "%)", VERIFIED[0] + "%" + VERIFIED[1])
+# to the coordinator and the Head of an institution of the lists of the Nodal Officers that has not yet nominated (1.2.267; CICT,
+# 8 December 2026: "send emails to the 379 Institutions selected by the Nodal Officers that have not yet nominated a student"):
+# ... <the day of the lists> - <institution> (<reference>), as kts/progress.py writes it
+LISTED = "KTS 5.0: nominate your student by "
+PASS_LIKE = (SELECTED + "%", SUBMIT + "% (%)", RECEIVED + "%", SUBMITTED[0] + "%" + SUBMITTED[1] + "%)", VERIFIED[0] + "%" + VERIFIED[1],
+             LISTED + "% (%)")
 
 
 def _day_of_the_lists(body, settings, inst):
@@ -84,6 +90,14 @@ def _holds(conn, row, settings):
     def stands(a):
         return a is not None and (a["status"] or "") not in ("withdrawn", "rejected")
 
+    if subject.startswith(LISTED) and subject.endswith(")"):
+        # the reminder to an institution of the lists: while it has still not nominated and may, to its coordinator or Head of today
+        from .heis import listed_open
+        inst = conn.execute("SELECT * FROM institutions WHERE ref = ? AND status = 'accepted' AND application_id IS NULL",
+                            (subject.rsplit("(", 1)[1][:-1].strip(),)).fetchone()
+        if inst is None or not listed_open(inst, settings):
+            return False, body
+        return to in {(inst[k] or "").strip().lower() for k in ("coord_email", "head_email")} - {""}, body
     if subject.startswith(RECEIVED):
         a = application(subject[len(RECEIVED):])
         return stands(a) and (a["email"] or "").strip().lower() == to, body
