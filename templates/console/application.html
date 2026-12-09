@@ -73,6 +73,21 @@
       </form>
     </div>
     {% endif %}
+    {# A wrong file put right (1.2.268): CICT's staff only, as the withdrawal #}
+    {% if has_perm(current_user, 'apps.verify') and current_user.role != 'nodal' %}
+    <div class="card" style="margin-top:14px" id="replace-file">
+      <h3>Replace an uploaded file</h3>
+      <p class="small muted">When the institution has uploaded a wrong file – another student’s photograph, an ID card in place of the nomination form – put the right one, sent by the institution, in its place. The wrong file is removed for good. Nothing is mailed; the history keeps a line.</p>
+      <form method="post" enctype="multipart/form-data" data-confirm="Replace this file of {{ a.app_no }}? The file it replaces is removed for good.">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="replace_file">
+        <div class="field"><label for="kind">File to replace</label><select id="kind" name="kind">{% for kind, what, types in replaceable %}<option value="{{ kind }}">{{ what[0]|upper }}{{ what[1:] }} ({{ types }})</option>{% endfor %}</select></div>
+        <div class="field"><label for="file">The right file</label><input id="file" name="file" type="file" accept=".jpg,.jpeg,.png,.pdf" required></div>
+        <div class="field"><label for="reason_file">Reason (kept in the history)</label><input id="reason_file" name="reason" maxlength="200"></div>
+        <div class="btn-row" style="margin-top:10px"><button class="btn sm secondary">Replace the file</button></div>
+      </form>
+    </div>
+    {% endif %}
     {% if has_perm(current_user, 'apps.delete') %}
     <div class="card" style="margin-top:14px">
       <h3>Delete this application</h3>

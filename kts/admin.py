@@ -25,7 +25,7 @@ from .auth import PERMS, ROLES, current_user, has_perm, login_required, state_sc
 from .db import (DEFAULT_SETTINGS, INSTITUTE_HEAD, NODAL_FIELDS, NODAL_OFFICERS, SOCIAL_LINKS, all_settings, audit, execute, executemany, get_setting, query,
                  set_setting, utcnow)
 from .public import CATEGORIES
-from .utils import (RESOURCE_EXT, client_ip, csv_bytes, exam_window, file_folder, now_ist, paginate, parse_iso,
+from .utils import (DOC_EXT, IMAGE_EXT, RESOURCE_EXT, client_ip, csv_bytes, exam_window, file_folder, now_ist, paginate, parse_iso,
                     fmt_date, registration_state, safe_int, save_upload, send_again, send_mail, valid_email, xlsx_bytes,
                     mail_check, SHEET_MAX_BYTES, sheet_rows)
 
@@ -244,6 +244,41 @@ def applications_export(fmt):
                     headers={"Content-Disposition": f"attachment; filename={name}-{stamp}.csv"})
 
 
+# the files of an application that CICT puts right when the institution has uploaded a wrong one (1.2.268; CICT, 9 December 2026:
+# "In the students' photo section, a different photo has been uploaded" and "The student's Aadhaar has been uploaded by mistake in
+# place of the Nomination Form"): the column, the folder, what the form calls it, the types and the limit of the application form
+REPLACEABLE = {
+    "photo": ("photo_path", "photos", "photograph", IMAGE_EXT, "PHOTO_MAX_BYTES"),
+    "idproof": ("idproof_path", "idproofs", "ID proof", DOC_EXT, "IDPROOF_MAX_BYTES"),
+    "nomination": ("nomination_path", "nominations", "nomination form", DOC_EXT, "NOMINATION_MAX_BYTES"),
+}
+
+
+def _size_text(n):
+    return f"{n // (1024 * 1024)} MB" if n % (1024 * 1024) == 0 else f"{n // 1024} KB"
+
+
+def _replaceable():
+    """[(kind, what, 'JPG or PNG, up to 600 KB')] for the card "Replace an uploaded file" of the Console's application page."""
+    out = []
+    for kind, (_column, _folder, what, exts, limit) in REPLACEABLE.items():
+        types = " or ".join(", ".join(sorted(e.upper() for e in exts if e != "jpeg")).rsplit(", ", 1))
+        out.append((kind, what, f"{types}, up to {_size_text(current_app.config[limit])}"))
+    return out
+
+
+def _remove_upload(rel, app_no):
+    """Remove an uploaded file of an application for good; a path outside the upload folder is left alone."""
+    folder = Path(current_app.config["UPLOAD_DIR"]).resolve()
+    path = (folder / rel).resolve() if rel else None
+    if path is None or folder not in path.parents:
+        return
+    try:
+        path.unlink(missing_ok=True)
+    except OSError as exc:
+        current_app.logger.warning("An uploaded file of the application %s stays on the disk (%s).", app_no, exc)
+
+
 @bp.route("/applications/<int:aid>", methods=["GET", "POST"])
 @login_required("apps.view")
 def application(aid):
@@ -303,6 +338,29 @@ def application(aid):
                 audit("application_deleted", "application", aid, detail=f"{row['app_no']} {reason}".strip(), user=user, ip=client_ip())
                 flash(f"Application {row['app_no']} was deleted with its uploaded files.", "success")
                 return redirect(url_for("admin.applications"))
+        elif action == "replace_file":
+            # a wrong file put right by CICT (1.2.268): the right one, sent by the institution, takes the place of the wrong one,
+            # which is removed for good - it can be another student's photograph or an ID card in place of the nomination form
+            spec = REPLACEABLE.get(request.form.get("kind") or "")
+            if spec is None:
+                abort(400)
+            column, folder_name, what, exts, limit = spec
+            reason = (request.form.get("reason") or "").strip()[:200]
+            try:
+                new_path = save_upload(request.files.get("file"), folder_name, exts, current_app.config[limit])[0]
+            except ValueError as exc:
+                types = dict((k, t) for k, _w, t in _replaceable())[request.form.get("kind")]
+                flash({"missing": f"Nothing was replaced: choose the right {what}.",
+                       "size": f"Nothing was replaced: the file is empty or too large ({types})."}.get(
+                          str(exc), f"Nothing was replaced: the {what} must be {types.rsplit(', up to', 1)[0]}."), "error")
+            else:
+                old_path = row[column]
+                execute(f"UPDATE applications SET {column} = ?, updated_at = ? WHERE id = ?", (new_path, now, aid))
+                if old_path and old_path != new_path:
+                    _remove_upload(old_path, row["app_no"])
+                audit("application_file_replaced", "application", aid, detail=f"{what} replaced" + (f": {reason}" if reason else ""),
+                      user=user, ip=client_ip())
+                flash(f"The {what} of {row['app_no']} was replaced; the earlier file is removed.", "success")
         elif action == "reset_exam" and has_perm(user, "exam.manage"):
             execute("DELETE FROM exam_sessions WHERE application_id = ?", (aid,))
             execute("UPDATE applications SET exam_score = NULL, exam_rank = NULL, updated_at = ? WHERE id = ?", (now, aid))
@@ -326,7 +384,8 @@ def application(aid):
         entry = query("SELECT status FROM bank_details WHERE application_id = ?", (aid,), one=True)
         bank = entry["status"] if entry else "none"
     return render_template("console/application.html", a=row, exam=exam, same_college=same_college, history=history,
-                           verifier=verifier, merit=merit, bank=bank, lang_name=K.lang_label(row["pref_lang"]))
+                           verifier=verifier, merit=merit, bank=bank, lang_name=K.lang_label(row["pref_lang"]),
+                           replaceable=_replaceable())
 
 
 def _delete_application(row):
@@ -340,15 +399,8 @@ def _delete_application(row):
     execute("DELETE FROM paper_files WHERE paper_id IN (SELECT id FROM papers WHERE application_id = ?)", (row["id"],))
     execute("DELETE FROM papers WHERE application_id = ?", (row["id"],))
     execute("DELETE FROM applications WHERE id = ?", (row["id"],))
-    folder = Path(current_app.config["UPLOAD_DIR"]).resolve()
     for rel in (row["photo_path"], row["idproof_path"], row["nomination_path"]):
-        path = (folder / rel).resolve() if rel else None
-        if path is None or folder not in path.parents:
-            continue
-        try:
-            path.unlink(missing_ok=True)
-        except OSError as exc:
-            current_app.logger.warning("An uploaded file of the deleted application %s stays on the disk (%s).", row["app_no"], exc)
+        _remove_upload(rel, row["app_no"])
 
 
 @bp.route("/applications/bulk", methods=["POST"])
