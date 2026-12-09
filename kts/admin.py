@@ -384,6 +384,27 @@ def application(aid):
                       user=user, ip=client_ip())
                 flash(f"The date of birth of {row['app_no']} is now {fmt_date(day)}. The candidate signs in with it from now on.",
                       "success")
+        elif action == "release_institution":
+            # a withdrawn nomination (1.2.270; CICT, 9 December 2026, of KTS5-2026-000045: "The institute wants to nominate new
+            # student as per the advice of the Nodal officer of the state"): the institution that still holds the withdrawn
+            # application is released - its selection and its nomination link are cleared, and it selects and nominates another
+            # student on its page while the nomination is open for it; the application stays withdrawn, with its history
+            reason = (request.form.get("reason") or "").strip()[:200]
+            held = query("SELECT * FROM institutions WHERE application_id = ?", (aid,), one=True)
+            if row["status"] != "withdrawn":
+                flash("Nothing was changed: an institution is released only from a withdrawn application.", "error")
+            elif held is None:
+                flash("Nothing was changed: no institution holds this application.", "error")
+            else:
+                execute("UPDATE institutions SET application_id = NULL, winner_id = NULL, winner_at = NULL, reg_token = NULL, "
+                        "updated_at = ? WHERE id = ?", (now, held["id"]))
+                audit("institution_released", "institution", held["id"],
+                      detail=f"released from the withdrawn application {row['app_no']}" + (f": {reason}" if reason else ""),
+                      user=user, ip=client_ip())
+                audit("application_institution_released", "application", aid,
+                      detail=f"{held['ref']} may nominate another student" + (f": {reason}" if reason else ""), user=user, ip=client_ip())
+                flash(f"{held['name']} ({held['ref']}) may now select and nominate another student on its page. "
+                      f"{row['app_no']} stays withdrawn.", "success")
         elif action == "reset_exam" and has_perm(user, "exam.manage"):
             execute("DELETE FROM exam_sessions WHERE application_id = ?", (aid,))
             execute("UPDATE applications SET exam_score = NULL, exam_rank = NULL, updated_at = ? WHERE id = ?", (now, aid))
@@ -406,9 +427,24 @@ def application(aid):
     if row["status"] == "selected" and has_perm(user, "stipend"):
         entry = query("SELECT status FROM bank_details WHERE application_id = ?", (aid,), one=True)
         bank = entry["status"] if entry else "none"
+    # the institution that still holds this application, once withdrawn (1.2.270): may it nominate another student now, and if not, why
+    held = query("SELECT * FROM institutions WHERE application_id = ?", (aid,), one=True) if row["status"] == "withdrawn" else None
+    held_note = ""
+    if held is not None:
+        settings = all_settings()
+        if held["status"] != "accepted":
+            held_note = f"It is {held['status']} on the page Institutions: register it there first, or it cannot nominate."
+        elif not HEI.on_list(held):
+            held_note = f"It is not on the list of the Nodal Officer of {held['state']}: it cannot nominate while it is not."
+        elif not HEI.listed_open(held, settings):
+            held_note = "The nomination is closed for the institutions on the lists: it cannot nominate now."
+        held_until = HEI.listed_until_words(settings)
+    else:
+        held_until = ""
     return render_template("console/application.html", a=row, exam=exam, same_college=same_college, history=history,
                            verifier=verifier, merit=merit, bank=bank, lang_name=K.lang_label(row["pref_lang"]),
-                           replaceable=_replaceable(), dob_range=(DOB_FIRST.isoformat(), DOB_LAST.isoformat()))
+                           replaceable=_replaceable(), dob_range=(DOB_FIRST.isoformat(), DOB_LAST.isoformat()),
+                           held=held, held_note=held_note, held_until=held_until)
 
 
 def _delete_application(row):

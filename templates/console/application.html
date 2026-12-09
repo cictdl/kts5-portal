@@ -102,6 +102,21 @@
       </form>
     </div>
     {% endif %}
+    {# An institution whose nomination is withdrawn nominates another student (1.2.270): CICT's staff only, as the withdrawal #}
+    {% if held and has_perm(current_user, 'apps.verify') and current_user.role != 'nodal' %}
+    <div class="card" style="margin-top:14px" id="release-institution">
+      <h3>Let the institution nominate another student</h3>
+      <p class="small muted"><b>{{ held.name }}</b> ({{ held.ref }}, {{ held.state }}) still holds this withdrawn application, so it cannot select or nominate anyone else. Release it: its selection and its nomination link are cleared, and the institution selects another student and submits the nomination on its page{% if held_until %} – open for the institutions on the lists until {{ held_until }}{% endif %}. {{ a.app_no }} stays withdrawn. Nothing is mailed; the history keeps a line.</p>
+      {% if held_note %}<p class="small" style="color:var(--red,#b42318)">{{ held_note }}</p>{% endif %}
+      <p class="small muted">The institution signs in with the e-mail address or the mobile number of its Institutional Coordinator: now {{ held.coord_name }}{% if held.coord_designation %} ({{ held.coord_designation }}){% endif %}. If these are the student’s, correct them first: <a href="{{ url_for('admin.institution_edit', iid=held.id) }}">edit the institution</a>.</p>
+      <form method="post" data-confirm="Release {{ held.name }} from {{ a.app_no }}, so that it nominates another student?">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="release_institution">
+        <div class="field"><label for="reason_release">Reason (kept in the history)</label><input id="reason_release" name="reason" maxlength="200"></div>
+        <div class="btn-row" style="margin-top:10px"><button class="btn sm secondary">Release the institution</button></div>
+      </form>
+    </div>
+    {% endif %}
     {% if has_perm(current_user, 'apps.delete') %}
     <div class="card" style="margin-top:14px">
       <h3>Delete this application</h3>

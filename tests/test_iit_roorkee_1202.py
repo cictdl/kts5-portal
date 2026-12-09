@@ -22,8 +22,8 @@ PAGE = "/console/applications/selected-institutions"
 def test_on_the_list_of_uttarakhand():
     lists = json.loads((ROOT / "data" / "selected_lists.json").read_text(encoding="utf-8"))
     (uk,) = [one for one in lists["lists"] if one["states"] == ["Uttarakhand"]]
-    assert len(uk["refs"]) == 5 and uk["refs"][-1] == REF and lists["total"] == 991
-    assert sum(len(one["refs"]) for one in lists["lists"]) == 991 and sum(one["refs"].count(REF) for one in lists["lists"]) == 1
+    assert len(uk["refs"]) == 5 and uk["refs"][-1] == REF and lists["total"] == 992      # 992 since 1.2.270
+    assert sum(len(one["refs"]) for one in lists["lists"]) == 992 and sum(one["refs"].count(REF) for one in lists["lists"]) == 1
     assert "also IIT Roorkee of Uttarakhand (KTS5-HEI-08740)" in lists["about"] and lists["date"] == "2026-11-28"
     from kts import heis as HEI
     app = make_app(ADMIN_PASSWORD=None)
