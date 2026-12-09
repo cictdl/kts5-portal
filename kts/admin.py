@@ -254,6 +254,10 @@ REPLACEABLE = {
 }
 
 
+# the dates of birth that the application form takes (templates/public/register.html), for a correction by CICT (1.2.269)
+DOB_FIRST, DOB_LAST = date(1985, 1, 1), date(2012, 12, 31)
+
+
 def _size_text(n):
     return f"{n // (1024 * 1024)} MB" if n % (1024 * 1024) == 0 else f"{n // 1024} KB"
 
@@ -361,6 +365,25 @@ def application(aid):
                 audit("application_file_replaced", "application", aid, detail=f"{what} replaced" + (f": {reason}" if reason else ""),
                       user=user, ip=client_ip())
                 flash(f"The {what} of {row['app_no']} was replaced; the earlier file is removed.", "success")
+        elif action == "correct_dob":
+            # a date of birth entered wrongly (1.2.269; CICT, 9 December 2026: "KTS5-2026-000319 for how to change the DOB"): CICT
+            # puts the right one, within the range of the application form; the candidate signs in with it from now on
+            reason = (request.form.get("reason") or "").strip()[:200]
+            try:
+                day = date.fromisoformat((request.form.get("dob") or "").strip())
+            except ValueError:
+                day = None
+            if day is None or not DOB_FIRST <= day <= DOB_LAST:
+                flash(f"Nothing was changed: give a date of birth from {fmt_date(DOB_FIRST)} to {fmt_date(DOB_LAST)}.", "error")
+            elif day.isoformat() == row["dob"]:
+                flash("Nothing was changed: that is the date of birth on the application already.", "error")
+            else:
+                execute("UPDATE applications SET dob = ?, updated_at = ? WHERE id = ?", (day.isoformat(), now, aid))
+                audit("application_dob_corrected", "application", aid,
+                      detail=f"date of birth corrected from {row['dob']} to {day.isoformat()}" + (f": {reason}" if reason else ""),
+                      user=user, ip=client_ip())
+                flash(f"The date of birth of {row['app_no']} is now {fmt_date(day)}. The candidate signs in with it from now on.",
+                      "success")
         elif action == "reset_exam" and has_perm(user, "exam.manage"):
             execute("DELETE FROM exam_sessions WHERE application_id = ?", (aid,))
             execute("UPDATE applications SET exam_score = NULL, exam_rank = NULL, updated_at = ? WHERE id = ?", (now, aid))
@@ -385,7 +408,7 @@ def application(aid):
         bank = entry["status"] if entry else "none"
     return render_template("console/application.html", a=row, exam=exam, same_college=same_college, history=history,
                            verifier=verifier, merit=merit, bank=bank, lang_name=K.lang_label(row["pref_lang"]),
-                           replaceable=_replaceable())
+                           replaceable=_replaceable(), dob_range=(DOB_FIRST.isoformat(), DOB_LAST.isoformat()))
 
 
 def _delete_application(row):

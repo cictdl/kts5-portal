@@ -88,6 +88,20 @@
       </form>
     </div>
     {% endif %}
+    {# A date of birth entered wrongly (1.2.269): CICT's staff only, as the withdrawal #}
+    {% if has_perm(current_user, 'apps.verify') and current_user.role != 'nodal' %}
+    <div class="card" style="margin-top:14px" id="correct-dob">
+      <h3>Correct the date of birth</h3>
+      <p class="small muted">Now {{ a.dob|date }}. The candidate signs in to the candidate portal and the status page with the date of birth, so tell the student the corrected one. Nothing is mailed; the history keeps a line.</p>
+      <form method="post" data-confirm="Change the date of birth of {{ a.app_no }}? The candidate signs in with the new one from now on.">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="correct_dob">
+        <div class="field"><label for="dob_new">Correct date of birth</label><input id="dob_new" name="dob" type="date" min="{{ dob_range[0] }}" max="{{ dob_range[1] }}" value="{{ a.dob }}" required></div>
+        <div class="field"><label for="reason_dob">Reason (kept in the history)</label><input id="reason_dob" name="reason" maxlength="200"></div>
+        <div class="btn-row" style="margin-top:10px"><button class="btn sm secondary">Correct the date of birth</button></div>
+      </form>
+    </div>
+    {% endif %}
     {% if has_perm(current_user, 'apps.delete') %}
     <div class="card" style="margin-top:14px">
       <h3>Delete this application</h3>
