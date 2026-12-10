@@ -657,7 +657,9 @@ def selected_lists():
     list}; a Union Territory that Annexure-I pairs with a State has the list of the two. Since 1.2.258 also IIT Roorkee on the list
     of Uttarakhand, 991 institutions (CICT, 2 December 2026: "Add IIT Roorkee to list"); since 1.2.270 also Sarswati Mahavidyalaya,
     Ambikapur (KTS5-HEI-00147) on the list of Chhattisgarh, 992 institutions (CICT, 9 December 2026: "The institute wants to nominate
-    new student as per the advice of the Nodal offficer of the state").
+    new student as per the advice of the Nodal offficer of the state"); since 1.2.271 also the University of Kerala (KTS5-HEI-08849) on
+    the list of Kerala and Lakshadweep, 993 institutions (CICT, 10 December 2026: "add a new student for Kerala state ... nodal officer
+    authorized").
     """
     return _selected_lists(current_app.config["DATA_DIR"] / "selected_lists.json")
 

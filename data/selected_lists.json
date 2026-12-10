@@ -1,7 +1,7 @@
 {
- "about": "The lists of the selected institutions given by the Nodal Officers, as CICT gave them to the portal on 29 November 2026 (the document Institutions_List_28_11_2026: 31 lists, one for each row of Annexure-I, 990 institutions): \"This is the institutions selected by the Nodal Officers. The applications has to be from the list only.\" Each institution by its reference on the portal; where an institution registered twice, the registration that takes part. Nothing else of an institution and nothing of a person. Since 2 December 2026 (release 1.2.258) also IIT Roorkee of Uttarakhand (KTS5-HEI-08740), at CICT's word (\"Add IIT Roorkee to list\"): 991 institutions. Since 9 December 2026 (release 1.2.270) also Sarswati Mahavidyalaya, Ambikapur of Chhattisgarh (KTS5-HEI-00147), at CICT's word on the advice of the Nodal Officer of Chhattisgarh (\"The institute wants to nominate new student as per the advice of the Nodal offficer of the state\"): 992 institutions.",
+ "about": "The lists of the selected institutions given by the Nodal Officers, as CICT gave them to the portal on 29 November 2026 (the document Institutions_List_28_11_2026: 31 lists, one for each row of Annexure-I, 990 institutions): \"This is the institutions selected by the Nodal Officers. The applications has to be from the list only.\" Each institution by its reference on the portal; where an institution registered twice, the registration that takes part. Nothing else of an institution and nothing of a person. Since 2 December 2026 (release 1.2.258) also IIT Roorkee of Uttarakhand (KTS5-HEI-08740), at CICT's word (\"Add IIT Roorkee to list\"): 991 institutions. Since 9 December 2026 (release 1.2.270) also Sarswati Mahavidyalaya, Ambikapur of Chhattisgarh (KTS5-HEI-00147), at CICT's word on the advice of the Nodal Officer of Chhattisgarh (\"The institute wants to nominate new student as per the advice of the Nodal offficer of the state\"): 992 institutions. Since 10 December 2026 (release 1.2.271) also the University of Kerala (KTS5-HEI-08849), on the list of Kerala and Lakshadweep, at CICT's word (\"add a new student for Kerala state ... nodal officer authorized\"): 993 institutions.",
  "date": "2026-11-28",
- "total": 992,
+ "total": 993,
  "lists": [
   {
    "states": [
@@ -326,7 +326,8 @@
     "KTS5-HEI-07096",
     "KTS5-HEI-07026",
     "KTS5-HEI-01126",
-    "KTS5-HEI-08114"
+    "KTS5-HEI-08114",
+    "KTS5-HEI-08849"
    ]
   },
   {

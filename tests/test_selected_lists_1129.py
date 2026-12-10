@@ -28,7 +28,7 @@ from test_two_sections_1126 import _main, _names, _sections, fresh_figures  # no
 
 LISTS = json.loads((ROOT / "data" / "selected_lists.json").read_text(encoding="utf-8"))
 SIZES = {"Andhra Pradesh": 17, "Arunachal Pradesh": 7, "Assam": 16, "Bihar": 15, "Chhattisgarh": 21, "Goa": 6, "Gujarat": 46, "Haryana": 9,
-         "Himachal Pradesh": 19, "Jharkhand": 24, "Karnataka": 39, "Kerala": 21, "Madhya Pradesh": 74, "Maharashtra": 115, "Manipur": 15,
+         "Himachal Pradesh": 19, "Jharkhand": 24, "Karnataka": 39, "Kerala": 22, "Madhya Pradesh": 74, "Maharashtra": 115, "Manipur": 15,
          "Meghalaya": 3, "Mizoram": 3, "Nagaland": 1, "Odisha": 35, "Punjab": 8, "Rajasthan": 53, "Sikkim": 10, "Tamil Nadu": 50,
          "Telangana": 28, "Tripura": 6, "Uttar Pradesh": 187, "Uttarakhand": 5, "West Bengal": 68, "Delhi": 40, "Jammu and Kashmir": 46,
          "Puducherry": 5}
@@ -51,10 +51,11 @@ def test_the_31_lists_of_28_november():
     nodal = json.loads((ROOT / "data" / "nodal_heis.json").read_text(encoding="utf-8"))
     assert sorted([h["state"], *h.get("covers", [])] for h in nodal) == sorted(one["states"] for one in lists)
     # 990 institutions, each once, by its reference on the portal; 991 since 1.2.258 (IIT Roorkee, Uttarakhand: tests/test_iit_roorkee_1202.py),
-    # 992 since 1.2.270 (Sarswati Mahavidyalaya, Ambikapur, Chhattisgarh: tests/test_release_institution_1209.py)
-    assert {one["states"][0]: len(one["refs"]) for one in lists} == SIZES and sum(SIZES.values()) == 992 == LISTS["total"]
+    # 992 since 1.2.270 (Sarswati Mahavidyalaya, Ambikapur, Chhattisgarh: tests/test_release_institution_1209.py), 993 since 1.2.271
+    # (the University of Kerala: tests/test_university_of_kerala_1210.py)
+    assert {one["states"][0]: len(one["refs"]) for one in lists} == SIZES and sum(SIZES.values()) == 993 == LISTS["total"]
     refs = [ref for one in lists for ref in one["refs"]]
-    assert len(set(refs)) == 992 and all(re.fullmatch(r"KTS5-HEI-\d{5}", ref) for ref in refs)
+    assert len(set(refs)) == 993 and all(re.fullmatch(r"KTS5-HEI-\d{5}", ref) for ref in refs)
     assert ON_LIST in next(one["refs"] for one in lists if one["states"][0] == LISTED) and OFF_LIST not in refs
     # nothing else of an institution (the two keys above) and nothing of a person
     flat = json.dumps(LISTS)
@@ -66,7 +67,7 @@ def test_who_is_on_the_list():
     app = _portal()
     with app.app_context():
         assert len(HEI.listed_states()) == 36 and {"Tamil Nadu", "Kerala", "Uttar Pradesh", "Lakshadweep", "Ladakh"} <= HEI.listed_states()
-        assert sum(len(refs) for refs in set(HEI.selected_lists().values())) == 992      # 991 since 1.2.258, 992 since 1.2.270
+        assert sum(len(refs) for refs in set(HEI.selected_lists().values())) == 993      # 991 since 1.2.258, 992 since 1.2.270, 993 since 1.2.271
         assert HEI.on_list({"ref": ON_LIST, "state": "Tamil Nadu"}) and HEI.on_list({"ref": f" {ON_LIST} ", "state": "Tamil Nadu"})
         # of the list of its own State/UT - the Union Territory that Annexure-I pairs with the State has the list of the two
         assert HEI.on_list({"ref": ON_LIST, "state": "Andaman and Nicobar Islands"}) and HEI.on_list({"ref": KERALA, "state": "Lakshadweep"})

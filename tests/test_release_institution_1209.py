@@ -27,8 +27,8 @@ STATE = "Chhattisgarh"
 def test_on_the_list_of_chhattisgarh():
     lists = json.loads((ROOT / "data" / "selected_lists.json").read_text(encoding="utf-8"))
     (cg,) = [one for one in lists["lists"] if one["states"] == [STATE]]
-    assert len(cg["refs"]) == 21 and cg["refs"][-1] == REF and lists["total"] == 992
-    assert sum(len(one["refs"]) for one in lists["lists"]) == 992 and sum(one["refs"].count(REF) for one in lists["lists"]) == 1
+    assert len(cg["refs"]) == 21 and cg["refs"][-1] == REF and lists["total"] == 993      # 993 since 1.2.271
+    assert sum(len(one["refs"]) for one in lists["lists"]) == 993 and sum(one["refs"].count(REF) for one in lists["lists"]) == 1
     assert "also Sarswati Mahavidyalaya, Ambikapur of Chhattisgarh (KTS5-HEI-00147)" in lists["about"] and lists["date"] == "2026-11-28"
     from kts import heis as HEI
     from conftest import make_app

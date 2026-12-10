@@ -126,7 +126,9 @@ def test_the_pages_show_the_days_of_the_letter():
         assert "27 Nov 2026</td>" in table[table.index("<bdi>" + title) - 40:table.index("<bdi>" + title)], title
     for gone in ("21 Nov 2026", "23 Nov 2026", "24 Nov 2026"):   # the days up to 1.2.208
         assert gone not in table, gone
-    assert "11 Jan 2027" not in schedule and "10 Dec 2026" not in schedule   # the central test still opens on 10 November
+    # the central test still opens on 10 November; in the main part of the page: its foot says "Last updated" with the day of the
+    # notices of a fresh database - today (failed on 10 December 2026 itself, 1.2.271)
+    assert "11 Jan 2027" not in table and "10 Dec 2026" not in table
 
 
 def test_the_letter_is_pinned_among_the_notices_with_its_file():
