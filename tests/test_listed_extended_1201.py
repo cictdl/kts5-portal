@@ -33,7 +33,7 @@ def _before(app):
 
 def test_the_new_day_and_the_notice():
     from kts.db import DEFAULT_SETTINGS, LISTED_NOTICE_1201, LISTED_NOTICE_1128
-    assert DEFAULT_SETTINGS["nominate.listed_until"] == "2026-12-10T17:00"      # 10 December since 1.2.262 (tests/test_listed_extended_1207.py)
+    assert DEFAULT_SETTINGS["nominate.listed_until"] == "2026-12-11T17:00"      # 10 December since 1.2.262, 11 December since 1.2.272
     assert LISTED_NOTICE_1128[0] == OLD and LISTED_NOTICE_1201[0] == NEW
     body = LISTED_NOTICE_1201[1]
     assert "until 5 December 2026, 5:00 PM (IST). The last date has been extended from 1 December 2026." in body

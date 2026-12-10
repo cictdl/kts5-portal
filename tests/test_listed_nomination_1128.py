@@ -1,5 +1,5 @@
 """
-The institutions on the lists of the Nodal Officers assess and nominate up to 10 December 2026, 5:00 PM (1.2.236). CICT, 28 November
+The institutions on the lists of the Nodal Officers assess and nominate up to 11 December 2026, 5:00 PM (1.2.236). CICT, 28 November
 2026: "the selected from List of selected institutions given by the Nodal Officers (https://kts.cict.in/institutions#hei-selected) can
 nominate the students for 3 days from now onwards. do all the modalities"; asked: "10 Dec 2026, 5:00 PM", "No mails", "Home band +
 notice", and then "send mail for nomination only": the usual mails of the selection and the nomination go for a listed
@@ -20,7 +20,7 @@ LISTED = "Tamil Nadu"     # a State/UT whose Nodal Officer has given the list of
 # data/selected_lists.json): one of the list of Tamil Nadu, and a reference of no list
 ON_LIST = "KTS5-HEI-00045"
 OFF_LIST = "KTS5-HEI-90001"
-TITLE = "Nomination open again until 10 December 2026, 5:00 PM for the institutions on the lists of the Nodal Officers"
+TITLE = "Nomination open again until 11 December 2026, 5:00 PM for the institutions on the lists of the Nodal Officers"
 FLOW = ("KTS 5.0: you are selected by", "KTS 5.0: submit the nomination of", "KTS 5.0 application received:",
         "KTS 5.0: the nomination of", "KTS 5.0: the student of")
 
@@ -54,8 +54,8 @@ def test_who_and_up_to_when(monkeypatch):
         # 21 States/UTs up to 1.2.240; every State/UT since the lists of 28 November 2026 (1.2.241)
         assert LISTED in HEI.listed_states() and "Kerala" in HEI.listed_states() and len(HEI.listed_states()) == 36
         row = query("SELECT * FROM institutions WHERE id = ?", (inst["id"],), one=True)
-        assert row["status"] == "accepted" and row["ref"] == ON_LIST and HEI.listed_until(all_settings()) == "2026-12-10T17:00"
-        for moment, shown in (("2026-11-28T12:00:00", True), ("2026-12-10T17:00:00", True), ("2026-12-10T17:01:00", False),
+        assert row["status"] == "accepted" and row["ref"] == ON_LIST and HEI.listed_until(all_settings()) == "2026-12-11T17:00"
+        for moment, shown in (("2026-11-28T12:00:00", True), ("2026-12-11T17:00:00", True), ("2026-12-11T17:01:00", False),
                               ("2026-12-14T09:00:00", False)):
             _at(monkeypatch, moment)
             assert HEI.listed_open(row, all_settings()) is shown, moment
@@ -67,7 +67,7 @@ def test_who_and_up_to_when(monkeypatch):
         assert HEI.flow_mail(all_settings()) is False and HEI.flow_mail(all_settings(), row) is True
         assert HEI.flow_mail(all_settings(), dict(row, state="Kerala")) is False
         assert HEI.flow_mail(all_settings(), dict(row, ref=OFF_LIST)) is False
-        _at(monkeypatch, "2026-12-10T17:01:00")
+        _at(monkeypatch, "2026-12-11T17:01:00")
         assert HEI.flow_mail(all_settings(), row) is False
         _at(monkeypatch, "2026-11-27T16:59:00")
         assert HEI.flow_mail(all_settings()) is True
@@ -85,11 +85,11 @@ def test_a_listed_institution_assesses_and_nominates_with_its_mails(monkeypatch)
     _at(monkeypatch, "2026-11-29T10:00:00")
     before = max([m["id"] for m in _mails(app)] or [0])
     home = coord.get("/institution").get_data(as_text=True)
-    assert "<b>The nomination is open again for your institution until 10 December 2026, 5:00 PM</b>" in home
+    assert "<b>The nomination is open again for your institution until 11 December 2026, 5:00 PM</b>" in home
     assert f"(the institutions on the list of the Nodal Officer of {LISTED})" in home and "No e-mail is sent in these days" not in home
-    assert "on or before <b>10 December 2026, 5:00 PM</b>" in home and "27 November 2026" not in home
+    assert "on or before <b>11 December 2026, 5:00 PM</b>" in home and "27 November 2026" not in home
     assert "The student is informed by e-mail; you then submit the nomination." in home     # the confirmation of "Select"
-    assert 'name="test_from"' in home and 'max="2026-12-10"' in home          # the assessment form, whatever camp.on says
+    assert 'name="test_from"' in home and 'max="2026-12-11"' in home          # the assessment form, whatever camp.on says
     # the online assessment, its days up to 1 December; its students take it
     page = coord.post("/institution/assessment", data={"_csrf": token, "action": "on", "test_from": "2026-11-29", "test_to": "2026-12-10",
                                                        "syllabus": "108"}, follow_redirects=True).get_data(as_text=True)
@@ -129,8 +129,8 @@ def test_a_listed_institution_assesses_and_nominates_with_its_mails(monkeypatch)
                            (inst["coord_email"], f"KTS 5.0: the nomination of Arun Student is submitted ({a['app_no']})")])
     home = coord.get("/institution").get_data(as_text=True)
     assert "The nomination of <b>Arun Student</b> is submitted" in home and a["app_no"] in home
-    # after 10 December 2026, 5:00 PM: nothing more
-    _at(monkeypatch, "2026-12-10T17:01:00")
+    # after 11 December 2026, 5:00 PM: nothing more
+    _at(monkeypatch, "2026-12-11T17:01:00")
     home = coord.get("/institution").get_data(as_text=True)
     assert 'id="listed-open"' not in home
 
@@ -189,7 +189,7 @@ def test_the_notice_and_the_band(monkeypatch):
     body = LISTED_NOTICE[1]
     assert body.startswith("The institutions on the lists of selected institutions given by the Nodal Officers (Participating "
                            "Institutions: https://kts.cict.in/institutions#hei-selected) may assess their students and nominate one "
-                           "student on this portal until 10 December 2026, 5:00 PM (IST).")
+                           "student on this portal until 11 December 2026, 5:00 PM (IST).")
     assert "The student is informed by e-mail when selected, and receives the application number by e-mail" in body
     assert "No e-mail" not in body and body.endswith("The nomination of the other institutions remains closed.")
     assert "27 November" not in body
@@ -224,8 +224,8 @@ def test_the_notice_and_the_band(monkeypatch):
     for code in ("ta", "hi", "ur"):
         other = client.get(f"/?lang={code}").get_data(as_text=True)
         assert TITLE in other and CATALOG[code]["circ.new"] in other, code
-    # up to 10 December 2026, 5:00 PM; while the notice is published
-    _at(monkeypatch, "2026-12-10T17:01:00")
+    # up to 11 December 2026, 5:00 PM; while the notice is published
+    _at(monkeypatch, "2026-12-11T17:01:00")
     assert '<div class="listed-band"' not in client.get("/?lang=en").get_data(as_text=True)
     _at(monkeypatch, "2026-11-29T10:00:00")
     _sql(app, "UPDATE notices SET published = 0 WHERE link = ?", (LISTED_NOTICE_LINK,))
@@ -235,6 +235,6 @@ def test_the_notice_and_the_band(monkeypatch):
 def test_the_console():
     from kts.admin import SETTING_GROUPS
     from kts.db import DEFAULT_SETTINGS
-    assert DEFAULT_SETTINGS["nominate.listed_until"] == "2026-12-10T17:00"
+    assert DEFAULT_SETTINGS["nominate.listed_until"] == "2026-12-11T17:00"
     site = {k: kind for k, _label, kind in dict(SETTING_GROUPS)["Site"]}
     assert site["nominate.listed_until"] == "text"

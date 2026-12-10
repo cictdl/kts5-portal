@@ -77,7 +77,7 @@ def test_cict_releases_the_institution_and_it_nominates_another_student(monkeypa
     admin = _staff(app, "admin@tests.example", "admin")
     page = admin.get(f"/console/applications/{aid}").get_data(as_text=True)
     assert 'id="release-institution"' in page and "Let the institution nominate another student" in page and REF in page
-    assert "open for the institutions on the lists until 10 December 2026, 5:00 PM" in page
+    assert "open for the institutions on the lists until 11 December 2026, 5:00 PM" in page
     assert f'href="/console/institutions/{inst["id"]}/edit"' in page and "cannot nominate" not in page
     mails = len(_mails(app))
     r = _release(admin, aid, "on the advice of the Nodal Officer")
@@ -124,7 +124,7 @@ def test_the_card_says_why_the_institution_cannot_nominate(monkeypatch):
     page = admin.get(f"/console/applications/{aid}").get_data(as_text=True)
     assert "It is declined on the page Institutions: register it there first, or it cannot nominate." in page
     _sql(app, "UPDATE institutions SET status = 'accepted' WHERE id = ?", (inst["id"],))
-    _at(monkeypatch, "2026-12-10T17:01:00")
+    _at(monkeypatch, "2026-12-11T17:01:00")
     page = admin.get(f"/console/applications/{aid}").get_data(as_text=True)
     assert "The nomination is closed for the institutions on the lists: it cannot nominate now." in page
 

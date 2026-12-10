@@ -107,7 +107,7 @@ def test_an_institution_that_is_not_on_the_list_is_stopped_and_stays_as_it_is(mo
     assert 'id="listed-open"' not in home and "The nomination is open again for your institution" not in home
     off = home[home.index('<div class="alert info" id="listed-off">'):]
     off = re.sub(r"<[^>]+>", "", off[:off.index("</div>")])
-    assert off == ("The nomination is open until 10 December 2026, 5:00 PM for the institutions on the lists of selected institutions given "
+    assert off == ("The nomination is open until 11 December 2026, 5:00 PM for the institutions on the lists of selected institutions given "
                    "by the Nodal Officers (the lists of 28 November 2026). Your institution is not on the list of the Nodal Officer of "
                    "Tamil Nadu: its assessment and its nomination are closed. The nomination that your institution has submitted "
                    f"({application['app_no']}) stays as it is.")
@@ -125,8 +125,8 @@ def test_an_institution_that_is_not_on_the_list_is_stopped_and_stays_as_it_is(mo
         "accepted", row["decision_note"], application["id"], 0)
     assert (kept["status"], kept["app_no"], kept["institution_id"]) == ("submitted", application["app_no"], application["institution_id"])
     assert len(_mails(app)) == mails
-    # after 10 December 2026, 5:00 PM the line leaves its page
-    _at(monkeypatch, "2026-12-10T17:01:00")
+    # after 11 December 2026, 5:00 PM the line leaves its page
+    _at(monkeypatch, "2026-12-11T17:01:00")
     assert 'id="listed-off"' not in coord.get("/institution").get_data(as_text=True)
 
 
@@ -263,14 +263,14 @@ def test_the_select_of_the_table_of_students_follows_the_list(monkeypatch):
 
 
 def test_an_institution_of_a_list_at_its_last_moment(monkeypatch):
-    """10 December 2026, 5:00 PM: open; a minute later it selects no student either - closed, like every other institution."""
+    """11 December 2026, 5:00 PM: open; a minute later it selects no student either - closed, like every other institution."""
     app = _portal()
     inst, coord, token = _live(app)
     sid = _signed_up(app, inst)
-    _at(monkeypatch, "2026-12-10T17:00:00")
+    _at(monkeypatch, "2026-12-11T17:00:00")
     home = coord.get("/institution").get_data(as_text=True)
     assert 'value="select"' in home and 'value="enter"' in home and 'id="selection-closed"' not in home and 'id="listed-open"' in home
-    _at(monkeypatch, "2026-12-10T17:01:00")
+    _at(monkeypatch, "2026-12-11T17:01:00")
     home = coord.get("/institution").get_data(as_text=True)
     assert 'value="select"' not in home and 'value="enter"' not in home and 'id="selection-closed"' in home
     assert 'id="listed-open"' not in home and 'id="listed-off"' not in home          # it is on the list: no line of the other kind

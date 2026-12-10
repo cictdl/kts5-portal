@@ -4,7 +4,7 @@ A reminder to the institutions of the lists of the Nodal Officers that have not 
 before sending show me the mail"; shown the mail: "Approve a shorter version", "Coordinator + Head copy".
 
 To the Institutional Coordinator, the Head of the Institution in copy, from the Console's page of the progress (CICT's staff only),
-at most once a day to an institution, up to the day of the lists (10 December 2026, 5:00 PM); the mails go while sending is paused
+at most once a day to an institution, up to the day of the lists (11 December 2026, 5:00 PM); the mails go while sending is paused
 too, each only while the institution has still not nominated.
 
     python -m pytest tests/test_listed_reminder_1208.py -q
@@ -22,14 +22,14 @@ from test_public_fixes import _staff
 from test_timeline import _sql
 
 NOW = "2026-12-08T10:30:00"
-UNTIL = "10 December 2026, 5:00 PM"
-SUBJECT = "KTS 5.0: nominate your student by 10 December 2026, 5:00 PM – {name} ({ref})"
+UNTIL = "11 December 2026, 5:00 PM"
+SUBJECT = "KTS 5.0: nominate your student by 11 December 2026, 5:00 PM – {name} ({ref})"
 REFS = sorted(TN)
 BODY = """Dear Dr. Coordinator,
 
 Alpha College ({ref}) is on the list of institutions selected by the Nodal Officer of Tamil Nadu for Kashi Tamil Sangamam 5.0 – Thirukkural Payilvom, and has not yet nominated a student.
 
-Please assess your students, select one and submit the nomination on the institution's page on or before 10 December 2026, 5:00 PM (IST):
+Please assess your students, select one and submit the nomination on the institution's page on or before 11 December 2026, 5:00 PM (IST):
 http://localhost:8905/institution/login
 (sign in with this e-mail address and the coordinator's mobile number)
 
@@ -73,9 +73,9 @@ def test_who_is_reminded_and_up_to_when(monkeypatch):
         assert sorted(progress.LISTED_SKIP) == ["KTS5-HEI-08716", "KTS5-HEI-08717", "KTS5-HEI-08826"]
         card = progress.listed_card()
         assert (card["pending"], card["today"], card["due"], card["sent"], card["until"]) == (2, 0, 2, 0, UNTIL)
-        _at(monkeypatch, "2026-12-10T17:00:00")
+        _at(monkeypatch, "2026-12-11T17:00:00")
         assert len(progress.listed_pending()) == 2
-        _at(monkeypatch, "2026-12-10T17:01:00")      # the day of the lists has passed: nobody, no card, no mail
+        _at(monkeypatch, "2026-12-11T17:01:00")      # the day of the lists has passed: nobody, no card, no mail
         assert progress.listed_pending() == [] and progress.listed_card() is None and progress.remind_listed(None) == (0, 0)
     assert _listed(app) == []
 
@@ -95,7 +95,7 @@ def test_the_mail_to_the_coordinator_and_the_copy_to_the_head(monkeypatch):
         (only,) = progress.listed_mails(rows[beta])
         assert only[0] == "beta@inst.example" and only[1] == SUBJECT.format(name="Beta College", ref=REFS[1])
         assert ("Thirukkural Payilvom, and has selected Bala Student but has not yet submitted the nomination.\n\n"
-                "Please submit the nomination of Bala Student on the institution's page on or before 10 December 2026, 5:00 PM (IST):\n"
+                "Please submit the nomination of Bala Student on the institution's page on or before 11 December 2026, 5:00 PM (IST):\n"
                 "http://localhost:8905/institution/login\n") in only[2] and "assess your students" not in only[2]
         # the mail as the Console shows it, with the places of the names
         card = progress.listed_card()
@@ -143,7 +143,7 @@ def test_once_a_day_and_while_sending_is_paused(server, monkeypatch):  # noqa: F
         assert progress.remind_listed(None) == (1, 2)
     _sql(app, "UPDATE institutions SET head_email = 'new.head@inst.example' WHERE id = ?", (alpha,))
     assert _run(app)["sent"] == 1 and server.sent.count("alpha@inst.example") == 3 and server.sent.count("head.alpha@inst.example") == 2
-    _at(monkeypatch, "2026-12-10T17:01:00")
+    _at(monkeypatch, "2026-12-11T17:01:00")
     assert _run(app)["waiting"] == "paused"
 
 
@@ -156,8 +156,8 @@ def test_the_card_and_the_button_of_the_console(monkeypatch):
     assert '<div class="card" id="listed-reminder"' in page
     card = page[page.index('<div class="card" id="listed-reminder"'):]
     card = card[:card.index("</div>\n", card.index("</form>"))]
-    assert "<b>2</b> institution(s) of the lists have not yet nominated a student; the nomination is open for them until <b>10 December 2026, 5:00 PM</b> (IST)." in card
-    assert "0 of them have had this reminder today." in card and "<b>Subject:</b> KTS 5.0: nominate your student by 10 December 2026, 5:00 PM – [Name of the institution] ([KTS5-HEI-number])" in card
+    assert "<b>2</b> institution(s) of the lists have not yet nominated a student; the nomination is open for them until <b>11 December 2026, 5:00 PM</b> (IST)." in card
+    assert "0 of them have had this reminder today." in card and "<b>Subject:</b> KTS 5.0: nominate your student by 11 December 2026, 5:00 PM – [Name of the institution] ([KTS5-HEI-number])" in card
     assert "Dear [Institutional Coordinator]," in card and "(sign in with this e-mail address and the coordinator&#39;s mobile number)" in card
     assert '<input type="hidden" name="action" value="remind_listed">' in card and "✉ Mail the reminder to the 2 institution(s) now</button>" in card
     assert " disabled" not in card and "Remind the" in page      # the reminder to the institutions that are behind, as before
@@ -182,7 +182,7 @@ def test_the_card_and_the_button_of_the_console(monkeypatch):
     assert 'id="listed-reminder"' not in mine
     assert officer.post("/console/progress", data={"_csrf": _token(officer), "action": "remind_listed"}).status_code == 403
     # after the day of the lists: no card
-    _at(monkeypatch, "2026-12-10T17:01:00")
+    _at(monkeypatch, "2026-12-11T17:01:00")
     assert 'id="listed-reminder"' not in admin.get("/console/progress").get_data(as_text=True)
 
 
