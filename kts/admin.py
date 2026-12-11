@@ -384,6 +384,25 @@ def application(aid):
                       user=user, ip=client_ip())
                 flash(f"The date of birth of {row['app_no']} is now {fmt_date(day)}. The candidate signs in with it from now on.",
                       "success")
+        elif action == "correct_email":
+            # an e-mail address entered wrongly (1.2.273; CICT, 11 December 2026: "KTS5-2026-000816 how to change the wrong email"):
+            # CICT puts the right one and the mails of the application go to it from now on; the candidate does not sign in with it.
+            # As on the application form, no other application that is not withdrawn may have it. Nothing is mailed.
+            reason = (request.form.get("reason") or "").strip()[:200]
+            new = (request.form.get("email") or "").strip().lower()
+            if not valid_email(new) or len(new) > 254:
+                flash("Nothing was changed: give a valid e-mail address.", "error")
+            elif new == (row["email"] or "").strip().lower():
+                flash("Nothing was changed: that is the e-mail address on the application already.", "error")
+            elif query("SELECT 1 FROM applications WHERE email = ? AND status != 'withdrawn' AND id != ?", (new, aid), one=True):
+                flash("Nothing was changed: another application that is not withdrawn has that e-mail address.", "error")
+            else:
+                execute("UPDATE applications SET email = ?, updated_at = ? WHERE id = ?", (new, now, aid))
+                audit("application_email_corrected", "application", aid,
+                      detail=f"e-mail address corrected from {row['email']} to {new}" + (f": {reason}" if reason else ""),
+                      user=user, ip=client_ip())
+                flash(f"The e-mail address of {row['app_no']} is now {new}. The mails of the application go there from now on; "
+                      "nothing was sent now.", "success")
         elif action == "release_institution":
             # a withdrawn nomination (1.2.270; CICT, 9 December 2026, of KTS5-2026-000045: "The institute wants to nominate new
             # student as per the advice of the Nodal officer of the state"): the institution that still holds the withdrawn

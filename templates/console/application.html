@@ -102,6 +102,20 @@
       </form>
     </div>
     {% endif %}
+    {# An e-mail address entered wrongly (1.2.273): CICT's staff only, as the withdrawal #}
+    {% if has_perm(current_user, 'apps.verify') and current_user.role != 'nodal' %}
+    <div class="card" style="margin-top:14px" id="correct-email">
+      <h3>Correct the e-mail address</h3>
+      <p class="small muted">Now {{ a.email }}. The mails of the application go to this address; the candidate does not sign in with it. Nothing is mailed now; the history keeps a line.</p>
+      <form method="post" data-confirm="Change the e-mail address of {{ a.app_no }}? Its mails go to the new one from now on.">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="correct_email">
+        <div class="field"><label for="email_new">Correct e-mail address</label><input id="email_new" name="email" type="email" maxlength="254" value="{{ a.email }}" required></div>
+        <div class="field"><label for="reason_email">Reason (kept in the history)</label><input id="reason_email" name="reason" maxlength="200"></div>
+        <div class="btn-row" style="margin-top:10px"><button class="btn sm secondary">Correct the e-mail address</button></div>
+      </form>
+    </div>
+    {% endif %}
     {# An institution whose nomination is withdrawn nominates another student (1.2.270): CICT's staff only, as the withdrawal #}
     {% if held and has_perm(current_user, 'apps.verify') and current_user.role != 'nodal' %}
     <div class="card" style="margin-top:14px" id="release-institution">
