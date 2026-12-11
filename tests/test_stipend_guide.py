@@ -50,7 +50,7 @@ def test_the_page_gives_the_steps_in_order():
     # the title of the form, as the student will find it, follows the step that names it
     assert page.index(_text("stip.s3")) < page.index("<b>" + _text("bank.title") + "</b>") < page.index(_text("stip.s4_t"))
     assert 'href="/candidate/login"' in page and 'href="/merit-list"' in page and 'href="/contact"' in page
-    assert 'href="/status"' not in page   # the application status hidden with the students' registration (1.2.147)
+    assert 'href="/status"' not in _off_menu(page)   # hidden with the students' registration (1.2.147); in the menu since 1.2.274
     assert "₹10,000" in page
 
 
@@ -114,3 +114,4 @@ def test_the_page_is_linked_from_the_home_page_the_programme_the_footer_and_the_
 def test_the_page_carries_no_script_of_its_own():
     page = _page(_portal(), "/stipend?lang=en")
     assert "<script>" not in page and not re.search(r"\son[a-z]+=", page)
+from test_students_hidden import _off_menu  # noqa: E402

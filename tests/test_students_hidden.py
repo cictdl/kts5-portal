@@ -17,6 +17,12 @@ def _get(client, path):
     return r.get_data(as_text=True)
 
 
+def _off_menu(page):
+    """The page without its menu, which links the application status since 1.2.274 (tests/test_register_menu_1211.py)."""
+    at = page.index('<nav class="nav"')
+    return page[:at] + page[page.index("</nav>", at):]
+
+
 def _app(shown="0"):
     from kts.db import set_setting
     app = make_app(ADMIN_PASSWORD=None)
@@ -43,7 +49,7 @@ def test_hidden_on_the_public_pages():
     for page in (home, _get(client, "/about?lang=en"), _get(client, "/programme?lang=en"), _get(client, "/schedule?lang=en"),
                  _get(client, "/how-to-take-part?lang=en"), _get(client, "/contact?lang=en"), _get(client, "/stipend?lang=en"),
                  _get(client, "/sitemap?lang=en")):
-        assert 'href="/register"' not in page and 'href="/status"' not in page
+        assert 'href="/register"' not in page and 'href="/status"' not in _off_menu(page)
         assert "Registration window" not in page and "Student registration" not in page
     assert "Check application status" not in home and "Student delegates registered" not in home
     xml = _get(client, "/sitemap.xml")

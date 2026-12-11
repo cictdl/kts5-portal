@@ -74,7 +74,7 @@ def test_the_sitemap_lists_the_public_pages(app):
     for href in ("/", "/examination", "/resources", "/quiz/", "/privacy-policy", "/help"):
         assert f'<a href="{href}">' in html, href
     # the students' registration and status hidden (1.2.147)
-    assert '<a href="/register">' not in html and '<a href="/status">' not in html
+    assert '<a href="/register">' not in html and '<a href="/status">' not in _off_menu(html)      # (in the menu since 1.2.274)
     assert "/console" not in html.split("<main")[1].split("</main>")[0]
     xml = app.test_client().get("/sitemap.xml")
     assert xml.status_code == 200 and xml.mimetype == "application/xml"
@@ -94,3 +94,4 @@ def test_every_page_has_the_links_and_the_day_of_the_last_change(app):
     assert m, "no line Last updated"
     from datetime import datetime
     assert datetime.strptime(m.group(1), "%d %b %Y").strftime("%Y-%m-%d") >= RELEASED
+from test_students_hidden import _off_menu  # noqa: E402

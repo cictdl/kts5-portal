@@ -53,7 +53,7 @@ def test_the_three_parts_with_their_dates_and_links(site):
                  "KTS5-nomination-form.pdf"):
         assert href in page, href
     # the students' registration and status hidden (1.2.147)
-    assert 'href="/register"' not in page and 'href="/status"' not in page
+    assert 'href="/register"' not in page and 'href="/status"' not in _off_menu(page)      # (in the menu since 1.2.274)
     assert 'href="#students"' not in page and 'id="institutions"' in page and 'id="nodal"' in page
 
 
@@ -129,3 +129,4 @@ def test_the_home_page_tells_the_institutions_what_they_do(site):
     assert home.index("hei-intro") < home.index('class="kd-box"')   # the key dates (1.2.152)
     catalog = json.loads((ROOT / "data" / "i18n" / "ta.json").read_text(encoding="utf-8"))
     assert catalog["home.hei_title"] in _page(site, "/", "ta")
+from test_students_hidden import _off_menu  # noqa: E402

@@ -85,6 +85,9 @@
           <li><a href="{{ url_for('public.nodal_guidelines') }}">{{ t('ng.title') }}</a></li>
           <li><a href="{{ url_for('public.submit_guide') }}">{{ t('hs.title') }}</a></li>
           <li><a href="{{ url_for('campus.login') }}">{{ t('camp.login_title') }}</a></li>
+          {# the candidate's sign-in and the application status, at CICT's word (1.2.274): in the menu whatever reg.public says #}
+          <li><a href="{{ url_for('candidate.login') }}">{{ t('nav.candidate') }}</a></li>
+          <li><a href="{{ url_for('public.status') }}">{{ t('nav.status') }}</a></li>
         </ul></li>
       {# "Institution-level assessment" hidden (1.2.156, menu.assessment); shown again by the Console, it keeps its place after Register #}
       {% if assessment_menu() %}
