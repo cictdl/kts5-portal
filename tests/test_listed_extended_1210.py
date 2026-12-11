@@ -32,8 +32,8 @@ def _before(app):
 
 
 def test_the_new_day_and_the_notice():
-    from kts.db import DEFAULT_SETTINGS, LISTED_NOTICE, LISTED_NOTICE_1207
-    assert DEFAULT_SETTINGS["nominate.listed_until"] == "2026-12-11T17:00"
+    from kts.db import DEFAULT_SETTINGS, LISTED_NOTICE_1210 as LISTED_NOTICE, LISTED_NOTICE_1207
+    assert DEFAULT_SETTINGS["nominate.listed_until"] == "2026-12-15T17:00"      # 15 December since 1.2.275 (tests/test_listed_extended_1211.py)
     assert DEFAULT_SETTINGS["verify.end"] == "2026-12-05"                       # not moved: it would start the Nodal Officers' mail again
     assert LISTED_NOTICE_1207[0] == OLD and LISTED_NOTICE[0] == NEW
     body = LISTED_NOTICE[1]
@@ -43,14 +43,17 @@ def test_the_new_day_and_the_notice():
     assert body == LISTED_NOTICE_1207[1].replace("from 5 December 2026", "from 10 December 2026").replace(
         "10 December 2026, 5:00 PM", "11 December 2026, 5:00 PM").replace("with its days up to 10 December 2026", "with its days up to 11 December 2026")
     assert body.endswith("The nomination of the other institutions remains closed.")
-    # a new database has the notice of today, once
-    app = make_app(ADMIN_PASSWORD=None)
-    assert _sql(app, "SELECT title, body, pinned, published FROM notices WHERE link = ?", (LINK,)) == [(NEW, body, 1, 1)]
-    assert _sql(app, "SELECT value FROM settings WHERE key = 'nominate.listed_until'") == [("2026-12-11T17:00",)]
+    # (a new database has the notice and the day of 1.2.275: tests/test_listed_extended_1211.py)
 
 
 def test_the_band_of_the_home_page_to_11_december(monkeypatch):
-    client = make_app(ADMIN_PASSWORD=None).test_client()
+    # (a database as it stood from 10 to 11 December: since 1.2.275 the day is 15 December, tests/test_listed_extended_1211.py)
+    from kts.db import LISTED_NOTICE_1210, set_setting
+    app = make_app(ADMIN_PASSWORD=None)
+    with app.app_context():
+        set_setting("nominate.listed_until", "2026-12-11T17:00")
+    _sql(app, "UPDATE notices SET title = ?, body = ? WHERE link = ?", (LISTED_NOTICE_1210[0], LISTED_NOTICE_1210[1], LINK))
+    client = app.test_client()
     for moment, shown in (("2026-12-10T17:01:00", True), ("2026-12-10T20:00:00", True), ("2026-12-11T09:00:00", True),
                           ("2026-12-11T17:00:00", True), ("2026-12-11T17:01:00", False), ("2026-12-12T09:00:00", False)):
         _at(monkeypatch, moment)
@@ -62,7 +65,7 @@ def test_the_band_of_the_home_page_to_11_december(monkeypatch):
 
 
 def test_the_live_database_is_extended_once():
-    from kts.db import LISTED_NOTICE
+    from kts.db import LISTED_NOTICE_1210 as LISTED_NOTICE
     app = make_app(ADMIN_PASSWORD=None)
     _before(app)
     assert _sql(app, "SELECT title FROM notices WHERE link = ?", (LINK,)) == [(OLD,)]
@@ -82,7 +85,7 @@ def test_the_live_database_is_extended_once():
 
 
 def test_what_cict_has_changed_in_the_console_stays():
-    from kts.db import LISTED_NOTICE
+    from kts.db import LISTED_NOTICE_1210 as LISTED_NOTICE
     # the new day set by CICT in the Console before the release: it stays, and the notice still gets the new day
     app = make_app(ADMIN_PASSWORD=None)
     _before(app)
@@ -111,11 +114,13 @@ def test_what_cict_has_changed_in_the_console_stays():
 def test_an_institution_of_a_list_selects_on_11_december(monkeypatch):
     """The University of Kerala (1.2.271) on 11 December: open up to 5:00 PM, closed a minute later."""
     from kts import heis as HEI
-    from kts.db import all_settings, query
+    from kts.db import all_settings, query, set_setting
     from test_campus import _portal
     from test_dates_hidden_1122 import _at as _at_campus
     from test_listed_nomination_1128 import _live
     app = _portal()
+    with app.app_context():      # (the day as it stood from 10 to 11 December; 15 December since 1.2.275)
+        set_setting("nominate.listed_until", "2026-12-11T17:00")
     inst, coord, token = _live(app, state="Kerala", ref="KTS5-HEI-08849")
     _at_campus(monkeypatch, "2026-12-11T10:00:00")
     with app.app_context():

@@ -32,7 +32,7 @@ SMTP = dict(SMTP_HOST="smtp.gmail.com", SMTP_PORT=587, SMTP_USER="kts@cict.in", 
 TN = next(one["refs"] for one in json.loads((ROOT / "data" / "selected_lists.json").read_text(encoding="utf-8"))["lists"]
           if one["states"][0] == "Tamil Nadu")
 OLD_DAY = "on or before 27 November 2026, 5:00 PM"
-NEW_DAY = "on or before 11 December 2026, 5:00 PM"
+NEW_DAY = "on or before 15 December 2026, 5:00 PM"
 
 
 @pytest.fixture
@@ -169,9 +169,9 @@ def test_a_mail_of_the_selection_goes_while_the_institution_may_still_nominate(s
     # ... and so does the text that the mail server was handed
     assert [to for to, _text in texts] == ["arun@student.example", "coord@alpha.example"]
     assert all(NEW_DAY in text and OLD_DAY not in text for _to, text in texts)
-    # after 11 December 2026, 5:00 PM no mail of a selection goes: the nomination is closed for all
+    # after 15 December 2026, 5:00 PM no mail of a selection goes: the nomination is closed for all
     e1 = _queue(app, "arun@student.example", "KTS 5.0: you are selected by Alpha College", body, now=True)
-    _at(monkeypatch, "2026-12-11T17:01:00")
+    _at(monkeypatch, "2026-12-15T17:01:00")
     assert _run(app, _later(minutes=5))["waiting"] == "paused" and _status(app, e1) == ["queued"]
 
 

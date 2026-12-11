@@ -42,6 +42,6 @@ def test_it_selects_and_nominates_up_to_the_last_moment(monkeypatch):
     page = coord.post("/institution/winner", data={"_csrf": token, "action": "enter", "name": "Kerala Scholar", "email": "scholar@tests.example",
                                                    "mobile": "9000000303", "lang": "ml"}, follow_redirects=True).get_data(as_text=True)
     assert "Kerala Scholar is selected" in page
-    _at(monkeypatch, "2026-12-11T17:01:00")
+    _at(monkeypatch, "2026-12-15T17:01:00")
     with app.app_context():
         assert not HEI.listed_open(row, all_settings())

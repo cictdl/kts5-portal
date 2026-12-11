@@ -34,7 +34,7 @@ def _before(app):
 
 def test_the_new_day_and_the_notice():
     from kts.db import DEFAULT_SETTINGS, LISTED_NOTICE_1207 as LISTED_NOTICE, LISTED_NOTICE_1201
-    assert DEFAULT_SETTINGS["nominate.listed_until"] == "2026-12-11T17:00"      # 11 December since 1.2.272 (tests/test_listed_extended_1210.py)
+    assert DEFAULT_SETTINGS["nominate.listed_until"] == "2026-12-15T17:00"      # 11 December since 1.2.272, 15 December since 1.2.275
     assert DEFAULT_SETTINGS["verify.end"] == "2026-12-05"                       # not moved: it would start the Nodal Officers' mail again
     assert LISTED_NOTICE_1201[0] == OLD and LISTED_NOTICE[0] == NEW
     body = LISTED_NOTICE[1]
