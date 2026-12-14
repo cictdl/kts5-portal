@@ -96,7 +96,7 @@ def test_the_card_of_the_news():
     # the words of the post: its first line, then the title of the video (without the two dots at its end)
     assert QUOTE == "காசி - தமிழ்நாடு கலாச்சாரப் பிணைப்பு - " + TITLE.rstrip(".") and TITLE.endswith("ஒப்பந்தம்..")
     # 1 December, 9:00 PM: after the two shorts of that morning; since 1.2.255 between a video of 8:26 PM and a short of 10:08 PM
-    assert len(NEWS) == len({x["key"] for x in NEWS}) == 845
+    assert len(NEWS) == len({x["key"] for x in NEWS}) == 846
     day = [x for x in NEWS if x["date"] == "2026-12-01"]
     # (77 since 1.2.259, with the reports of the press of the day: the posts as before)
     assert len(day) == 77 and [x["key"] for x in day if x["kind"] == "social"][:2] == ["social-2026-12-01-152", "social-2026-12-01-153"]
@@ -121,7 +121,7 @@ def test_the_card_on_the_page():
     client = make_app(ADMIN_PASSWORD=None).test_client()
     for code in ("en", "ta", "hi"):
         page = client.get(f"/in-the-news?lang={code}").get_data(as_text=True)
-        assert page.count('<div class="card news-') == 845, code
+        assert page.count('<div class="card news-') == 846, code
         at = page.index(f'href="{URL}"')
         block = page[page.rindex('<div class="card news-social"', 0, at):page.index("</div>", at)]
         # a channel of Doordarshan (saffron), its handle and hour; the headline; the words of the post, in Tamil; the button "YouTube ▶"

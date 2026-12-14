@@ -15,7 +15,7 @@ VIDEOS = json.loads((ROOT / "data" / "videos.json").read_text(encoding="utf-8"))
 NEW_SHORTS = {"FMy0M8VWpR0": "cict", "0O46bZGNPX8": "cict", "TpPZBduACMM": "kts", "0PngIkyT5Rk": "kts"}
 TELEGRAM = {"2090": "FMy0M8VWpR0", "2091": None, "2094": "0O46bZGNPX8"}
 # filled in by the build of the release: the cards it adds, the social ones among them, the reports of the press
-TOTAL, SOCIAL_FIRST, SOCIAL_LAST, ARTICLES_1207 = 845, 258, 262, 13
+TOTAL, SOCIAL_FIRST, SOCIAL_LAST, ARTICLES_1207 = 846, 258, 262, 13
 LIVE_DAY10 = None      # (id, seconds) of the broadcast of the tenth day, when it is in
 
 
