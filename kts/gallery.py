@@ -53,6 +53,10 @@ VIDEO_CHANNELS = (
     # a report of Doordarshan's Tamil news channel (1.2.254; CICT, 2 December 2026: "add this on the gallery and news")
     {"key": "ddtamil", "name": "DD Tamil News", "account": "DDTamilNews", "url": "https://www.youtube.com/@DDTamilNews/videos"},
 )
+# the live broadcasts of the opening and of the closing ceremony, on a band of their own above the three latest videos of the page of
+# all the albums (1.2.278; CICT, 14 December 2026: "opening and closing ceremony youtube live videos on gallery"): the inauguration of
+# 28 November 2026 and the valedictory function of 12 December 2026, in that order
+CEREMONIES = ("AiCjCUD29Ng", "6gWKsog1Puc")
 
 
 def _length(seconds):
@@ -61,7 +65,7 @@ def _length(seconds):
     return f"{hours}:{rest // 60:02d}:{rest % 60:02d}" if hours else f"{rest // 60}:{rest % 60:02d}"
 
 
-def _clips(path, static, folder, channels, address, most):
+def _clips(path, static, folder, channels, address, most, pinned=()):
     rows = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
     videos = []
     for r in rows:
@@ -72,7 +76,9 @@ def _clips(path, static, folder, channels, address, most):
         videos.append(dict(r, cover=cover, url=address.format(r["id"]), duration=_length(r["seconds"]) if r["seconds"] else ""))
     grouped = [dict(c, videos=[v for v in videos if v["channel"] == c["key"]]) for c in channels]
     latest = sorted(videos, key=lambda v: (v["date"], v.get("time", "")), reverse=True)[:most]      # by the day and the hour (IST)
-    return {"count": len(videos), "channels": [c for c in grouped if c["videos"]], "latest": latest}
+    by_id = {v["id"]: v for v in videos}
+    return {"count": len(videos), "channels": [c for c in grouped if c["videos"]], "latest": latest,
+            "ceremonies": [by_id[i] for i in pinned if i in by_id]}
 
 
 @lru_cache(maxsize=4)
@@ -82,7 +88,7 @@ def _shorts(path, static):
 
 @lru_cache(maxsize=4)
 def _videos(path, static):
-    return _clips(path, static, "videos", VIDEO_CHANNELS, "https://www.youtube.com/watch?v={}", 3)
+    return _clips(path, static, "videos", VIDEO_CHANNELS, "https://www.youtube.com/watch?v={}", 3, CEREMONIES)
 
 
 def shorts():

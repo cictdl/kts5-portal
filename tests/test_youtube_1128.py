@@ -246,7 +246,7 @@ def test_the_texts_in_23_languages():
                              "Tamil Sangamam and of DD Tamil News. Press ▶ to play one here; nothing of YouTube loads before that.")      # four since 1.2.255
     assert en["sh.lead"] == ("Short videos of Kashi Tamil Sangamam 5.0 from the YouTube channels of the Ministry of Education, of CICT and of "
                              "Kashi Tamil Sangamam. Press ▶ to play one here; nothing of YouTube loads before that.")
-    assert sorted(CATALOG) == sorted(LANGS) and len(en) == 1562
+    assert sorted(CATALOG) == sorted(LANGS) and len(en) == 1563
     client = make_app(ADMIN_PASSWORD=None).test_client()
     for code in LANGS:
         c = CATALOG[code]

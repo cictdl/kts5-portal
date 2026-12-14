@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ t('sh.title') if shorts_page else (t('vd.title') if videos_page else t('gallery.title')) }}{% endblock %}
 {% block content %}
-{% from "public/_shorts.html" import shorts_all, shorts_strip, videos_all, videos_strip with context %}
+{% from "public/_shorts.html" import shorts_all, shorts_strip, videos_all, videos_strip, ceremonies_band with context %}
 <div class="wrap section">
   <span class="eyebrow">{{ t('site.name') }} · {{ t('site.theme') }}</span>
   <h1>{{ t('gallery.title') }}</h1>
@@ -28,7 +28,7 @@
   {% elif videos_page %}
   {{ videos_all(videos) }}
   {% else %}
-  {% if not album and videos.count %}{{ videos_strip(videos) }}{% endif %}
+  {% if not album and videos.count %}{{ ceremonies_band(videos) }}{{ videos_strip(videos) }}{% endif %}
   {% if not album and shorts.count %}{{ shorts_strip(shorts) }}{% endif %}
   {% if photos %}
   <p class="small muted">{{ photos|length }} {{ t('gallery.photos') }}</p>

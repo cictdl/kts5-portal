@@ -1087,7 +1087,7 @@ def test_alt_texts_use_keys_that_exist():
     # 1.2.192: "Online Assessment", and that the Participating Institutions shall use it (2)
     # 1.2.209: the texts that give a last day, once more without it (<key>_nd), for the switch dates.public (26)
     # 1.2.264: "Speech on Kashi Tamil Sangamam 5.0" (set.pm_speech) on the home page (1)
-    assert len(CATALOG["en"]) == 1562
+    assert len(CATALOG["en"]) == 1563
 
 
 def test_chapter_names_keep_the_english(app):
@@ -1119,7 +1119,7 @@ def test_robots(app):
 def test_healthz_tells_the_version(app):
     from kts.version import VERSION
     answer = app.test_client().get("/healthz").get_json()
-    assert answer["ok"] is True and answer["version"] == VERSION == "1.2.277" and answer["time"]
+    assert answer["ok"] is True and answer["version"] == VERSION == "1.2.278" and answer["time"]
     assert sorted(answer) == ["ok", "time", "version"]
 
 

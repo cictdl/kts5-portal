@@ -134,7 +134,7 @@ def test_the_four_texts_in_23_languages():
     en = CATALOG["en"]
     assert en["sh.title"] == "KTS 5.0 shorts on YouTube" and en["sh.count"] == "{n} shorts" and en["sh.all"] == "All {n} shorts"
     assert en["sh.lead"].startswith("Short videos of Kashi Tamil Sangamam 5.0 from the YouTube channels of the Ministry of Education")
-    assert sorted(CATALOG) == sorted(LANGS) and len(en) == 1562
+    assert sorted(CATALOG) == sorted(LANGS) and len(en) == 1563
     client = make_app(ADMIN_PASSWORD=None).test_client()
     for code in LANGS:
         c = CATALOG[code]

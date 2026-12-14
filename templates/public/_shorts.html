@@ -22,6 +22,14 @@
 </section>
 {% endmacro %}
 
+{# the opening and the closing ceremony (1.2.278): a band of their own above the three latest videos of the page of all the albums #}
+{% macro ceremonies_band(vd) %}{% if vd.ceremonies %}
+<section class="gv-block sh-block vd-ceremonies" id="ceremonies" aria-labelledby="ceremonies-h">
+  <h2 class="gv-h" id="ceremonies-h"><span aria-hidden="true">▶</span> {{ t('vd.ceremonies') }}</h2>
+  <div class="gv-grid vd-grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))">{% for v in vd.ceremonies %}{{ vd_card(v) }}{% endfor %}</div>
+</section>
+{% endif %}{% endmacro %}
+
 {% macro videos_strip(vd) %}
 <section class="gv-block sh-block vd-strip" id="videos" aria-labelledby="videos-h">
   <h2 class="gv-h" id="videos-h"><span aria-hidden="true">▶</span> {{ t('vd.title') }}</h2>
