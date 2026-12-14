@@ -82,7 +82,7 @@ def test_the_news():
     # the file stays in the order of the days, and each of these days in the order of its hours
     assert [n["date"] for n in NEWS] == sorted(n["date"] for n in NEWS)
     for day in sorted({by[k]["date"] for k in NEW}):
-        times = [dt.datetime.strptime(n["versions"][0]["time"], "%I:%M %p") for n in NEWS if n["date"] == day and n["versions"][0]["time"]]
+        times = [dt.datetime.strptime(n["versions"][0]["time"], "%I:%M %p") for n in NEWS if n["date"] == day and n["versions"][0].get("time")]
         assert times == sorted(times), day
     press = by["pib-2026-11-04-kts5-bhu-meeting"]
     assert press["kind"] == "press" and press["source"] == "Press Information Bureau"

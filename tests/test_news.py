@@ -24,7 +24,7 @@ def test_the_press_release_of_the_launch_in_eleven_languages():
     from kts import kural as K
     press = [n for n in NEWS if n["kind"] == "press" and n["date"] == "2026-10-22"]      # one more on 21 November (1.2.209)
     # and one of 4 November (1.2.211), one of 27 November (1.2.232)
-    assert len(press) == 1 and len([n for n in NEWS if n["kind"] == "press"]) == 31      # those of 4 to 6 December (1.2.263); two of 3 December (1.2.260); nine of 28 and 29 November (1.2.244); eleven of 30 November to 2 December (1.2.259)
+    assert len(press) == 1 and len([n for n in NEWS if n["kind"] == "press"]) == 41      # those of 4 to 6 December (1.2.263); two of 3 December (1.2.260); nine of 28 and 29 November (1.2.244); eleven of 30 November to 2 December (1.2.259)
     versions = press[0]["versions"]
     assert [v["lang"] for v in versions] == ["en", "as", "gu", "hi", "kn", "ml", "mr", "or", "pa", "ta", "ur"]
     assert all(v["lang"] in K.ORIENTATION_LANGS and v["title"] and v["office"].startswith("PIB ") for v in versions)
@@ -81,13 +81,17 @@ def test_the_page_is_reached_from_the_menu_the_home_page_and_the_notices():
     assert "/in-the-news" in _page(client, "/search?lang=en&q=news")
 
 
+# the reports of these days that release 1.2.277 found (the earlier searches had missed them)
+ADDED_1277 = ["akashvaninews-2026-11-07-kts5", "akashvaninews-2026-11-17-kts5", "akashvaninews-2026-11-25-kts5", "bharatexpress-2026-11-23-kts5", "ddnews-2026-11-26-kts5", "ddnews-2026-11-27-kts5", "ddnews-2026-11-27-kts5-2", "dinamalar-2026-11-16-kts5", "dinamalarkalvimalar-2026-11-04-kts5", "dinamani-2026-11-18-kts5", "dinamani-2026-11-26-kts5", "dtnext-2026-11-04-kts5", "dtnext-2026-11-24-kts5", "dtnext-2026-11-26-kts5", "dtnext-2026-11-26-kts5-2", "dtnext-2026-11-27-kts5", "hindusthansamachar-2026-11-25-kts5", "hindusthansamachar-2026-11-25-kts5-2", "hindusthansamachar-2026-11-25-kts5-3", "hindusthansamachar-2026-11-25-kts5-4", "hindusthansamachar-2026-11-25-kts5-5", "hindusthansamachar-2026-11-25-kts5-6", "hindusthansamachar-2026-11-26-kts5", "hindusthansamachar-2026-11-26-kts5-2", "hindusthansamachar-2026-11-27-kts5", "hindusthansamachar-2026-11-27-kts5-2", "hindusthansamachar-2026-11-27-kts5-3", "kalkionline-2026-11-12-kts5", "news18tamil-2026-11-21-kts5", "organiser-2026-11-26-kts5", "sakshi-2026-11-04-kts5", "samayamtamil-2026-11-27-kts5", "suryaa-2026-11-27-kts5", "suryaa-2026-11-27-kts5-2", "tamiljanam-2026-11-26-kts5", "thenewindianexpress-2026-11-26-kts5", "thetimesofindia-2026-11-23-kts5", "thetimesofindia-2026-11-27-kts5", "timesnowtamil-2026-11-18-kts5", "uni-2026-11-23-kts5", "uni-2026-11-26-kts5", "uni-2026-11-27-kts5"]
+
+
 def test_the_reports_of_the_web():
     # a news report is one version, in the language of its outlet, linked to the outlet's own page (1.2.100); DD News,
     # Dinamalar, Daily Thanthi and Akashvani News (1.2.101); Careers360, Akashvani News, DD India, Punjab Kesari (IANS),
     # ETV Bharat and Akashvani News again (1.2.112); Awaz-The Voice, REVOI, The New Indian Express, The Indian Express, DT Next,
     # Education Post, Hindustan Times, Organiser, Jagran Josh and Hindu Tamil Thisai (1.2.127); 23 more of 22-26 October and the
     # Hindi of Akashvani News and DD News as versions in Hindi, on the same sites (1.2.141); the file in the order of the days and the hours
-    reports = [n for n in NEWS if n["kind"] == "article" and n["date"] < "2026-11-28"]      # those of 28-30 November: tests/test_news_1130.py
+    reports = [n for n in NEWS if n["kind"] == "article" and n["date"] < "2026-11-28" and n["key"] not in ADDED_1277]      # those of 28-30 November: tests/test_news_1130.py
     assert [n["source"] for n in reports] == ["Dainik Bhaskar", "Akashvani News", "Akashvani News", "Bhaskar Hindi", "ThePrint", "Careers360", "Akashvani News", "DD News", "DD India", "ThePrint Hindi", "Awaz-The Voice", "Punjab Kesari", "REVOI", "EdexLive", "ETV Bharat", "Hindu Tamil Thisai", "Dinamalar", "Dinamalar", "The Hindu", "The New Indian Express", "Public TV", "Dinamalar TV", "Dainik Jagran", "The Indian Express", "Daily Thanthi", "Dinamani", "NDTV Education", "DT Next", "Hindu Tamil Thisai", "Education Post", "Hindustan Times", "News18", "Organiser", "CNBCTV18", "Jagran Josh", "Times Now Tamil", "Dinamalar Kalvimalar", "Eenadu", "Akashvani News", "Akashvani News", "Akashvani News", "Prabhat Khabar", "Amar Ujala", "Hindu Tamil Thisai",
                                           "Hindu Tamil Thisai",   # of 3 November, 1.2.235
                                           "UNI", "News9", "TV9 Bangla", "TV9 Hindi",   # 1.2.166; UNI of 3 November with 1.2.211

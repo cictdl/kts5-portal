@@ -15,7 +15,7 @@ VIDEOS = json.loads((ROOT / "data" / "videos.json").read_text(encoding="utf-8"))
 NEW_SHORTS = {"FMy0M8VWpR0": "cict", "0O46bZGNPX8": "cict", "TpPZBduACMM": "kts", "0PngIkyT5Rk": "kts"}
 TELEGRAM = {"2090": "FMy0M8VWpR0", "2091": None, "2094": "0O46bZGNPX8"}
 # filled in by the build of the release: the cards it adds, the social ones among them, the reports of the press
-TOTAL, SOCIAL_FIRST, SOCIAL_LAST, ARTICLES_1207 = 846, 258, 262, 13
+TOTAL, SOCIAL_FIRST, SOCIAL_LAST, ARTICLES_1207 = 1198, 258, 262, 25
 LIVE_DAY10 = None      # (id, seconds) of the broadcast of the tenth day, when it is in
 
 
@@ -30,12 +30,12 @@ def test_the_shorts_and_the_videos():
         assert r["channel"] == channel and r["date"] == "2026-12-07" and 0 < r["seconds"] <= 180, vid
         assert (ROOT / "static" / "img" / "shorts" / f"{vid}.webp").is_file(), vid
         assert sum(1 for x in NEWS if vid in json.dumps(x)) == 1, vid
-    assert [sum(1 for r in SHORTS if r["channel"] == key) for key in ("moe", "cict", "kts")] == [56, 7, 104] and len(SHORTS) == 167
+    assert [sum(1 for r in SHORTS if r["channel"] == key) for key in ("moe", "cict", "kts")] == [65, 16, 135] and len(SHORTS) == 216
     if LIVE_DAY10:
         vid, seconds = LIVE_DAY10
         assert VIDEOS[0]["id"] == vid and VIDEOS[0]["channel"] == "live" and VIDEOS[0]["seconds"] == seconds
         assert (ROOT / "static" / "img" / "videos" / f"{vid}.webp").is_file() and sum(1 for x in NEWS if vid in json.dumps(x)) == 1
-    assert all(r["seconds"] > 0 for r in VIDEOS) and len(VIDEOS) == 39 + (1 if LIVE_DAY10 else 0)
+    assert all(r["seconds"] > 0 for r in VIDEOS) and len(VIDEOS) == 57 + (1 if LIVE_DAY10 else 0)
 
 
 def test_the_cards_of_the_posts():
@@ -53,7 +53,7 @@ def test_the_cards_of_the_posts():
                  key=lambda x: int(x["key"].rsplit("-", 1)[1]))
     assert [int(x["key"].rsplit("-", 1)[1]) for x in new] == list(range(SOCIAL_FIRST, SOCIAL_LAST + 1))
     assert [clock(x["versions"][0]["time"]) for x in new] == sorted(clock(x["versions"][0]["time"]) for x in new)
-    assert max(int(x["key"].rsplit("-", 1)[1]) for x in NEWS if x["key"].startswith("social-")) == SOCIAL_LAST
+    assert max(int(x["key"].rsplit("-", 1)[1]) for x in NEWS if x["key"].startswith("social-")) == 343      # (the last of 1.2.266 was SOCIAL_LAST; 1.2.275 numbers on)
 
 
 def test_the_day():

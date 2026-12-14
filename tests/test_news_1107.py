@@ -12,8 +12,12 @@ from conftest import make_app
 
 ROOT = Path(__file__).resolve().parents[1]
 NEWS = json.loads((ROOT / "data" / "news.json").read_text(encoding="utf-8"))
+# the reports of these days that release 1.2.277 found (the earlier searches had missed them)
+ADDED_1277 = ["dinamalarkalvimalar-2026-11-04-kts5", "dtnext-2026-11-04-kts5", "sakshi-2026-11-04-kts5"]
+
+
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
-NEW = [n for n in NEWS if n["date"] in ("2026-11-03", "2026-11-04")]
+NEW = [n for n in NEWS if n["date"] in ("2026-11-03", "2026-11-04") and n["key"] not in ADDED_1277]
 
 
 def test_the_entries():
@@ -54,7 +58,7 @@ def test_the_page():
     nov4 = page[page.index("04 Nov 2026"):page.index("03 Nov 2026")]
     nov3 = page[page.index("03 Nov 2026"):page.index("02 Nov 2026")]
     assert nov3.count('<div class="card news-social"') == 10 and nov4.count('<div class="card news-social"') == 8
-    assert nov4.count('<div class="card news-article"') == 3 and "news9live.com ↗" in nov4 and "tv9bangla.com ↗" in nov4
+    assert nov4.count('<div class="card news-article"') == 6 and "news9live.com ↗" in nov4 and "tv9bangla.com ↗" in nov4
     assert "Kashi Tamil Sangamam 2026: How students can get ₹10,000 to study Thirukkural" in nov4
     assert '<span class="pill saffron">PIB Karnataka</span> <span lang="en" dir="ltr">@pibbengaluru</span> · 5:18 PM' in nov3
     assert '<span class="pill">TV9 Marathi</span> <span lang="en" dir="ltr">@TV9Marathi</span> · 12:05 PM' in nov4

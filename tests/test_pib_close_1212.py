@@ -19,7 +19,7 @@ TITLE = "Raksha Mantri calls for practising the teachings of Thiruvalluvar in ev
 
 def test_the_card():
     (card,) = [x for x in NEWS if x["key"] == KEY]
-    assert NEWS[-1] is card and card["date"] == "2026-12-12" and card["kind"] == "press" and card["source"] == "Press Information Bureau"
+    assert [x for x in NEWS if x["kind"] == "press" and x["date"] == "2026-12-12"][-1] is card and card["date"] == "2026-12-12" and card["kind"] == "press" and card["source"] == "Press Information Bureau"
     assert [v["lang"] for v in card["versions"]] == list(PRIDS)
     for v in card["versions"]:
         assert v["url"] == f"https://www.pib.gov.in/PressReleasePage.aspx?PRID={PRIDS[v['lang']]}" and v["time"] == "7:00 PM"
@@ -27,7 +27,7 @@ def test_the_card():
     en = card["versions"][0]
     assert (en["title"], en["subtitle"], en["office"], en["ministry"]) == (
         TITLE, "India’s soul has always been rooted in togetherness: Shri Rajnath Singh", "PIB Delhi", "Ministry of Education")
-    assert len(NEWS) == len({x["key"] for x in NEWS}) == 846 and sum(1 for x in NEWS if x["kind"] == "press") == 31
+    assert len(NEWS) == len({x["key"] for x in NEWS}) == 1198 and sum(1 for x in NEWS if x["kind"] == "press") == 41
     assert sum(1 for x in NEWS if "PRID=2348848" in json.dumps(x)) == 1
 
 

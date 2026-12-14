@@ -37,9 +37,9 @@ def clock(hour):
 def test_the_shorts_and_their_covers():
     from PIL import Image
     by_id = {s["id"]: s for s in SHORTS}
-    assert len(SHORTS) == len(by_id) == 167
-    assert [sum(1 for s in SHORTS if s["channel"] == key) for key in ("moe", "cict", "kts")] == [56, 7, 104]
-    assert [s["id"] for s in SHORTS if s["channel"] == "moe"][:11] == MOE and [s["id"] for s in SHORTS if s["channel"] == "kts"][2:18] == KTS
+    assert len(SHORTS) == len(by_id) == 216
+    assert [sum(1 for s in SHORTS if s["channel"] == key) for key in ("moe", "cict", "kts")] == [65, 16, 135]
+    assert [s["id"] for s in SHORTS if s["channel"] == "moe"][9:20] == MOE and [s["id"] for s in SHORTS if s["channel"] == "kts"][33:49] == KTS
     for vid in MOE + KTS:
         s = by_id[vid]
         assert "2026-12-04" <= s["date"] <= "2026-12-07" and 0 < s["seconds"] <= 180 and s["lang"] == "en", vid
@@ -59,23 +59,23 @@ def test_the_shorts_and_their_covers():
     page = client.get("/gallery/shorts?lang=en").get_data(as_text=True)
     main = page[page.index("<main"):page.index("</main>")]
     assert re.findall(PLAYS, main) == [s["id"] for s in SHORTS]
-    assert 'KTS 5.0 shorts on YouTube <span class="muted">167</span></a>' in main and "<iframe" not in page and "ytimg" not in page
+    assert 'KTS 5.0 shorts on YouTube <span class="muted">216</span></a>' in main and "<iframe" not in page and "ytimg" not in page
     front = client.get("/gallery?lang=en").get_data(as_text=True)
     start = front.index('<section class="gv-block sh-block sh-strip"')
     strip = front[start:front.index("</section>", start)]
-    assert re.findall(PLAYS, strip) == ["0O46bZGNPX8", "0PngIkyT5Rk", "TpPZBduACMM", "FMy0M8VWpR0", "JNHiZ-mi3Jo", "6PHAfbO46O4"]
-    assert '<a href="/gallery/shorts">All 167 shorts →</a>' in strip
+    assert re.findall(PLAYS, strip) == ["mZ2YLrb6Og8", "uU9MmQ0c7l8", "BoAIyLIiCTc", "9RcTYqjDWJ0", "IoBF0E2tvg8", "AFuBDXaSfDo"]
+    assert '<a href="/gallery/shorts">All 216 shorts →</a>' in strip
 
 
 def test_the_videos_and_the_three_broadcasts():
     from PIL import Image
     by_id = {v["id"]: v for v in VIDEOS}
-    assert len(VIDEOS) == len(by_id) == 39
-    assert [v["channel"] for v in VIDEOS] == ["live"] * 10 + ["moe"] * 6 + ["cict"] * 3 + ["kts"] * 19 + ["ddtamil"]
+    assert len(VIDEOS) == len(by_id) == 57
+    assert [v["channel"] for v in VIDEOS] == ["live"] * 16 + ["moe"] * 8 + ["cict"] * 3 + ["kts"] * 29 + ["ddtamil"]
     for n, (vid, day, hour, seconds, number, _word) in enumerate(LIVE):
-        assert VIDEOS[n] == {"id": vid, "channel": "live", "date": day, "time": hour, "seconds": seconds,
+        assert VIDEOS[n + 6] == {"id": vid, "channel": "live", "date": day, "time": hour, "seconds": seconds,
                              "title": f"LIVE: #KashiTamilSangamam5 | | Namo Ghat, Varanasi l Day {number}", "lang": "en"}
-    assert [(v["id"], v["date"], v["time"], v["seconds"]) for v in VIDEOS if v["channel"] == "kts"][:4] == KTS_VIDEOS
+    assert [(v["id"], v["date"], v["time"], v["seconds"]) for v in VIDEOS if v["channel"] == "kts"][10:14] == KTS_VIDEOS
     for vid in [row[0] for row in LIVE + KTS_VIDEOS]:
         data = (ROOT / "static" / "img" / "videos" / f"{vid}.webp").read_bytes()
         assert data[:4] == b"RIFF" and data[8:12] == b"WEBP" and len(data) < 60_000 and b"EXIF" not in data, vid
@@ -85,16 +85,16 @@ def test_the_videos_and_the_three_broadcasts():
     client = make_app(ADMIN_PASSWORD=None).test_client()
     page = client.get("/gallery/videos?lang=en").get_data(as_text=True)
     main = page[page.index("<main"):page.index("</main>")]
-    assert re.findall(PLAYS, main) == [v["id"] for v in VIDEOS] and 'KTS 5.0 videos on YouTube <span class="muted">39</span></a>' in main
+    assert re.findall(PLAYS, main) == [v["id"] for v in VIDEOS] and 'KTS 5.0 videos on YouTube <span class="muted">57</span></a>' in main
     start = main.index('<section class="sh-chan" id="videos-live"')
     live = main[start:main.index("</section>", start)]
     cards = live.split('<div class="gv-card vd-card">')[1:]
-    assert len(cards) == 10 and "<bdi>10 videos</bdi>" in live
-    assert [re.search(r'<span class="gv-len" dir="ltr">([^<]+)</span>', c).group(1) for c in cards[:3]] == ["2:58:40", "2:57:45", "2:04:50"]
+    assert len(cards) == 16 and "<bdi>16 videos</bdi>" in live
+    assert [re.search(r'<span class="gv-len" dir="ltr">([^<]+)</span>', c).group(1) for c in cards[6:9]] == ["2:58:40", "2:57:45", "2:04:50"]
     front = client.get("/gallery?lang=en").get_data(as_text=True)
     start = front.index('<section class="gv-block sh-block vd-strip"')
     strip = front[start:front.index("</section>", start)]
-    assert re.findall(PLAYS, strip) == ["zF3YFfKoHLA", "UtRsDOsa6oY", "RpVrcwxAXtg"] and '<a href="/gallery/videos">All 39 videos →</a>' in strip
+    assert re.findall(PLAYS, strip) == ["_UIDK6dOH24", "oRB3ICr5Lqk", "RF2dJpjVI9U"] and '<a href="/gallery/videos">All 57 videos →</a>' in strip
 
 
 def test_the_cards_of_the_shorts_videos_and_posts():

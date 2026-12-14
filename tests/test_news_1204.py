@@ -36,7 +36,7 @@ PIB = {
 }
 PLAYS = r'data-yt="([A-Za-z0-9_-]{11})"'
 DAYS = ("2026-12-03", "2026-12-04")
-TOTAL, BY_DAY, SOCIAL_FIRST, SOCIAL_LAST, ARTICLES = 846, [55, 60], 196, 212, 551
+TOTAL, BY_DAY, SOCIAL_FIRST, SOCIAL_LAST, ARTICLES = 1198, [56, 60], 196, 212, 812
 
 
 def clock(hour):
@@ -48,8 +48,8 @@ def clock(hour):
 def test_the_shorts_and_their_covers():
     from PIL import Image
     by_id = {s["id"]: s for s in SHORTS}
-    assert len(SHORTS) == len(by_id) == 167
-    assert [sum(1 for s in SHORTS if s["channel"] == key) for key in ("moe", "cict", "kts")] == [56, 7, 104]
+    assert len(SHORTS) == len(by_id) == 216
+    assert [sum(1 for s in SHORTS if s["channel"] == key) for key in ("moe", "cict", "kts")] == [65, 16, 135]
     for vid, channel, day, hour, seconds in NEW_SHORTS:
         s = by_id[vid]
         assert (s["channel"], s["date"], s["time"], s["seconds"], s["lang"]) == (channel, day, hour, seconds, "en"), vid
@@ -60,27 +60,27 @@ def test_the_shorts_and_their_covers():
     for key in ("moe", "cict", "kts"):
         when = [(s["date"], s["time"]) for s in SHORTS if s["channel"] == key]
         assert when == sorted(when, reverse=True), key
-    assert [s["id"] for s in SHORTS if s["channel"] == "moe"][11:13] == [v for v, c, *_ in NEW_SHORTS if c == "moe"]
-    assert [s["id"] for s in SHORTS if s["channel"] == "kts"][18:24] == [v for v, c, *_ in NEW_SHORTS if c == "kts"]
+    assert [s["id"] for s in SHORTS if s["channel"] == "moe"][20:22] == [v for v, c, *_ in NEW_SHORTS if c == "moe"]
+    assert [s["id"] for s in SHORTS if s["channel"] == "kts"][49:55] == [v for v, c, *_ in NEW_SHORTS if c == "kts"]
     assert sorted(p.stem for p in (ROOT / "static" / "img" / "shorts").glob("*")) == sorted(by_id)
     client = make_app(ADMIN_PASSWORD=None).test_client()
     page = client.get("/gallery/shorts?lang=en").get_data(as_text=True)
     main = page[page.index("<main"):page.index("</main>")]
     assert re.findall(PLAYS, main) == [s["id"] for s in SHORTS]
-    assert 'KTS 5.0 shorts on YouTube <span class="muted">167</span></a>' in main and "<iframe" not in page and "ytimg" not in page
+    assert 'KTS 5.0 shorts on YouTube <span class="muted">216</span></a>' in main and "<iframe" not in page and "ytimg" not in page
     front = client.get("/gallery?lang=en").get_data(as_text=True)
     start = front.index('<section class="gv-block sh-block sh-strip"')
     strip = front[start:front.index("</section>", start)]
-    assert re.findall(PLAYS, strip) == ["0O46bZGNPX8", "0PngIkyT5Rk", "TpPZBduACMM", "FMy0M8VWpR0", "JNHiZ-mi3Jo", "6PHAfbO46O4"]
-    assert '<a href="/gallery/shorts">All 167 shorts →</a>' in strip
+    assert re.findall(PLAYS, strip) == ["mZ2YLrb6Og8", "uU9MmQ0c7l8", "BoAIyLIiCTc", "9RcTYqjDWJ0", "IoBF0E2tvg8", "AFuBDXaSfDo"]
+    assert '<a href="/gallery/shorts">All 216 shorts →</a>' in strip
 
 
 def test_the_videos_and_the_broadcast_of_the_sixth_day():
     from PIL import Image
     by_id = {v["id"]: v for v in VIDEOS}
-    assert len(VIDEOS) == len(by_id) == 39
-    assert [v["channel"] for v in VIDEOS] == ["live"] * 10 + ["moe"] * 6 + ["cict"] * 3 + ["kts"] * 19 + ["ddtamil"]
-    assert VIDEOS[3] == {"id": "e6gw24PUoBU", "channel": "live", "date": "2026-12-03", "time": "15:34", "seconds": 9105,
+    assert len(VIDEOS) == len(by_id) == 57
+    assert [v["channel"] for v in VIDEOS] == ["live"] * 16 + ["moe"] * 8 + ["cict"] * 3 + ["kts"] * 29 + ["ddtamil"]
+    assert VIDEOS[9] == {"id": "e6gw24PUoBU", "channel": "live", "date": "2026-12-03", "time": "15:34", "seconds": 9105,
                          "title": "LIVE: #KashiTamilSangamam5 | | Namo Ghat, Varanasi l Day 6", "lang": "en"}
     for vid, channel, day, hour, seconds in NEW_VIDEOS:
         v = by_id[vid]
@@ -89,21 +89,21 @@ def test_the_videos_and_the_broadcast_of_the_sixth_day():
         assert data[:4] == b"RIFF" and data[8:12] == b"WEBP" and len(data) < 60_000 and b"EXIF" not in data, vid
         with Image.open(ROOT / "static" / "img" / "videos" / f"{vid}.webp") as im:
             assert im.size == (480, 270), vid
-    assert [v["id"] for v in VIDEOS if v["channel"] == "moe"][:2] == ["G605BUZRtUk", "zNsx9Zf-MnA"]
-    assert [v["id"] for v in VIDEOS if v["channel"] == "kts"][4:6] == ["PP-t8peloto", "ln0TdTQPnrw"]
+    assert [v["id"] for v in VIDEOS if v["channel"] == "moe"][2:4] == ["G605BUZRtUk", "zNsx9Zf-MnA"]
+    assert [v["id"] for v in VIDEOS if v["channel"] == "kts"][14:16] == ["PP-t8peloto", "ln0TdTQPnrw"]
     assert sorted(p.stem for p in (ROOT / "static" / "img" / "videos").glob("*")) == sorted(by_id)
     client = make_app(ADMIN_PASSWORD=None).test_client()
     page = client.get("/gallery/videos?lang=en").get_data(as_text=True)
     main = page[page.index("<main"):page.index("</main>")]
-    assert re.findall(PLAYS, main) == [v["id"] for v in VIDEOS] and 'KTS 5.0 videos on YouTube <span class="muted">39</span></a>' in main
+    assert re.findall(PLAYS, main) == [v["id"] for v in VIDEOS] and 'KTS 5.0 videos on YouTube <span class="muted">57</span></a>' in main
     start = main.index('<section class="sh-chan" id="videos-live"')
     live = main[start:main.index("</section>", start)]
-    first = live.split('<div class="gv-card vd-card">')[4]
-    assert "Varanasi l Day 6" in unescape(first) and '<span class="gv-len" dir="ltr">2:31:45</span>' in first and "<bdi>10 videos</bdi>" in live
+    first = live.split('<div class="gv-card vd-card">')[10]
+    assert "Varanasi l Day 6" in unescape(first) and '<span class="gv-len" dir="ltr">2:31:45</span>' in first and "<bdi>16 videos</bdi>" in live
     front = client.get("/gallery?lang=en").get_data(as_text=True)
     start = front.index('<section class="gv-block sh-block vd-strip"')
     strip = front[start:front.index("</section>", start)]
-    assert re.findall(PLAYS, strip) == ["zF3YFfKoHLA", "UtRsDOsa6oY", "RpVrcwxAXtg"] and '<a href="/gallery/videos">All 39 videos →</a>' in strip
+    assert re.findall(PLAYS, strip) == ["_UIDK6dOH24", "oRB3ICr5Lqk", "RF2dJpjVI9U"] and '<a href="/gallery/videos">All 57 videos →</a>' in strip
 
 
 def test_the_cards_of_the_shorts_videos_and_posts():
