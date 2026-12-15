@@ -373,7 +373,7 @@ def certificate_settings():
             else:
                 verb = "removed" if action == "inaug_unmark" else "recorded"
                 flash(f"Attendance {verb} for {len(done)} application(s)."
-                      + (f" Left out, not {'recorded' if action == 'inaug_unmark' else 'a selected delegate'} or unknown: "
+                      + (f" Left out, not {'recorded' if action == 'inaug_unmark' else 'a selected student'} or unknown: "
                          + ", ".join(skipped[:20]) + (" …" if len(skipped) > 20 else "") if skipped else ""),
                       "success" if done else "warning")
         elif action == "signature":

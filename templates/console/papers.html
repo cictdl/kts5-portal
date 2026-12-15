@@ -4,7 +4,7 @@
 {% set words = {'none': 'Not yet sent', 'submitted': 'Received, to review', 'returned': 'Returned for changes', 'accepted': 'Accepted'} %}
 {% block content %}
 <div class="kpis">
-  <div class="kpi"><div class="lbl">Delegates</div><div class="num">{{ '{:,}'.format(delegates) }}</div><div class="sub">selected students</div></div>
+  <div class="kpi"><div class="lbl">Students</div><div class="num">{{ '{:,}'.format(delegates) }}</div><div class="sub">selected students</div></div>
   <div class="kpi"><div class="lbl">Not yet sent</div><div class="num">{{ '{:,}'.format(counts.get('none', 0)) }}</div></div>
   <div class="kpi"><div class="lbl">Received</div><div class="num">{{ '{:,}'.format(counts.get('submitted', 0)) }}</div><div class="sub">to review</div></div>
   <div class="kpi"><div class="lbl">Returned</div><div class="num">{{ '{:,}'.format(counts.get('returned', 0)) }}</div><div class="sub">with the students</div></div>
@@ -17,12 +17,12 @@
 
 <form method="get" class="filters">
   <div class="field grow"><label for="q">Search</label><input type="search" id="q" name="q" value="{{ f.q }}" placeholder="Name, application no, college or title"></div>
-  <div class="field"><label for="state">Paper</label><select id="state" name="state"><option value="">All delegates</option>{% for s in ['none', 'submitted', 'returned', 'accepted'] %}<option value="{{ s }}" {{ 'selected' if f.state == s }}>{{ words[s] }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="state">Paper</label><select id="state" name="state"><option value="">All students</option>{% for s in ['none', 'submitted', 'returned', 'accepted'] %}<option value="{{ s }}" {{ 'selected' if f.state == s }}>{{ words[s] }}</option>{% endfor %}</select></div>
   <div class="field"><label for="lang">Language</label><select id="lang" name="lang"><option value="">All</option>{% for code, label in langs %}<option value="{{ code }}" {{ 'selected' if f.lang == code }}>{{ label }}</option>{% endfor %}</select></div>
   <div class="field"><button class="btn" type="submit">Filter</button></div>
 </form>
 
-<p class="small muted">{{ '{:,}'.format(pg.total) }} delegate(s){% if f.state %} · {{ words.get(f.state, f.state) }}{% endif %} · page {{ pg.page }} of {{ pg.pages }}
+<p class="small muted">{{ '{:,}'.format(pg.total) }} student(s){% if f.state %} · {{ words.get(f.state, f.state) }}{% endif %} · page {{ pg.page }} of {{ pg.pages }}
   · the list as shown: <a href="{{ url_for('admin.papers', export='xlsx', **f) }}">Excel</a> · <a href="{{ url_for('admin.papers', export='csv', **f) }}">CSV</a></p>
 <div class="table-wrap"><table class="table">
   <thead><tr><th>App no</th><th>Name</th><th>College · State</th><th>Title</th><th>Language</th><th>Paper</th><th class="num">Version</th><th>Sent</th><th class="num">Score</th></tr></thead>
@@ -39,7 +39,7 @@
     <td>{{ r.submitted_at|datetime if r.submitted_at else '–' }}</td>
     <td class="num">{{ r.score if r.score is not none else '–' }}</td>
   </tr>
-  {% else %}<tr><td colspan="9" class="muted">No delegate matches.</td></tr>{% endfor %}
+  {% else %}<tr><td colspan="9" class="muted">No student matches.</td></tr>{% endfor %}
   </tbody></table></div>
 {% if pg.pages > 1 %}
 <div class="pagination">

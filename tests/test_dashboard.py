@@ -113,7 +113,7 @@ def test_the_block_of_each_state():
     assert "Central University of Tamil Nadu" in tn
     assert "<b>Dr. Nodal Officer</b>" in tn and 'href="mailto:nodal.tn@cutn.example"' in tn and 'href="tel:9444000001"' in tn
     # the verified student by name with the institution; the one awaiting verification not named; nothing else of a student
-    assert "Presidency College" in tn and "✓ <bdi>Student delegate: Campus Student 1</bdi>" in tn
+    assert "Presidency College" in tn and "✓ <bdi>Student: Campus Student 1</bdi>" in tn
     assert "Loyola College" in tn and "Student registered, awaiting verification" in tn and "Campus Student 2" not in main
     assert "Madras Christian College" in tn and "No student registered yet" in tn
     for detail in ("campus1@tests.example", "9876500001", "2004-05-06", "Student One", "Kerala Waiting College", "Goa Identified College"):

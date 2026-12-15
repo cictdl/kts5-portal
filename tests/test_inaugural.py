@@ -74,7 +74,7 @@ def test_a_delegate_records_the_attendance_with_the_code_and_receives_the_certif
     assert r.status_code == 200 and r.headers["X-Robots-Tag"] == "noindex, nofollow"
     sheet = r.get_data(as_text=True)
     assert '<main class="sheet inaugural"' in sheet and "OF PARTICIPATION" in sheet and "OF RECOGNITION" not in sheet
-    assert "&#9733; Student Delegate &middot; Online Participation &#9733;" in sheet
+    assert "&#9733; Student &middot; Online Participation &#9733;" in sheet
     assert "Student Certificate 1" in sheet and "Government College Thrissur, Kerala" in sheet
     assert "in the <b>Inauguration of Kashi Tamil Sangamam 5.0</b> on 01 January 2026" in sheet
     number = "KTS5/CP/" + "/".join(row["app_no"].split("-")[1:])
@@ -147,7 +147,7 @@ def test_staff_record_and_remove_the_attendance_and_download_it():
     r = admin.post("/console/certificate", data={"_csrf": token, "action": "inaug_mark", "numbers": pasted}, follow_redirects=True)
     text = r.get_data(as_text=True)
     assert "Attendance recorded for 1 application(s)." in text and other["app_no"] in text and "KTS5-2026-999999" in text
-    assert _inaug_link(app, row) and "attendance recorded for <b>1</b> delegate(s)" in text
+    assert _inaug_link(app, row) and "attendance recorded for <b>1</b> student(s)" in text
     csv = admin.get("/console/certificate/attendance.csv")
     assert csv.status_code == 200 and csv.mimetype == "text/csv"
     lines = csv.data.decode("utf-8-sig").splitlines()
