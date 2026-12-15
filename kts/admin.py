@@ -2499,6 +2499,50 @@ def audit_log():
 SEND_AGAIN_MOST = 500
 
 
+@bp.route("/sep-mail", methods=["GET", "POST"])
+@login_required("settings")
+def sep_mail():
+    """
+    The orientation guidelines of the Students' Engagement Programme to the nominated students, one mail for each State/UT
+    (1.2.281, kts/sepmail.py; CICT, 15 December 2026: "send emails the following content to the nominated students, their
+    respective Institutional Coordinators, and the Nodal Officer of the respective state with BCC to Director, CICT; Registrar,
+    CICT and Dr. R. Akilan. Send batch wise to state wise. before sending the emails show me first"; "one mail per state";
+    "ensure all nominated students on the Nodal officer list should be send the email"). Every name and address first; the
+    mail of a State/UT only by its button.
+    """
+    from . import sepmail as SEP
+    user = current_user()
+    if request.method == "POST":
+        state = (request.form.get("state") or "").strip()
+        new_only = request.form.get("action") == "new"
+        batch = next((b for b in SEP.batches() if b["state"] == state), None)
+        if batch is None:
+            flash("No nominated student in that State/UT: nothing is mailed.", "error")
+        elif batch["mails"] and not new_only and request.form.get("again") != "1":
+            flash(f"{batch['label']} has had the mail (sent or queued): tick “send it to all of them again” to send it once more, "
+                  "or send it to the new ones.", "warning")
+        else:
+            batch, mails = SEP.queue(state, new_only=new_only)
+            if mails:
+                who = len(batch["new"]) if new_only else len(batch["people"])
+                audit("sep_mail", "outbox", None, detail={"state": state, "mails": mails, "students_and_coordinators": who,
+                                                          "new_only": new_only, "again": bool(batch["mails"]) and not new_only},
+                      user=user, ip=client_ip())
+                flash(f"The orientation guidelines for {batch['label']} are queued: {mails} mail(s), to {who} student(s) and "
+                      "coordinator(s), the Nodal Officer and the officers of CICT. Mail outbox shows them going.", "success")
+            else:
+                flash(f"{batch['label']}: nobody new to send to.", "info")
+        return redirect(url_for("admin.sep_mail"))
+    data = SEP.mail()
+    batches = SEP.batches()
+    total = {"noms": len(SEP.nominations()), "rows": sum(len(b["rows"]) for b in batches),
+             "mails": sum(len(b["parts"]) for b in batches), "recipients": sum(b["recipients"] for b in batches),
+             "sent": sum(1 for b in batches if b["mails"]), "skipped": sum(len(b["skipped"]) for b in batches),
+             "new": sum(len(b["new"]) for b in batches)}
+    return render_template("console/sep_mail.html", batches=batches, total=total, subject=SEP.SUBJECT, body=data["body"],
+                           cict=data["bcc"], most=SEP.MAX_ADDRESSES)
+
+
 @bp.route("/outbox", methods=["GET", "POST"])
 @login_required("settings")
 def outbox():

@@ -573,6 +573,8 @@ LATER_COLUMNS = [
     ("outbox", "priority", "INTEGER NOT NULL DEFAULT 0"),
     ("outbox", "attempts", "INTEGER NOT NULL DEFAULT 0"),
     ("outbox", "next_try", "TEXT"),
+    # the addresses in Bcc of a mail, ", " between them (1.2.281, kts/sepmail.py): the sender puts them on the mail
+    ("outbox", "bcc", "TEXT NOT NULL DEFAULT ''"),
     # the States/UTs of a Nodal Officer ('|' between them; 1.2.38)
     ("users", "states", "TEXT NOT NULL DEFAULT ''"),
     # the participating institution that the student chose (1.2.41); empty: "not listed"

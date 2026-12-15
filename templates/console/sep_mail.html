@@ -1,0 +1,49 @@
+{% extends "console/base.html" %}
+{% block title %}SEP orientation mail{% endblock %}
+{% block content %}
+{# The mail of the orientation guidelines of the Students' Engagement Programme, State/UT by State/UT (1.2.281; CICT, 15 December
+   2026: "send emails the following content to the nominated students, their respective Institutional Coordinators, and the Nodal
+   Officer of the respective state with BCC to Director, CICT; Registrar, CICT and Dr. R. Akilan. Send batch wise to state wise.
+   before sending the emails show me first"; CICT chose "one mail per state"). Every name and address before the button. #}
+<h2 style="margin-top:0">Orientation guidelines to the nominated students: one mail per State/UT</h2>
+<p class="small" style="max-width:900px">For each State/UT of Annexure-I: <b>To</b> its Nodal Officer(s); <b>Bcc</b> every student nominated by an institution of the Nodal Officers’ lists of the State/UT (not withdrawn, not rejected), the Institutional Coordinator of each of those institutions, and {{ cict|join(', ') }}. Nobody sees another’s address. A State/UT with more than {{ most }} addresses goes in parts. <b>Nothing is mailed until you press “Send” for a State/UT.</b> The mails go while sending is paused too, within the limits of the day and of the minute (Mail outbox).</p>
+<p class="small" style="max-width:900px"><b>{{ '{:,}'.format(total.noms) }}</b> student(s) nominated by the institutions of the Nodal Officers’ lists (not withdrawn, not rejected): <b>{{ '{:,}'.format(total.rows) }}</b> in the batches below{% if total.noms == total.rows %}, every one{% endif %}.{% if total.skipped %} <b style="color:var(--kumkum)">{{ total.skipped }} address(es) cannot be mailed</b>: they are named under their State/UT; correct them in the application or the institution, and send to “the new ones”.{% endif %}{% if total.new %} {{ total.new }} address(es) of States/UTs already mailed have not had the mail yet (nominated or changed since): “Send to the new ones”.{% endif %}</p>
+<div class="kpis" style="margin:12px 0">
+  <div class="kpi"><div class="lbl">States/UTs</div><div class="num">{{ batches|length }}</div><div class="sub">with a nominated student</div></div>
+  <div class="kpi"><div class="lbl">Students</div><div class="num">{{ '{:,}'.format(total.rows) }}</div><div class="sub">nominated</div></div>
+  <div class="kpi"><div class="lbl">Mails</div><div class="num">{{ total.mails }}</div><div class="sub">{{ total.sent }} State(s)/UT(s) already sent or queued</div></div>
+  <div class="kpi"><div class="lbl">Addresses</div><div class="num">{{ '{:,}'.format(total.recipients) }}</div><div class="sub">To and Bcc together</div></div>
+</div>
+<details class="card" style="margin:0 0 16px" open>
+  <summary><b>The mail as it goes</b></summary>
+  <p style="margin:8px 0 4px"><b>Subject:</b> {{ subject }} - <i>State/UT</i></p>
+  <pre style="white-space:pre-wrap;margin:0;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);font:inherit;max-height:420px;overflow:auto">{{ body }}</pre>
+</details>
+{% for b in batches %}
+<details class="card" id="st-{{ loop.index }}" style="margin:0 0 12px">
+  <summary style="cursor:pointer"><b>{{ b.label }}</b> · {{ b.rows|length }} student(s) · {{ b.parts|length }} mail(s), {{ b.recipients }} address(es)
+    {% if b.mails %} · {% set s = b.mails|map(attribute='status')|list %}<span class="pill {{ 'green' if 'queued' not in s and 'sending' not in s and 'failed' not in s else 'grey' }}">{{ s|select('equalto', 'sent')|list|length }} sent{% if 'queued' in s or 'sending' in s %}, {{ (s|select('equalto', 'queued')|list|length) + (s|select('equalto', 'sending')|list|length) }} waiting{% endif %}{% if 'failed' in s %}, {{ s|select('equalto', 'failed')|list|length }} failed{% endif %}</span>{% else %} · <span class="pill grey">not sent</span>{% endif %}{% if b.new %} · <span class="pill saffron">{{ b.new|length }} new</span>{% endif %}{% if b.skipped %} · <span class="pill kumkum">{{ b.skipped|length }} cannot be mailed</span>{% endif %}</summary>
+  <dl class="detail" style="margin-top:10px">
+    <dt>To</dt><dd>{% if b.officers %}{% for o in b.officers %}{{ o.name }} &lt;{{ o.email }}&gt;{{ ', ' if not loop.last }}{% endfor %}{% else %}{{ b.to|join(', ') }} <span class="small muted">(no Nodal Officer account for this State/UT)</span>{% endif %}</dd>
+    <dt>Bcc</dt><dd>{{ b.people|length }} student(s) and coordinator(s) below, and {{ b.cict|join(', ') }}</dd>
+    {% if b.skipped %}<dt>Cannot be mailed</dt><dd class="small" style="color:var(--kumkum)">{% for s in b.skipped %}the {{ s.who }} {{ s.name }} of {{ s.institution }} ({{ s.ref }}): {{ s.address or 'no address' }}<br>{% endfor %}</dd>{% endif %}
+    {% if b.new %}<dt>Not yet mailed</dt><dd class="small">{{ b.new|join(', ') }}</dd>{% endif %}
+    {% if b.refused %}<dt>Refused by the mail server</dt><dd class="small" style="color:var(--kumkum)">{% for e in b.refused %}{{ e }}<br>{% endfor %}</dd>{% endif %}
+    {% if b.mails %}<dt>In the outbox</dt><dd class="small">{% for m in b.mails %}{{ m.created_at|datetime }}: {{ m.status }}{% if m.sent_at %} ({{ m.sent_at|datetime }}){% endif %}{% if m.error %} · {{ m.error }}{% endif %}<br>{% endfor %}</dd>{% endif %}
+  </dl>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>#</th><th>Institution</th><th>Student</th><th>Status</th><th>Institutional Coordinator</th></tr></thead>
+    <tbody>{% for r in b.rows %}<tr><td class="num">{{ loop.index }}</td><td><bdi>{{ r.institution }}</bdi><div class="small muted">{{ r.ref }}{% if r.district %} · {{ r.district }}{% endif %}</div></td><td><bdi>{{ r.student }}</bdi><div class="small muted">{{ r.student_email }} · {{ r.app_no }}</div></td><td class="small">{{ r.status }}</td><td><bdi>{{ r.coordinator }}</bdi><div class="small muted">{{ r.coord_email }}</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if b.new %}<form method="post" class="btn-row" style="margin:10px 0 0"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="state" value="{{ b.state }}"><input type="hidden" name="action" value="new">
+    <button class="btn sm" data-confirm="Send the orientation guidelines of {{ b.label }} to the {{ b.new|length }} address(es) that have not had it yet? {{ b.new_parts|length }} mail(s), To {{ b.to|join(', ') }}, the officers of CICT in Bcc.">✉ Send to the {{ b.new|length }} new one(s) of {{ b.label }}</button>
+  </form>{% endif %}
+  <form method="post" class="btn-row" style="margin:10px 0 0"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="state" value="{{ b.state }}"><input type="hidden" name="action" value="all">
+    {% if b.mails %}<label class="small"><input type="checkbox" name="again" value="1"> send it to all of them again (it has been sent or queued before)</label>{% endif %}
+    <button class="btn sm{{ ' ghost' if b.mails }}" data-confirm="Send the orientation guidelines to {{ b.label }} now? {{ b.parts|length }} mail(s): To {{ b.to|join(', ') }}; Bcc {{ b.people|length }} student(s) and coordinator(s) and the {{ b.cict|length }} officers of CICT.">✉ Send to {{ b.label }}{{ ' again' if b.mails }} now</button>
+  </form>
+</details>
+{% else %}
+<p class="muted">No nominated student yet.</p>
+{% endfor %}
+{% endblock %}

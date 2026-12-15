@@ -57,8 +57,11 @@ VERIFIED = ("KTS 5.0: application ", " verified")             # to the student: 
 # 8 December 2026: "send emails to the 379 Institutions selected by the Nodal Officers that have not yet nominated a student"):
 # ... <the day of the lists> - <institution> (<reference>), as kts/progress.py writes it
 LISTED = "KTS 5.0: nominate your student by "
+# the orientation guidelines of the Students' Engagement Programme, one mail for each State/UT (1.2.281, kts/sepmail.py; CICT,
+# 15 December 2026): ... - <State/UT>[ (<part>/<parts>)]
+SEP = "KTS 5.0 Students' Engagement Programme: Orientation guidelines and step-by-step instructions for nominated students"
 PASS_LIKE = (SELECTED + "%", SUBMIT + "% (%)", RECEIVED + "%", SUBMITTED[0] + "%" + SUBMITTED[1] + "%)", VERIFIED[0] + "%" + VERIFIED[1],
-             LISTED + "% (%)")
+             LISTED + "% (%)", SEP + " - %")
 
 
 def _day_of_the_lists(body, settings, inst):
@@ -90,6 +93,9 @@ def _holds(conn, row, settings):
     def stands(a):
         return a is not None and (a["status"] or "") not in ("withdrawn", "rejected")
 
+    if subject.startswith(SEP + " - "):
+        # the orientation guidelines of a State/UT (1.2.281): pressed for in the Console, they go as they are
+        return True, body
     if subject.startswith(LISTED) and subject.endswith(")"):
         # the reminder to an institution of the lists: while it has still not nominated and may, to its coordinator or Head of today
         from .heis import listed_open
@@ -161,7 +167,7 @@ def passing(conn, now=None, refresh=False, due=True):
     out = []
     for r in rows:
         top, gone = newest.get(((r["to_addr"] or "").strip().lower(), r["subject"]), (None, ""))
-        if top != r["id"] or gone > (r["created_at"] or ""):
+        if not (r["subject"] or "").startswith(SEP + " - ") and (top != r["id"] or gone > (r["created_at"] or "")):
             continue
         holds, body = _holds(conn, r, settings)
         if not holds:
@@ -321,9 +327,13 @@ def run_once(app, now=None):
                 msg["From"] = cfg["SMTP_FROM"]
                 msg["To"] = r["to_addr"]
                 msg["Subject"] = r["subject"]
+                # the Bcc of the mail (1.2.281): smtplib sends to these addresses too and does not pass the header on
+                bcc = conn.execute("SELECT bcc FROM outbox WHERE id = ?", (r["id"],)).fetchone()
+                if bcc and bcc[0]:
+                    msg["Bcc"] = bcc[0]
                 msg.set_content(r["body"])
                 try:
-                    smtp.send_message(msg)
+                    refused = smtp.send_message(msg)
                 except Exception as exc:  # noqa: BLE001
                     if _quota(exc):
                         # Google refuses for a day: this one and the rest wait, nothing is tried before the pause ends
@@ -343,8 +353,10 @@ def run_once(app, now=None):
                             later(rest, exc)
                         break
                     continue
-                conn.execute("UPDATE outbox SET status = 'sent', sent_at = ?, error = '', next_try = NULL WHERE id = ?",
-                             (_iso(_now()), r["id"]))
+                # the addresses that the mail server refused while it took the mail for the others (1.2.281): named on the row
+                gone_wrong = ("refused: " + ", ".join(sorted(refused)))[:500] if isinstance(refused, dict) and refused else ""
+                conn.execute("UPDATE outbox SET status = 'sent', sent_at = ?, error = ?, next_try = NULL WHERE id = ?",
+                             (_iso(_now()), gone_wrong, r["id"]))
                 result["sent"] += 1
                 conn.commit()
         finally:
