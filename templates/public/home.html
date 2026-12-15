@@ -104,6 +104,23 @@
   </div>
 </div>
 {% endif %}
+{# The photographs of the valedictory function of KTS 5.0 (1.2.279; CICT, 15 December 2026: "The valedictory function of Kashi Tamil
+   Sangamam 5.0 (KTS 5.0) · 12 Dec 2026 Chief Guests: Defence Minister Rajnath Singh and Union Education Minister Pralhad Joshi
+   attended the closing ceremony. put two important photos on the home page"): data/home_closing.json, above those of the
+   inauguration, side by side (one above the other on a phone), CICT's words under them (English), the caption and its second line;
+   while the Console shows them (home.closing). #}
+{% if closing %}
+<section class="home-closing" aria-labelledby="home-closing-cap" style="padding:18px 0 4px">
+  <div class="wrap">
+    <figure style="margin:0 auto;max-width:1100px">
+      <div class="home-closing-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px">{% for p in closing.photos %}
+        <img src="{{ url_for('static', filename=p.file) }}" alt="{{ p.alt }}" width="{{ p.width }}" height="{{ p.height }}" lang="en" style="display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 6px 18px rgba(15,30,56,.16)">{% endfor %}
+      </div>
+      <figcaption id="home-closing-cap" lang="en" dir="ltr" style="margin-top:10px;line-height:1.4;text-align:center"><span style="display:block;font-weight:800;font-size:1.2rem">{{ closing.caption }}</span>{% if closing.note %}<span style="display:block;font-weight:600;font-size:1.05rem;margin-top:2px">{{ closing.note }}</span>{% endif %}</figcaption>
+    </figure>
+  </div>
+</section>
+{% endif %}
 {# The photographs of the release of the Thirukkural in 50 languages at the inauguration of KTS 5.0 (1.2.238; CICT, 28 November 2026:
    "Paste in picture on the Home page with caption. 50 Thirukkural translations released on 28 November 2026 at KTS 5.0 at
    Varanasi.", twice, with a photograph each time): data/home_photo.json, under the bands at the top, side by side (one above the

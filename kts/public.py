@@ -423,6 +423,9 @@ def home():
     # the photographs of the release of the Thirukkural in 50 languages at the inauguration, with CICT's caption, under the bands (1.2.238),
     # while the Console shows it (home.photo)
     photo = home_photo() if settings.get("home.photo") == "1" else None
+    # the photographs of the valedictory function of 12 December 2026, with CICT's words, above them (1.2.279), while the Console
+    # shows them (home.closing)
+    closing = home_closing() if settings.get("home.closing") == "1" else None
     # the post of the Hon'ble Prime Minister on X on the commencement of KTS 5.0, one small line under them (1.2.240), while the
     # Console shows it (home.pm_post)
     pm_post = home_post(lang) if settings.get("home.pm_post") == "1" else None
@@ -433,7 +436,7 @@ def home():
     live = ({"title": LIVE_TITLE, "url": LIVE_URL, "streams": LIVE_STREAMS}
             if settings.get("home.live") == "1" and now_ist().strftime("%Y-%m-%dT%H:%M") <= LIVE_UNTIL else None)
     return render_template("public/home.html", settings=settings, dates=_key_dates(settings), uz=home_uzbek(), acad_langs=acad_langs, quiz=quiz,
-                           press=press, live=live, listed_band=listed_band, photo=photo, pm_post=pm_post, pm_speech=pm_speech,
+                           press=press, live=live, listed_band=listed_band, photo=photo, closing=closing, pm_post=pm_post, pm_speech=pm_speech,
                            circular=circular, circular_head=circular_head, circ_new=circ_new,
                            # "Find your next step" (1.2.140), while shown (home.hub, hidden since 1.2.146)
                            hub=FINDER.hub(settings, lang) if settings.get("home.hub") == "1" else None,
@@ -666,6 +669,22 @@ def home_photo():
     file is there; None without the file of data or without a picture.
     """
     path = current_app.config["DATA_DIR"] / "home_photo.json"
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    photos = [p for p in data["photos"] if (Path(current_app.static_folder) / p["file"]).is_file()]
+    return dict(data, photos=photos) if photos else None
+
+
+def home_closing():
+    """
+    The photographs of the valedictory function of KTS 5.0 on the home page (data/home_closing.json, 1.2.279; CICT, 15 December 2026:
+    "The valedictory function of Kashi Tamil Sangamam 5.0 (KTS 5.0) · 12 Dec 2026 Chief Guests: Defence Minister Rajnath Singh and
+    Union Education Minister Pralhad Joshi attended the closing ceremony. put two important photos on the home page"): the day, CICT's
+    caption and its second line, and for each photograph its file under static/, its size and the text for those who cannot see it;
+    those whose file is there; None without the file of data or without a picture.
+    """
+    path = current_app.config["DATA_DIR"] / "home_closing.json"
     if not path.exists():
         return None
     data = json.loads(path.read_text(encoding="utf-8"))
