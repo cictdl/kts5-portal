@@ -15,6 +15,7 @@ import time
 
 from conftest import make_app
 from test_campus import _coordinator, _mails, _portal
+from test_coordinator_nomination_1105 import empty_limiter  # noqa: F401 - the limit of sign-in codes afresh for each test
 
 COOKIE = "kts_inst"
 

@@ -19,8 +19,8 @@ REF = "KTS5-HEI-08849"
 def test_on_the_list_of_kerala():
     lists = json.loads((ROOT / "data" / "selected_lists.json").read_text(encoding="utf-8"))
     (kl,) = [one for one in lists["lists"] if one["states"] == ["Kerala", "Lakshadweep"]]
-    assert len(kl["refs"]) == 22 and kl["refs"][-1] == REF and lists["total"] == 993
-    assert sum(len(one["refs"]) for one in lists["lists"]) == 993 and sum(one["refs"].count(REF) for one in lists["lists"]) == 1
+    assert len(kl["refs"]) == 22 and kl["refs"][-1] == REF and lists["total"] == 994      # 994 since 1.2.283
+    assert sum(len(one["refs"]) for one in lists["lists"]) == 994 and sum(one["refs"].count(REF) for one in lists["lists"]) == 1
     assert "also the University of Kerala (KTS5-HEI-08849)" in lists["about"] and lists["date"] == "2026-11-28"
     from kts import heis as HEI
     app = make_app(ADMIN_PASSWORD=None)

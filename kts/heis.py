@@ -659,7 +659,8 @@ def selected_lists():
     Ambikapur (KTS5-HEI-00147) on the list of Chhattisgarh, 992 institutions (CICT, 9 December 2026: "The institute wants to nominate
     new student as per the advice of the Nodal offficer of the state"); since 1.2.271 also the University of Kerala (KTS5-HEI-08849) on
     the list of Kerala and Lakshadweep, 993 institutions (CICT, 10 December 2026: "add a new student for Kerala state ... nodal officer
-    authorized").
+    authorized"); since 1.2.283 also Hidayatullah National Law University, Raipur (KTS5-HEI-08656) on the list of Chhattisgarh, 994
+    institutions (CICT, 17 December 2026: "Hidayatullah National Law University Raipur, Chhattisgarh i want add new student").
     """
     return _selected_lists(current_app.config["DATA_DIR"] / "selected_lists.json")
 

@@ -27,15 +27,16 @@ STATE = "Chhattisgarh"
 def test_on_the_list_of_chhattisgarh():
     lists = json.loads((ROOT / "data" / "selected_lists.json").read_text(encoding="utf-8"))
     (cg,) = [one for one in lists["lists"] if one["states"] == [STATE]]
-    assert len(cg["refs"]) == 21 and cg["refs"][-1] == REF and lists["total"] == 993      # 993 since 1.2.271
-    assert sum(len(one["refs"]) for one in lists["lists"]) == 993 and sum(one["refs"].count(REF) for one in lists["lists"]) == 1
+    # 22 and 994 since 1.2.283, Hidayatullah National Law University the last of the list (tests/test_hnlu_1217.py)
+    assert len(cg["refs"]) == 22 and cg["refs"][-2] == REF and lists["total"] == 994      # 993 since 1.2.271
+    assert sum(len(one["refs"]) for one in lists["lists"]) == 994 and sum(one["refs"].count(REF) for one in lists["lists"]) == 1
     assert "also Sarswati Mahavidyalaya, Ambikapur of Chhattisgarh (KTS5-HEI-00147)" in lists["about"] and lists["date"] == "2026-11-28"
     from kts import heis as HEI
     from conftest import make_app
     app = make_app(ADMIN_PASSWORD=None)
     with app.app_context():
         assert HEI.on_list({"ref": REF, "state": STATE}) and not HEI.on_list({"ref": REF, "state": "Madhya Pradesh"})
-        assert len(HEI.selected_lists()[STATE]) == 21
+        assert len(HEI.selected_lists()[STATE]) == 22
 
 
 def _withdrawn(app, inst, status="withdrawn"):
