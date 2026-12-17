@@ -2101,8 +2101,38 @@ def institution_edit(iid):
             flash(f"Saved {data['name']}.", "success")
             return redirect(url_for("admin.institutions", state=data["state"]))
         flash("Please correct the fields marked.", "error")
+    # the nomination submitted by CICT (1.2.282): for CICT's staff of the settings, an institution of the lists; why not, if not
+    cict_nominate = (HEI.cict_nomination_blocker(row) if scope is None and has_perm(_user(), "settings") and HEI.on_list(row)
+                     else None)
     return render_template("console/institution_edit.html", d=data, errors=errors, row=row,
-                           states=scope if scope is not None else known, types=ref["college_types"])
+                           states=scope if scope is not None else known, types=ref["college_types"], cict_nominate=cict_nominate)
+
+
+@bp.route("/institutions/<int:iid>/nominate", methods=["POST"])
+@login_required("settings")
+def institution_nominate(iid):
+    """
+    CICT submits the nomination of an institution of the lists of the Nodal Officers, after the last day too (1.2.282; CICT,
+    17 December 2026: "KTS5-HEI-00147 Saraswati Mahavidyalaya Subhashnagar Ambikapur student name: Hrishabh Koshriya ... add to the
+    Applications · institutions selected by the Nodal Officers"): the registration form of the institution opens for CICT's staff,
+    who fill it in as the Institutional Coordinator would; the application is bound to the institution. No mail.
+    """
+    user = _user()
+    if state_scope(user) is not None:
+        abort(403)
+    row = query("SELECT * FROM institutions WHERE id = ?", (iid,), one=True)
+    if row is None:
+        abort(404)
+    blocker = HEI.cict_nomination_blocker(row)
+    if blocker:
+        flash(f"{row['name']}: {blocker}", "error")
+        return redirect(url_for("admin.institution_edit", iid=iid))
+    token = row["reg_token"]
+    if not token:
+        token = secrets.token_urlsafe(24)
+        execute("UPDATE institutions SET reg_token = ?, updated_at = ? WHERE id = ?", (token, utcnow(), iid))
+    audit("nomination_opened_by_cict", "institution", iid, detail=row["ref"], user=user, ip=client_ip())
+    return redirect(url_for("public.register", token=token, lang="en"))
 
 
 NODAL_SHEET = ["State/UT", "Nodal HEI", "Name of the Nodal Officer", "Designation", "E-mail", "Phone"]

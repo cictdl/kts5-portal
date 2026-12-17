@@ -1004,10 +1004,17 @@ def register():
     inst = CAMP.registration_token(token)
     me = CAMP.current_institution() if inst is not None else None
     by_coord = me is not None and me["id"] == inst["id"]
+    # ... or CICT's staff of the settings, from the Console, for an institution of the lists of the Nodal Officers, after the last day
+    # too (1.2.282, admin.institution_nominate): no mail
+    staff = by_cict = None
+    if inst is not None and not by_coord:
+        from .auth import current_user as _staff_user, has_perm as _staff_may
+        staff = _staff_user()
+        by_cict = (staff is not None and staff["role"] != "nodal" and _staff_may(staff, "settings") and HEI.on_list(inst)) or None
     # the nomination open (1.2.154): up to reg.end even while the students' registration is switched off or hidden
     # ... and for an institution on the list of the Nodal Officer of its State/UT up to nominate.listed_until (1.2.236)
-    open_now = state == "open" or nomination_open(settings) or HEI.listed_open(inst, settings)
-    if not (by_coord and open_now):
+    open_now = state == "open" or nomination_open(settings) or HEI.listed_open(inst, settings) or bool(by_cict)
+    if not ((by_coord or by_cict) and open_now):
         # anybody else: the coordinator submits the nomination (before reg.start, the page of the day it opens, as before)
         ctx.update(ended=reg_over(settings, now_ist()), by_institution=open_now and state != "not_yet",
                    token_bad=bool(token) and inst is None)
@@ -1075,11 +1082,13 @@ def register():
             CAMP.bind_application(inst, row_id, by_coord=by_coord)
         if by_coord:
             audit("nomination_submitted", "institution", inst["id"], detail=app_no, ip=ip)
+        if by_cict:
+            audit("nomination_submitted_by_cict", "institution", inst["id"], detail=app_no, user=staff, ip=ip)
         from .certificate import certificate_link
         cert = certificate_link(query("SELECT * FROM applications WHERE id = ?", (row_id,), one=True), external=True)
         # the application number by mail up to the last day of the nomination, and for a listed institution up to
         # nominate.listed_until (1.2.236)
-        (send_mail if HEI.flow_mail(settings, inst) else _held_mail)(
+        (send_mail if HEI.flow_mail(settings, inst) and not by_cict else _held_mail)(
             data["email"],
             f"KTS 5.0 application received: {app_no}",
             f"Dear {data['full_name']},\n\n"

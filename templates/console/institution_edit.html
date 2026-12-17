@@ -2,6 +2,17 @@
 {% block title %}{{ row.name }}{% endblock %}
 {% block content %}
 <p class="dim">{{ row.ref }} · what the institution wrote, corrected here; the applications of its students take the new details.</p>
+{# The nomination submitted by CICT (1.2.282; CICT, 17 December 2026: "... add to the Applications · institutions selected by the
+   Nodal Officers"): an institution of the lists, accepted, without a nomination - after the last day too. #}
+{% if cict_nominate is not none %}
+<div class="card" id="cict-nomination" style="max-width:820px;margin-bottom:14px">
+  <h3 style="margin-top:0">Submit the nomination for this institution (CICT)</h3>
+  {% if cict_nominate %}<p class="small" style="margin:0">Not possible now: {{ cict_nominate }}</p>
+  {% else %}<p class="small" style="margin:0 0 8px">{{ row.name }} is on the list of the Nodal Officer of {{ row.state }} and has no nomination. CICT may submit it here, after the last day too: the institution’s registration form opens and is filled in as the Institutional Coordinator would fill it (the student’s details, the Faculty Supervisor/Guide, the photograph, the ID proof and the nomination form). The application is bound to {{ row.name }} and stands among the Applications · institutions selected by the Nodal Officers. No mail goes.</p>
+  <form method="post" action="{{ url_for('admin.institution_nominate', iid=row.id) }}" style="margin:0"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="btn sm">Open the registration form for {{ row.name }}</button></form>{% endif %}
+</div>
+{% endif %}
 <form method="post" class="card" style="max-width:820px">
   <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
   <div class="fields">

@@ -723,6 +723,24 @@ def listed_open(inst, settings=None):
             and now_ist().strftime("%Y-%m-%dT%H:%M") <= until)
 
 
+def cict_nomination_blocker(inst):
+    """
+    Why CICT cannot submit the nomination of this institution from the Console (1.2.282): '' when it can - on the list of the Nodal
+    Officer of its State/UT, accepted, no application bound to it (a withdrawn one is released on its page first, 1.2.270).
+    """
+    if not on_list(inst):
+        return "It is not on the list of the Nodal Officer of its State/UT."
+    if inst["status"] != "accepted":
+        return f"It is {inst['status']}, not accepted: accept it first."
+    if inst["application_id"]:
+        app = query("SELECT app_no, status FROM applications WHERE id = ?", (inst["application_id"],), one=True)
+        if app is None:
+            return "An application is bound to it."
+        return (f"It has a nomination already: {app['app_no']} ({app['status']})."
+                + (" Release the withdrawn application on its page first." if app["status"] == "withdrawn" else ""))
+    return ""
+
+
 def flow_mail(settings=None, inst=None):
     """
     The mails of the selection of the student and of the nomination - to the student (selected; the application number) and to the
