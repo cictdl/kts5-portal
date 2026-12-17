@@ -575,6 +575,9 @@ LATER_COLUMNS = [
     ("outbox", "next_try", "TEXT"),
     # the addresses in Bcc of a mail, ", " between them (1.2.281, kts/sepmail.py): the sender puts them on the mail
     ("outbox", "bcc", "TEXT NOT NULL DEFAULT ''"),
+    # the moment up to which CICT has opened the nomination again for this institution of the lists alone, 'YYYY-MM-DDTHH:MM' IST
+    # (1.2.284, heis.reopened_until); '' none
+    ("institutions", "reopened_until", "TEXT NOT NULL DEFAULT ''"),
     # the States/UTs of a Nodal Officer ('|' between them; 1.2.38)
     ("users", "states", "TEXT NOT NULL DEFAULT ''"),
     # the participating institution that the student chose (1.2.41); empty: "not listed"
@@ -3145,6 +3148,15 @@ def init_db(app):
                      (LISTED_NOTICE[0], now, LISTED_NOTICE_LINK, LISTED_NOTICE_1210[0]))
         conn.execute("UPDATE notices SET body = ?, updated_at = ? WHERE link = ? AND body = ?",
                      (LISTED_NOTICE[1], now, LISTED_NOTICE_LINK, LISTED_NOTICE_1210[1]))
+        conn.execute("INSERT OR IGNORE INTO settings(key, value, updated_at) VALUES(?,?,?)", (mark, "1", now))
+
+    # The nomination opened again for Hidayatullah National Law University, Raipur (KTS5-HEI-08656) alone, up to 19 December 2026,
+    # 5:00 PM IST (1.2.284; CICT, 17 December 2026: "yes, reopen it for HNLU"), once: the moment that CICT sets or clears in the
+    # Console (Institutions > its page) stays. No mail goes with it.
+    mark = "migrate.reopen_hnlu_1217"
+    if not conn.execute("SELECT 1 FROM settings WHERE key = ?", (mark,)).fetchone():
+        conn.execute("UPDATE institutions SET reopened_until = ?, updated_at = ? WHERE ref = ? AND reopened_until = ''",
+                     ("2026-12-19T17:00", now, "KTS5-HEI-08656"))
         conn.execute("INSERT OR IGNORE INTO settings(key, value, updated_at) VALUES(?,?,?)", (mark, "1", now))
 
     # The launch of 14 October 2026, 5:00 PM was postponed (1.2.69): on a database that has announced it already (its notice

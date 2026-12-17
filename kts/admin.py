@@ -457,7 +457,7 @@ def application(aid):
             held_note = f"It is not on the list of the Nodal Officer of {held['state']}: it cannot nominate while it is not."
         elif not HEI.listed_open(held, settings):
             held_note = "The nomination is closed for the institutions on the lists: it cannot nominate now."
-        held_until = HEI.listed_until_words(settings)
+        held_until = HEI.listed_until_words(settings, held)
     else:
         held_until = ""
     return render_template("console/application.html", a=row, exam=exam, same_college=same_college, history=history,
@@ -2104,8 +2104,12 @@ def institution_edit(iid):
     # the nomination submitted by CICT (1.2.282): for CICT's staff of the settings, an institution of the lists; why not, if not
     cict_nominate = (HEI.cict_nomination_blocker(row) if scope is None and has_perm(_user(), "settings") and HEI.on_list(row)
                      else None)
+    # the nomination opened again for it alone (1.2.284): its own moment, and whether it is open now
+    reopened = HEI.reopened_until(row) if cict_nominate is not None else ""
     return render_template("console/institution_edit.html", d=data, errors=errors, row=row,
-                           states=scope if scope is not None else known, types=ref["college_types"], cict_nominate=cict_nominate)
+                           states=scope if scope is not None else known, types=ref["college_types"], cict_nominate=cict_nominate,
+                           reopened=reopened, reopened_words=HEI.moment_words(reopened),
+                           reopen_open=bool(reopened) and HEI.listed_open(row), listed_words=HEI.listed_until_words())
 
 
 @bp.route("/institutions/<int:iid>/nominate", methods=["POST"])
@@ -2133,6 +2137,44 @@ def institution_nominate(iid):
         execute("UPDATE institutions SET reg_token = ?, updated_at = ? WHERE id = ?", (token, utcnow(), iid))
     audit("nomination_opened_by_cict", "institution", iid, detail=row["ref"], user=user, ip=client_ip())
     return redirect(url_for("public.register", token=token, lang="en"))
+
+
+@bp.route("/institutions/<int:iid>/reopen", methods=["POST"])
+@login_required("settings")
+def institution_reopen(iid):
+    """
+    CICT opens the nomination again for one institution of the lists, up to a moment of its own (institutions.reopened_until,
+    1.2.284; CICT, 17 December 2026, of Hidayatullah National Law University, Raipur: "yes, reopen it for HNLU"): its Institutional
+    Coordinator selects the student and submits the nomination on the institution's page up to then, with the usual mails of the
+    selection and the nomination (heis.listed_open). Empty: closed again with the other institutions of the lists. Not a Nodal
+    Officer. Nothing is mailed by the setting itself.
+    """
+    user = _user()
+    if state_scope(user) is not None:
+        abort(403)
+    row = query("SELECT * FROM institutions WHERE id = ?", (iid,), one=True)
+    if row is None:
+        abort(404)
+    back = url_for("admin.institution_edit", iid=iid) + "#reopen-nomination"
+    value = (request.form.get("until") or "").strip()
+    if value:
+        try:
+            datetime.strptime(value, "%Y-%m-%dT%H:%M")
+        except ValueError:
+            flash("Give the moment as a date and a time (YYYY-MM-DDTHH:MM, IST).", "error")
+            return redirect(back)
+        if not HEI.on_list(row):
+            flash(f"{row['name']}: it is not on the list of the Nodal Officer of its State/UT, so it cannot nominate.", "error")
+            return redirect(back)
+    execute("UPDATE institutions SET reopened_until = ?, updated_at = ? WHERE id = ?", (value, utcnow(), iid))
+    audit("nomination_reopened" if value else "nomination_reopen_cleared", "institution", iid,
+          detail=f"{row['ref']} {value}".strip(), user=user, ip=client_ip())
+    if value:
+        note = "" if row["status"] == "accepted" else f" It is {row['status']}: accept it, or it cannot nominate."
+        flash(f"{row['name']}: the nomination is open again for it up to {HEI.moment_words(value)} IST.{note}", "success")
+    else:
+        flash(f"{row['name']}: the nomination closes for it with the other institutions of the lists.", "success")
+    return redirect(back)
 
 
 NODAL_SHEET = ["State/UT", "Nodal HEI", "Name of the Nodal Officer", "Designation", "E-mail", "Phone"]

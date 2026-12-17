@@ -686,13 +686,26 @@ def listed_states():
     return frozenset(selected_lists())
 
 
-def listed_until(settings=None):
+def moment_words(value):
+    """ "1 December 2026, 5:00 PM": a moment 'YYYY-MM-DDTHH:MM' (IST) as the mails and the pages give it; '' for none."""
+    from datetime import datetime
+    if not value:
+        return ""
+    until = datetime.strptime(value, "%Y-%m-%dT%H:%M")
+    return f"{until.day} {until:%B %Y}, " + until.strftime("%I:%M %p").lstrip("0")
+
+
+def reopened_until(inst):
     """
-    The last moment at which the institutions on the lists of the Nodal Officers assess and nominate (nominate.listed_until, 1.2.236),
-    'YYYY-MM-DDTHH:MM' in IST; '' when none is set or it cannot be read.
+    The moment up to which CICT has opened the nomination again for this institution alone (institutions.reopened_until, 1.2.284;
+    CICT, 17 December 2026, of Hidayatullah National Law University, Raipur: "yes, reopen it for HNLU"), 'YYYY-MM-DDTHH:MM' in IST;
+    '' when none is set or it cannot be read. It counts for an institution of the lists, accepted, alone (listed_open).
     """
     from datetime import datetime
-    value = ((settings.get("nominate.listed_until") if settings is not None else get_setting("nominate.listed_until")) or "").strip()
+    try:
+        value = ((inst["reopened_until"] if inst is not None else "") or "").strip()
+    except (IndexError, KeyError):
+        return ""
     try:
         datetime.strptime(value, "%Y-%m-%dT%H:%M")
     except ValueError:
@@ -700,14 +713,25 @@ def listed_until(settings=None):
     return value
 
 
-def listed_until_words(settings=None):
-    """ "1 December 2026, 5:00 PM": nominate.listed_until as a mail gives it (1.2.242); '' when none is set."""
+def listed_until(settings=None, inst=None):
+    """
+    The last moment at which the institutions on the lists of the Nodal Officers assess and nominate (nominate.listed_until, 1.2.236),
+    'YYYY-MM-DDTHH:MM' in IST; '' when none is set or it cannot be read. For an institution (`inst`) whose nomination CICT has opened
+    again up to a later moment of its own (reopened_until, 1.2.284), that moment.
+    """
     from datetime import datetime
-    value = listed_until(settings)
-    if not value:
-        return ""
-    until = datetime.strptime(value, "%Y-%m-%dT%H:%M")
-    return f"{until.day} {until:%B %Y}, " + until.strftime("%I:%M %p").lstrip("0")
+    value = ((settings.get("nominate.listed_until") if settings is not None else get_setting("nominate.listed_until")) or "").strip()
+    try:
+        datetime.strptime(value, "%Y-%m-%dT%H:%M")
+    except ValueError:
+        value = ""
+    return max(value, reopened_until(inst))
+
+
+def listed_until_words(settings=None, inst=None):
+    """ "1 December 2026, 5:00 PM": nominate.listed_until as a mail gives it (1.2.242) - the institution's own, if later (1.2.284);
+    '' when none is set."""
+    return moment_words(listed_until(settings, inst))
 
 
 def listed_open(inst, settings=None):
@@ -717,9 +741,10 @@ def listed_open(inst, settings=None):
     (1.2.236; CICT, 28 November 2026: "the selected from List of selected institutions given by the Nodal Officers can nominate the
     students for 3 days from now onwards"): it may set its online assessment and submit the nomination up to then. Up to 1.2.240
     every institution that took part in a State/UT whose list had been given; since 1.2.241 the institutions of the lists of
-    28 November 2026 alone (CICT, 29 November 2026: "The applications has to be from the list only").
+    28 November 2026 alone (CICT, 29 November 2026: "The applications has to be from the list only"). Since 1.2.284 up to the
+    institution's own moment, where CICT has opened the nomination again for it alone (reopened_until).
     """
-    until = listed_until(settings)
+    until = listed_until(settings, inst)
     return (bool(until) and inst is not None and inst["status"] == "accepted" and on_list(inst)
             and now_ist().strftime("%Y-%m-%dT%H:%M") <= until)
 

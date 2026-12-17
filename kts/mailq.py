@@ -73,7 +73,7 @@ def _day_of_the_lists(body, settings, inst):
     from .campus import _reg_end_text
     from .heis import listed_open, listed_until_words
     from .utils import now_ist, reg_over
-    words = listed_until_words(settings)
+    words = listed_until_words(settings, inst)
     if words and reg_over(settings, now_ist()) and listed_open(inst, settings):
         return body.replace(f" on or before {_reg_end_text()}", f" on or before {words}")
     return body

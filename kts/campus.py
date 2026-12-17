@@ -377,7 +377,7 @@ def assessment_period(settings=None, inst=None):
     if inst is not None:
         from .heis import listed_open, listed_until
         if listed_open(inst, settings):
-            last = _day(listed_until(settings))
+            last = _day(listed_until(settings, inst))
             end = max(end, last) if end else last
     return start, end
 
@@ -401,7 +401,7 @@ def assessment_state(inst, settings=None):
     # the Nodal Officers (1.2.236): an institution that chose such days while every institution of its State/UT could (up to
     # 1.2.240) and is not on the list of 28 November 2026 does not assess in them (1.2.241)
     from .heis import listed_until, on_list
-    last, until = _day(settings.get("camp.to")), _day(listed_until(settings))
+    last, until = _day(settings.get("camp.to")), _day(listed_until(settings, inst))
     if last and until and end and last < end <= until and today > last and not on_list(inst):
         return "over"
     return "open"
@@ -470,7 +470,8 @@ def home():
     # an institution of a list (listed_text), and in the line of one that is not on the list
     listed_text = window_text = ""
     if listed or off_list:
-        until = datetime.strptime(listed_until(settings), "%Y-%m-%dT%H:%M")
+        # the institution's own moment, where CICT has opened the nomination again for it alone (1.2.284)
+        until = datetime.strptime(listed_until(settings, inst if listed else None), "%Y-%m-%dT%H:%M")
         window_text = f"{until:%d %B %Y}, " + until.strftime("%I:%M %p").lstrip("0")
         listed_text = window_text if listed else ""
     return render_template("campus/home.html", inst=inst, others=others, settings=settings, students=students_of(inst),
@@ -596,7 +597,7 @@ def _on_or_before(inst=None):
         from .utils import reg_over
         settings = all_settings()
         if reg_over(settings, now_ist()) and listed_open(inst, settings):
-            return f" on or before {listed_until_words(settings)}"
+            return f" on or before {listed_until_words(settings, inst)}"
     return f" on or before {_reg_end_text()}"
 
 
