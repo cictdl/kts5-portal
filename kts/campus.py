@@ -687,11 +687,12 @@ def winner_of(inst):
     return query("SELECT * FROM campus_students WHERE id = ?", (inst["winner_id"],), one=True) if inst["winner_id"] else None
 
 
-def bind_application(inst, application_id, by_coord=False):
+def bind_application(inst, application_id, by_coord=False, quiet=False):
     """
     The application registered with the institution's link: the institution keeps it, and the score
     of the winner's online assessment goes with the application as its exam session. by_coord: submitted by the Institutional
-    Coordinator signed in on the institution's page (1.2.158).
+    Coordinator signed in on the institution's page (1.2.158). quiet: submitted by CICT's staff from the Console (1.2.282) - no
+    mail, while the nomination of the lists is open too (1.2.285).
     """
     execute("UPDATE institutions SET application_id = ?, updated_at = ? WHERE id = ?", (application_id, utcnow(), inst["id"]))
     attempt = query("SELECT * FROM campus_attempts WHERE student_id = ? AND status IN ('submitted', 'expired')",
@@ -705,7 +706,7 @@ def bind_application(inst, application_id, by_coord=False):
         execute("UPDATE applications SET exam_score = ?, updated_at = ? WHERE id = ?", (attempt["score"], utcnow(), application_id))
     app = query("SELECT app_no, full_name FROM applications WHERE id = ?", (application_id,), one=True)
     from .heis import flow_mail
-    if not flow_mail(inst=inst):      # after the last day of the nomination, but for a listed institution: no mail (1.2.236)
+    if quiet or not flow_mail(inst=inst):      # after the last day of the nomination, but for a listed institution: no mail (1.2.236)
         return
     if by_coord:
         send_mail(inst["coord_email"], f"KTS 5.0: the nomination of {app['full_name']} is submitted ({app['app_no']})",

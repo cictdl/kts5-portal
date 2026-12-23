@@ -2109,7 +2109,8 @@ def institution_edit(iid):
     return render_template("console/institution_edit.html", d=data, errors=errors, row=row,
                            states=scope if scope is not None else known, types=ref["college_types"], cict_nominate=cict_nominate,
                            reopened=reopened, reopened_words=HEI.moment_words(reopened),
-                           reopen_open=bool(reopened) and HEI.listed_open(row), listed_words=HEI.listed_until_words())
+                           reopen_open=bool(reopened) and HEI.listed_open(row), listed_words=HEI.listed_until_words(),
+                           lists_open=HEI.lists_open())
 
 
 @bp.route("/institutions/<int:iid>/nominate", methods=["POST"])

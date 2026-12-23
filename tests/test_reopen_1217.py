@@ -26,6 +26,13 @@ STATE = "Chhattisgarh"
 NAME = "Hidayatullah National Law University"
 MARK = "migrate.reopen_hnlu_1217"
 UNTIL = "2026-12-19T17:00"
+CLOSED = {"nominate.listed_until": "2026-12-15T17:00"}      # the day of the lists as it stood from 11 to 23 December (31 since 1.2.285)
+
+
+def _closed(app):
+    """A database as it stood after the close of 15 December 2026, 5:00 PM (before 1.2.285)."""
+    _sql(app, "UPDATE settings SET value = '2026-12-15T17:00' WHERE key = 'nominate.listed_until'")
+    return app
 
 
 def test_hnlu_is_reopened_once():
@@ -55,7 +62,7 @@ def test_open_for_it_alone_up_to_its_moment(monkeypatch):
     other = {"ref": OTHER, "state": STATE, "status": "accepted", "reopened_until": ""}
     app = make_app(ADMIN_PASSWORD=None)
     with app.app_context():
-        settings = all_settings()
+        settings = dict(all_settings(), **CLOSED)
         for moment, opened in (("2026-12-15T17:00:00", (True, True)), ("2026-12-17T16:00:00", (True, False)),
                                ("2026-12-19T17:00:00", (True, False)), ("2026-12-19T17:01:00", (False, False))):
             _at(monkeypatch, moment)
@@ -76,7 +83,7 @@ def test_open_for_it_alone_up_to_its_moment(monkeypatch):
 
 def test_its_coordinator_selects_the_student(monkeypatch):
     app = _portal()
-    inst, coord, token = _live(app, state=STATE, ref=REF)
+    inst, coord, token = _live(app, state=STATE, ref=REF, **CLOSED)
     _at(monkeypatch, "2026-12-18T11:00:00")
     page = coord.get("/institution").get_data(as_text=True)
     assert "The nomination is closed for your institution" in page      # not reopened yet
@@ -93,7 +100,7 @@ def test_its_coordinator_selects_the_student(monkeypatch):
 
 
 def test_the_console_sets_and_clears_it(monkeypatch):
-    app = _paused(monkeypatch, AFTER)
+    app = _closed(_paused(monkeypatch, AFTER))
     hnlu = _institution(app, NAME, REF, state=STATE, coord="coord@hnlu.example")
     admin = _staff(app, "admin@tests.example", role="admin")
     page = admin.get(f"/console/institutions/{hnlu}/edit").get_data(as_text=True)
@@ -120,7 +127,7 @@ def test_the_console_sets_and_clears_it(monkeypatch):
 
 
 def test_not_for_an_institution_off_the_lists_nor_by_a_nodal_officer(monkeypatch):
-    app = _paused(monkeypatch, AFTER)
+    app = _closed(_paused(monkeypatch, AFTER))
     off = _institution(app, "Off College", "KTS5-HEI-99999", state=STATE)
     hnlu = _institution(app, NAME, REF, state=STATE, coord="coord@hnlu.example")
     admin = _staff(app, "admin@tests.example", role="admin")

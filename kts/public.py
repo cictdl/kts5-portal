@@ -1079,7 +1079,7 @@ def register():
         limiter.hit("register", ip, 3600)  # only applications that were stored are counted
         audit("application_submitted", "application", row_id, detail=app_no, ip=ip)
         if inst is not None:
-            CAMP.bind_application(inst, row_id, by_coord=by_coord)
+            CAMP.bind_application(inst, row_id, by_coord=by_coord, quiet=bool(by_cict))
         if by_coord:
             audit("nomination_submitted", "institution", inst["id"], detail=app_no, ip=ip)
         if by_cict:

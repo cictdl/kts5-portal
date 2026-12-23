@@ -749,6 +749,12 @@ def listed_open(inst, settings=None):
             and now_ist().strftime("%Y-%m-%dT%H:%M") <= until)
 
 
+def lists_open(settings=None):
+    """The nomination of the institutions of the lists is open now: nominate.listed_until has not passed (1.2.285)."""
+    until = listed_until(settings)
+    return bool(until) and now_ist().strftime("%Y-%m-%dT%H:%M") <= until
+
+
 def cict_nomination_blocker(inst):
     """
     Why CICT cannot submit the nomination of this institution from the Console (1.2.282): '' when it can - on the list of the Nodal
